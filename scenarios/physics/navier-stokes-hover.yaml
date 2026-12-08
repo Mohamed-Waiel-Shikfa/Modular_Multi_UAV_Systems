@@ -1,0 +1,16 @@
+# Airborne hover with elastic cages, local CFD and the full actuator and sensing models.
+# The 60 mm grid keeps this integration check quick. Use a finer grid for convergence studies.
+# python simulate.py --scenario scenarios/physics/navier-stokes-hover.yaml --sim both
+realism: full
+task: hover
+sim: mujoco
+cage: box
+structure: elastic
+aero: navier_stokes
+z0: 1.0
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 2.0
+ns_spacing: 0.06
+ns_adaptive_domain: true
+ns_max_cells: 300000
+print_every: 0

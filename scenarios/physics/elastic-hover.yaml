@@ -1,0 +1,11 @@
+# Elastic polymer cage on the stock PID. Material/mount defaults are illustrative.
+# python simulate.py --scenario scenarios/physics/elastic-hover.yaml
+# Add --gui to see deforming beam segments. See docs/dev/physics.md for validity limits.
+realism: ideal            # keep this reference run on the ideal timing and control defaults
+task: hover
+sim: mujoco
+cage: box
+structure: elastic
+aero: regularised
+hover_duration: 6.0
+print_every: 0

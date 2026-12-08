@@ -10,3 +10,6 @@ Entry point: simulate.py at the repository root. Layout:
   viz/      live viewer overlays (plume isolines)
   utils/    shared Logger and helpers (copied from gym-pybullet-drones), flight log
 """
+import time as _time
+
+CLOCK = [_time.perf_counter()]   # s, start of the current run's compute: process start, then each replay's end (viz/export.py)

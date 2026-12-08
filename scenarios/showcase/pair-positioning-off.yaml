@@ -1,0 +1,15 @@
+# showcase/pair-positioning-off: Two box modules docking on the onboard IMU estimate alone (positioning: none).
+# Run: python simulate.py --scenario scenarios/showcase/pair-positioning-off.yaml
+
+task: dock
+cage: box
+layout: rows
+rows: [2]
+start_spacing: 1.0
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [1]
+sensing: onboard
+positioning: none

@@ -12,10 +12,19 @@
   env                        the underlying upstream env (coefficients for the plume)
   state(i) -> pos (world), vel (world), R (body to world), w (body rates, body frame)
   quat_xyzw(i), step(rpm (N, 4)), snap(which=None), draw_plume(segs, rgb, legend), close()
+  draw_overlay(smoke, arrows, legend)   live smoke and force arrows (viz/overlay.py), gui only
   set_attitude(i, R)         turn module i in place to R (body to world), body rates zeroed
 
 The simulators themselves are the upstream repos, untouched (submodules).
 """
+
+
+def upstream_aero(cfg):
+    return cfg.aero in ("upstream", "regularised")
+
+
+def explicit_drag(cfg):
+    return not upstream_aero(cfg) or cfg.structure == "elastic"
 
 
 def make(cfg, starts, welds=(), freq=None, yaws=None, mtypes=None, kinds=None, no_contact=()):
@@ -29,4 +38,26 @@ def make(cfg, starts, welds=(), freq=None, yaws=None, mtypes=None, kinds=None, n
         from modular_uav.sims.pybullet_sim import Sim
     else:
         from modular_uav.sims.mujoco_sim import Sim
-    return Sim(cfg, starts, list(welds), freq, rpys, mtypes, list(kinds), list(no_contact))
+    from modular_uav.config.loader import needs_substeps
+
+    substeps = needs_substeps(cfg)
+    physics_freq = cfg.physics_hz if substeps else freq
+    sim = Sim(cfg, starts, list(welds), freq, rpys, mtypes, list(kinds), list(no_contact), physics_freq=physics_freq)
+    try:
+        sim.cfg, sim.realism = cfg, None
+        if substeps:
+            from modular_uav.physics.realism import RealismPhysics
+            sim.realism = RealismPhysics(sim, cfg, welds)
+            sim.env._realism = sim.realism
+            sim.realism.start(sim.realism.truth(*sim.env._truth(), 1.0))
+            if cfg.seed is None:
+                print(f"realism seed: {sim.realism.rng.seed}")
+        sim.advanced = None
+        if cfg.structure == "elastic" or cfg.aero == "navier_stokes" or (cfg.wind != "off" and cfg.aero != "analytic"):
+            from modular_uav.physics.coupled import CoupledPhysics
+            sim.advanced = CoupledPhysics(sim, cfg, no_contact)
+            sim.env._advanced = sim.advanced
+        return sim
+    except Exception:
+        sim.close()
+        raise

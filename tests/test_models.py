@@ -102,15 +102,15 @@ def test_disconnected_layout_exits():
 def test_grid_numbering_and_edge_mask():
     p, _, _, _ = layouts.build(cfg())
     np.testing.assert_allclose(p[:3, :2], [[-0.12, 0.12], [0, 0.12], [0.12, 0.12]])   # +y row first, -x to +x
-    assert layouts.fail_mask("edge", p).astype(int).tolist() == [1, 0, 0, 1, 0, 0, 1, 0, 0]
-    assert layouts.fail_mask("[0, 1, 0, 0, 0, 0, 0, 0, 0]", p).sum() == 1
+    assert layouts.failure_selection("edge", p).astype(int).tolist() == [1, 0, 0, 1, 0, 0, 1, 0, 0]
+    assert layouts.failure_selection([1], p).sum() == 1
 
 
 ENV = SimpleNamespace(DW_COEFF_1=2267.18, DW_COEFF_2=0.16, DW_COEFF_3=-0.11, PROP_RADIUS=2.31348e-2, L=0.0397)
 
 
 def test_downwash_original_is_the_upstream_formula():
-    c = cfg("--downwash_model", "original")
+    c = cfg("--aero", "upstream")
     dz, dxy = 0.3, 0.05
     a = ENV.DW_COEFF_1 * (ENV.PROP_RADIUS / (4 * dz)) ** 2
     b = ENV.DW_COEFF_2 * dz + ENV.DW_COEFF_3
@@ -119,15 +119,15 @@ def test_downwash_original_is_the_upstream_formula():
 
 
 def test_downwash_regularised_bounds():
-    c, T = cfg(), 0.294
+    c, T = cfg("--aero", "regularised"), 0.294
     dz = np.array([1e-9, 1e-3, 0.02, 0.05, 0.2, 1.0])
     F = downwash.force(dz, 0.0, ENV, T, c)
     assert np.all(np.isfinite(F)) and F.max() <= T + 1e-12          # capped at the upper thrust
     assert F[0] < 1e-6                                              # ramps to 0 at the rotor plane
     beside = downwash.force(0.03, 0.12, ENV, T, c)                  # neighbour slightly higher, one slot away
     assert beside < 0.01 * T
-    off = cfg("--dw_thrust_cap", "false", "--dw_dz_ramp", "0", "--dw_min_width", "0")
-    assert downwash.force(0.02, 0.0, ENV, T, off) == pytest.approx(downwash.force(0.02, 0.0, ENV, T, cfg("--downwash_model", "original")))
+    off = cfg("--aero", "regularised", "--dw_thrust_cap", "false", "--dw_dz_ramp", "0", "--dw_min_width", "0")
+    assert downwash.force(0.02, 0.0, ENV, T, off) == pytest.approx(downwash.force(0.02, 0.0, ENV, T, cfg("--aero", "upstream")))
 
 
 @pytest.mark.parametrize("name", __import__("modular_uav.dock.tilings", fromlist=["NAMES"]).NAMES)
@@ -178,3 +178,12 @@ def test_capacity_allocation_shares_hover_by_capacity():
     t = ctrl(np.zeros(3), np.zeros(3), np.eye(3), np.zeros(3), np.zeros(3), 0.0)
     np.testing.assert_allclose(t / f_max, (t / f_max)[0], rtol=1e-6)
     assert t.sum() == pytest.approx(9.81)
+
+
+@pytest.mark.parametrize("tiling", ["3.4.6.4", "4.4.4.4", "3.3.3.3.3.3", "6.6.6", "4.6.12", "3.12.12"])
+@pytest.mark.parametrize("fill", ["hollow", "frame"])
+def test_tiling_shell_stays_docked(tiling, fill):
+    """fill hollow/frame on a tiling keeps a connected outline (the hull test kept corner-touching tiles)."""
+    solid, *_ = layouts.build(cfg("--cage", "tiling", "--layout", "rings", "--tiling", tiling, "--size", "3"))
+    p, pairs, _, _ = layouts.build(cfg("--cage", "tiling", "--layout", "rings", "--tiling", tiling, "--size", "3", "--fill", fill))
+    assert 2 <= len(p) < len(solid) and len(pairs) >= len(p) - 1      # build() exits if not connected

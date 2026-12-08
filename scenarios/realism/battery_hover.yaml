@@ -1,0 +1,14 @@
+# realism/battery_hover: bench for the battery model (physics/actuators.py, bench_battery). The scorecard
+# replays the Bitcraze PWM-to-thrust bench (2015): from its no-load state (OCV 4.035 V, state of charge
+# 0.79), each thrust row held 4 s; it reports the hover-row voltage (bench: 3.67 V at 2.11 A) and the
+# full-thrust voltage (bench: 3.30 V at 4.44 A).
+# As a run, one box module hovers 60 s on the stock PID from that state of charge, so the flight log shows
+# the battery sag under a real hover current:
+#
+#   python simulate.py --scenario scenarios/realism/battery_hover.yaml --sim mujoco
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+
+task: hover
+cage: box
+hover_duration: 60.0
+battery_soc0: 0.79

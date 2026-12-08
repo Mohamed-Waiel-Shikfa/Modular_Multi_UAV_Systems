@@ -1,0 +1,15 @@
+# realism/ablation: which realism effects make the most difference (spec section 10). Every entry of the effect
+#   lists (actuator_effects, aero_effects, sensor_effects), plus wind and weld breakaway, is turned off one at a time
+#   from full realism and on one at a time from all off, over ablation_seeds seeds and the ablation_scenarios, plus
+#   realism: ideal and full without its noise sources.
+#   Runs in parallel on all cores; writes ablation.md (ranked table), ablation.json, figures and cpu.json.
+#
+#   python simulate.py --scenario scenarios/realism/ablation.yaml
+#   python simulate.py --scenario scenarios/realism/ablation.yaml --ablation_seeds 3      # quicker look
+# Every other field set here or as a flag (aero, ...) is forwarded to every run.
+
+task: ablation
+output_folder: results/realism/ablation
+ablation_backend: mujoco
+ablation_seeds: 8
+aero: analytic

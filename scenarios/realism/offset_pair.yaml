@@ -1,0 +1,15 @@
+# realism/offset_pair: Kiran 2025 lateral decay. A bare Crazyflie dz/l = 4 (13 cm) below and dx/l = 0-6
+#   beside another, both at hover rotor speed; the lower one's force vs dx. Target: the effect is nearly gone
+#   beyond dx/l = 3.7 (force > 95% of hover thrust).
+#
+#   Scorecard bench: modular_uav.physics.aero.bench_offset_decay(cfg) with this file's config (modules held
+#   still, aero layer only). simulate.py on this file hovers one bare module:
+#     python simulate.py --scenario scenarios/realism/offset_pair.yaml --sim mujoco
+# Fields: realism group (jet_*); docs/dev/realism/realism_aero.md.
+
+task: hover
+cage: none
+realism: full
+aero: analytic
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 5.0

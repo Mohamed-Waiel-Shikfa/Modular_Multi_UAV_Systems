@@ -1,0 +1,17 @@
+# realism/stacked_pair: Kiran, Ayanian and Breuer 2025 (arXiv 2507.09463) load-cell experiment. Two bare
+#   Crazyflies at hover rotor speed, one dz above the other (dz = 6.5 cm to 1 m); the force on each, as a
+#   fraction of hover thrust. Targets: lower 65% +/- 7% at 13 cm (dz/l = 4), 95-98% beyond 62 cm; upper 90%.
+#
+#   The scorecard runs it as a bench: modular_uav.physics.aero.bench_stacked_pair(cfg) (and bench_far_pair,
+#   bench_fluctuation_ratio) with this file's config. The modules are held still at fixed rotor speed, as on
+#   the paper's force sensors, and only the aero layer runs (no simulator, no controller). The dock task
+#   cannot hold two undocked modules stacked, so simulate.py on this file just hovers one bare module:
+#     python simulate.py --scenario scenarios/realism/stacked_pair.yaml --sim mujoco
+# Fields: realism group (aero_*, jet_*, wind_*); docs/dev/realism/realism_aero.md.
+
+task: hover
+cage: none
+realism: full
+aero: analytic
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 5.0

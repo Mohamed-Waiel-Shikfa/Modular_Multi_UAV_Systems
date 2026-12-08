@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight replay</title>
+  <!-- vendored (works offline): three 0.170.0, uPlot 1.6.31 (jsdelivr), Barlow (Google Fonts); vendor/README -->
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="vendor/uPlot.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}
+  </script>
+  <script src="vendor/uPlot.iife.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app" id="app" data-state="loading">
+    <header class="top">
+      <a class="back" id="back" href="./" hidden title="Back to the gallery">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+        <span>All runs</span>
+      </a>
+      <div class="title-block">
+        <h1 id="title">Flight replay</h1>
+        <dl class="meta" id="meta"></dl>
+      </div>
+      <div class="runs" id="runs" aria-label="Runs"></div>
+      <a class="back sim-link" id="to-sim" href="simulate.html" hidden title="Edit and re-run this run's scenario on the Simulate page">
+        <span>Open in Simulate</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+      </a>
+      <button class="back del-run" id="del-run" type="button" hidden title="Move this run to the trash (restorable from .trash in the results folder)"><span>Delete run</span></button>
+      <button class="icon-btn" id="charts-toggle" type="button" aria-pressed="true" aria-controls="charts"
+              aria-label="Plots panel" title="Show or hide the plots (C)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"/><path d="M12.25 3.75v12.5"/><path d="M12.25 3.75h3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-3z" class="fill panel"/></svg>
+      </button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme" title="Light or dark">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.25"/><path d="M10 3.75a6.25 6.25 0 0 1 0 12.5z" class="fill"/></svg>
+      </button>
+    </header>
+
+    <main class="stage">
+      <section class="view" id="view" aria-label="3-D replay">
+        <canvas id="canvas"></canvas>
+        <div class="view-labels" id="view-labels"></div>
+        <div class="cams" role="group" aria-label="Camera">
+          <button type="button" data-cam="follow" title="Follow the structure (1)">Follow</button>
+          <button type="button" data-cam="orbit" title="Turn slowly around it (2)">Orbit</button>
+          <button type="button" data-cam="side" title="Side view (3)">Side</button>
+          <button type="button" data-cam="top" title="From above (4)">Top</button>
+        </div>
+        <div class="layers" id="layers" data-open="true">
+          <button class="layers-head" id="layers-btn" type="button" aria-expanded="true" aria-controls="layer-list"
+                  title="Show or hide the layers (L)">
+            <span>Layers</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 12 4-4 4 4"/></svg>
+          </button>
+          <div class="layer-list" id="layer-list" role="group" aria-label="Layers"></div>
+        </div>
+        <p class="status" id="status" role="status">Loading the replay</p>
+      </section>
+
+      <aside class="charts" id="charts" aria-label="Flight data">
+        <div class="charts-head">
+          <div class="focus" id="focus">
+            <span id="focus-label">All modules</span>
+            <button type="button" class="focus-clear" id="focus-clear" hidden aria-label="Show all modules (Esc)" title="Show all modules (Esc)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8"/></svg>
+            </button>
+          </div>
+          <button type="button" class="plots-btn" id="plots-btn" aria-expanded="false" aria-controls="plots-menu" title="Choose the plots (P)">
+            Plots <span id="plots-count"></span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+          </button>
+          <div class="plots-menu" id="plots-menu" hidden></div>
+        </div>
+        <div class="chart-list" id="chart-list"></div>
+      </aside>
+    </main>
+
+    <footer class="transport">
+      <button class="play" id="play" type="button" aria-label="Play" title="Play or pause (space)">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="i-play" d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/>
+          <g class="i-pause"><rect x="5" y="4" width="3.4" height="12" rx=".8"/><rect x="11.6" y="4" width="3.4" height="12" rx=".8"/></g>
+        </svg>
+      </button>
+      <div class="speed" role="radiogroup" aria-label="Playback speed" id="speed">
+        <button type="button" role="radio" data-speed="0.25">¼×</button>
+        <button type="button" role="radio" data-speed="0.5">½×</button>
+        <button type="button" role="radio" data-speed="1" aria-checked="true">1×</button>
+        <button type="button" role="radio" data-speed="2">2×</button>
+        <button type="button" role="radio" data-speed="4">4×</button>
+      </div>
+      <output class="clock" id="clock" aria-live="off">0.00 s</output>
+      <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <div class="phases" id="phases"></div>
+        <div class="events" id="events"></div>
+        <div class="playhead" id="playhead"></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

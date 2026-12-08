@@ -1,0 +1,16 @@
+# realism/ground_sweep: Carter, Bouchard and Quinn 2021 (AIAA J. 59(4)) tethered Crazyflie near the ground.
+#   A bare module at hover rotor speed held with its rotors z/r = 1-12 above the floor; thrust gain vs z/r.
+#   Target: about +20% at z/r = 1, significant below z/r = 4, under 1% above z/r = 8. bench_drag_decel (RotorPy
+#   rotor drag at 1 m/s) uses this file too.
+#
+#   Scorecard bench: modular_uav.physics.aero.bench_ground_effect(cfg) with this file's config (aero layer
+#   only). simulate.py on this file hovers one bare module 5 cm above the floor (z/r ~ 2), in ground effect:
+#     python simulate.py --scenario scenarios/realism/ground_sweep.yaml --sim mujoco
+# Fields: realism group (ground_*, ceiling_*); docs/dev/realism/realism_aero.md.
+
+task: hover
+cage: none
+realism: full
+aero: analytic
+hover_target: [0.0, 0.0, 0.05]
+hover_duration: 5.0

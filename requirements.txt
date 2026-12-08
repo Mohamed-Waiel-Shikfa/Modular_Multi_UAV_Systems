@@ -8,3 +8,9 @@ scipy
 matplotlib
 pyyaml
 pytest
+numba==0.68.1          # realism kernels (tested with numpy 2.5.4, llvmlite 0.50.0)
+
+# Optional. Uncomment what you need, or install it by name (pip install mpi4py).
+# mpi4py>=4.0,<5       # controller_executor: mpi; needs a system MPI runtime (e.g. Open MPI)
+# pyinstrument>=5,<6   # benchmark flame charts (deterministic profiling is in the standard library)
+# py-spy>=0.4,<0.5     # external profiler for native and process-tree investigations

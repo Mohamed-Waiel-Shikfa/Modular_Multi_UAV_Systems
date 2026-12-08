@@ -1,0 +1,12 @@
+# realism/motor_step: bench for the motor model (physics/actuators.py, bench_motor_step). The scorecard
+# steps one k = 1 motor from 0.04 N to 0.10 N and back on a constant supply, without noise or spread, and
+# reports the spin-up time constant (Eschmann 2024: 0.072 s) and the slower drag-limited spin-down.
+# As a run, it is the hover task with the same motor settings (one module, stock PID):
+#
+#   python simulate.py --scenario scenarios/realism/motor_step.yaml --sim mujoco
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+
+task: hover
+cage: box
+hover_duration: 5.0
+actuator_effects: [-battery, -thrust_noise, -unit_spread]

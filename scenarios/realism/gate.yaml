@@ -1,0 +1,15 @@
+# realism/gate: the milestone gate (see docs/dev/realism/realism-evidence.md). Runs every
+#   end-to-end scenario on MuJoCo and PyBullet as a parallel ensemble: every layout file
+#   (scenarios/<cage>/<layout>.yaml) as base, circle and fail (gate_variants), plus world/*.yaml and hover/*.yaml, with aero pinned to analytic, and writes gate.md, gate.json and
+#   cpu.json (per-core CPU use) into output_folder. Exits 0 only if every run passes.
+#
+#   python simulate.py --scenario scenarios/realism/gate.yaml
+#   python simulate.py --scenario scenarios/realism/gate.yaml --gate_backends mujoco          # MuJoCo first
+#   python simulate.py --scenario scenarios/realism/gate.yaml --gate_scenarios "scenarios/tetra/*.yaml"
+#   python simulate.py --scenario scenarios/realism/gate.yaml --gate_variants base fail   # skip the circle runs
+# Every other field set here or as a flag (realism, seed, ...) is forwarded to every run.
+
+task: gate
+output_folder: results/realism/gate
+gate_backends: [mujoco, pybullet]
+aero: analytic

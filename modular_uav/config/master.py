@@ -22,7 +22,7 @@ SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 PATH = SCENARIOS / "master.yaml"
 SUB_PATHS = {cage: SCENARIOS / cage / "master.yaml" for cage in CAGE_LAYOUTS}
 SUB_GROUPS = ("module", "layout")                       # sub-masters list these groups in full ...
-SUB_SWITCHES = ("task", "sim", "gui", "failure", "fail_mask", "circle")   # ... plus these fields
+SUB_SWITCHES = ("task", "sim", "gui", "failure", "fail_modules", "circle")   # ... plus these fields
 SUB_DEFAULTS = {"tiling": {"size": 2, "drone_scale": "fit"}}   # so every sub-master flies as is
 
 HEADER = """\

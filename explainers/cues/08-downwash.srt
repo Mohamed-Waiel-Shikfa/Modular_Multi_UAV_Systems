@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:05,225
+Downwash: how the air from one module pushes on the module below it.
+
+2
+00:00:07,975 --> 00:00:13,450
+A rotor lifts the drone by pushing air downward, and that air keeps moving.
+
+3
+00:00:14,208 --> 00:00:20,408
+A module flying below sits in that moving air, so the simulator has to model it.
+
+4
+00:00:23,175 --> 00:00:29,325
+The simulator treats each rotor as a flat disk that speeds up the air passing through it.
+
+5
+00:00:29,675 --> 00:00:36,100
+Just below the disk, the stream narrows and the air reaches twice the speed it had at the disk.
+
+6
+00:00:37,842 --> 00:00:45,417
+Further down, the jet mixes with the still air around it. It gets wider and slower but keeps the same push.
+
+7
+00:00:49,842 --> 00:00:53,792
+A module has four rotors, so it makes four jets.
+
+8
+00:00:55,342 --> 00:01:01,117
+Close to the rotors the four jets are separate. Further down they blend into one.
+
+9
+00:01:02,842 --> 00:01:09,242
+The air takes time to travel down, so a change at the top reaches the module below later.
+
+10
+00:01:10,342 --> 00:01:16,867
+When the upper module tilts or dips, its jet moves, and the module below feels it late.
+
+11
+00:01:18,608 --> 00:01:26,408
+The jet is turbulent. Its speed varies at random by about 20 to 25% of the local speed.
+
+12
+00:01:26,775 --> 00:01:33,600
+These values come from measurements of real jets. They are not noise added to make flight look rough.
+
+13
+00:01:35,375 --> 00:01:38,975
+The module below feels the jet in two ways.
+
+14
+00:01:40,275 --> 00:01:47,250
+To hold its height, the controller spins the rotors faster. Next, the same thing in the simulator.
+
+15
+00:01:49,000 --> 00:01:53,675
+Each rotor is a disk that doubles the air speed just below it.
+
+16
+00:01:54,125 --> 00:01:59,175
+The jet widens and slows as it goes down, and keeps its momentum.
+
+17
+00:01:59,625 --> 00:02:03,675
+A module's four rotor jets blend into one jet.
+
+18
+00:02:04,125 --> 00:02:08,775
+The air reaches the module below after a delay, and it gusts.
+
+19
+00:02:09,225 --> 00:02:13,750
+The module below loses rotor thrust and is dragged down.
+
+20
+00:02:17,867 --> 00:02:25,567
+Simulator replay (realism: full): ten stacked modules. Smoke shows the air leaving each rotor.
+
+21
+00:02:26,467 --> 00:02:33,692
+The upper modules' jets hit the lower ones, which lose thrust. This case fails today (open item).

@@ -1,0 +1,14 @@
+# showcase/tetradeca-no-aero: The 10-module tetrahedron decarotor with full physics but no air model (aero: none): does it dock without the jets?
+# Run: python simulate.py --scenario scenarios/showcase/tetradeca-no-aero.yaml
+
+task: dock
+cage: dodeca
+layout: pyramid
+size: 3
+hover_t: 5.0   # stacked dodecahedra sit in each other's downwash: the assembly sags ~12 cm after the snap and the integral needs ~4 s
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [0, 1, 2]   # the +y edge of the bottom layer
+aero: none

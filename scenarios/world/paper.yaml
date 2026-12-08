@@ -9,10 +9,10 @@
 
 task: dock
 include:
-  - scenarios/dodeca/quad/base.yaml
-  - scenarios/dodeca/hexa/base.yaml
-  - scenarios/dodeca/hexa6dof/base.yaml
-  - scenarios/dodeca/tetraquad/base.yaml
-  - scenarios/dodeca/tetradeca/base.yaml
-  - scenarios/dodeca/tetrahexadeca/base.yaml
+  - scenarios/dodeca/quad.yaml
+  - scenarios/dodeca/hexa.yaml
+  - scenarios/dodeca/hexa6dof.yaml
+  - scenarios/dodeca/tetraquad.yaml
+  - scenarios/dodeca/tetradeca.yaml
+  - scenarios/dodeca/tetrahexadeca.yaml
 hover_t: 5.0   # the stacked ones need it (downwash sag); harmless for the flat ones

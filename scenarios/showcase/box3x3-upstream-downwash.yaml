@@ -1,0 +1,14 @@
+# showcase/box3x3-upstream-downwash: The 3 x 3 box grid with the original upstream downwash model, singular for modules at equal height.
+# Run: python simulate.py --scenario scenarios/showcase/box3x3-upstream-downwash.yaml
+
+task: dock
+cage: box
+layout: square
+size: 3
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [0, 3, 6]   # left column
+realism: ideal
+aero: upstream

@@ -15,8 +15,14 @@
 # ------------------------------------------------------------------------------
 # run: What to run and how to show it
 # ------------------------------------------------------------------------------
-# dock: modules take off, dock into `layout` and fly the mission. hover: one module hovers
-# on the simulator's stock PID (checks the cage model)  [choices: dock, hover]
+# dock: modules take off, dock into `layout` and fly the mission. hover: one module on the
+# stock PID; benchmark/scalability: controller studies; physics_benchmark: sustained
+# assembled control/physics timing with deadline checks; report: organise existing
+# evidence without simulations; scorecard/ablation/gate: realism evidence
+# (scenarios/realism/, docs/dev/realism/realism-evidence.md); replay: serve the 3-D replay
+# viewer for the runs in replay_dir (every dock and hover run records one, see layers), or
+# render it to replay_video  [choices: dock, hover, benchmark, scalability,
+# physics_benchmark, report, scorecard, ablation, gate, replay]
 task: dock
 # simulator backend: pybullet (gym-pybullet-drones), mujoco (MuJoCo-drones-gym), or both:
 # run the scenario in each, then plot how far apart the two runs are over time
@@ -26,7 +32,7 @@ sim: pybullet
 gui: false
 
 # ------------------------------------------------------------------------------
-# module: The caged module (a CF2X inside a rigid rod cage)
+# module: The caged module (a CF2X inside a rod cage)
 # ------------------------------------------------------------------------------
 # cage around each CF2X: box (docked face to face, or half a face between offset rows),
 # tetra (regular tetrahedron, docked vertex to vertex), triangle (triangular prism, see
@@ -78,8 +84,9 @@ size: 2
 rows: [2, 3, 2]
 # which modules of the shape to keep: solid (all), hollow (those on the convex hull's
 # boundary: a flat shape's outline, a 3-D shape's surface) or frame (those on the hull's
-# edges: the outline, or a 3-D shape's edge skeleton). hexagon 2 + frame = ring of 6
-# [choices: solid, hollow, frame]
+# edges: the outline, or a 3-D shape's edge skeleton). hexagon 2 + frame = ring of 6.
+# Tilings: hollow and frame both keep a docked outline (interior tiles dropped while the
+# rest stays connected)  [choices: solid, hollow, frame]
 fill: solid
 # levels of self-similar repetition of the (filled) shape: each level puts a copy at every
 # module, scaled up just enough not to overlap. triangle 2 -> Sierpinski triangle (3^L),
@@ -91,9 +98,9 @@ fractal: 1
 # ------------------------------------------------------------------------------
 # add the failure segment: climb to fail_z, hold, failure, recover, final hover
 failure: false
-# failing modules, one 0/1 per module in map order (1,0,0 or [1, 0, 0] or 100), or edge =
-# the -x edge of the bottom layer
-fail_mask: edge
+# failing module IDs in map order, starting at 0; [] selects none. edge selects the -x
+# edge of the bottom layer
+fail_modules: edge
 
 # ------------------------------------------------------------------------------
 # circle: Circle segment: the assembly flies laps of a horizontal circle

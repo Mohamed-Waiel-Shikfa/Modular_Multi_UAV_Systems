@@ -1,0 +1,15 @@
+# showcase/rhombitri-no-aero: The 19-module rhombitrihexagonal tiling with full physics but no air model (aero: none).
+# Run: python simulate.py --scenario scenarios/showcase/rhombitri-no-aero.yaml
+
+task: dock
+cage: tiling
+tiling: 3.4.6.4
+layout: rings
+size: 2
+drone_scale: fit   # every tile carries the largest Froude-scaled CF2X that fits it
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [0, 7, 17]   # the three -x hexagons (0, 7, 17)
+aero: none

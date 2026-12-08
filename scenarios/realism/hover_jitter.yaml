@@ -1,0 +1,20 @@
+# realism/hover_jitter: a stand-alone flight of the "Positioning-estimate jitter" experiment (Taffanel 2021, arXiv 2104.11523, Table III:
+#   0.7 mm (LH2) to 3.9 mm (LH1) RMS successive-difference jitter of the onboard EKF, Crazyflie held still, Lighthouse).
+#   Reproduces that experiment: Lighthouse positioning, the stock firmware EKF (9 states, ekf_acc_bias: false; the
+#   on-ground branch, ekf_acc_model: full). The scorecard does not read this file: its estimate_jitter entry
+#   (scenarios/realism/scorecard.yaml) calls modular_uav.sensing.estimator.bench_estimate_jitter(cfg) with
+#   positioning: lighthouse: one module held still for 20 s, the estimate logged at 100 Hz (no engine needed).
+#   Run alone, this file flies one tetra module in hover on the stock PID with that sensing chain:
+#
+#   python simulate.py --scenario scenarios/realism/hover_jitter.yaml --sim mujoco
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+
+task: hover
+cage: tetra
+realism: full
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 10.0
+positioning: lighthouse
+sensing: onboard
+ekf_acc_model: full
+ekf_acc_bias: false

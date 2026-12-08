@@ -1,0 +1,6 @@
+.venv/
+media/
+hd/
+clips/
+__pycache__/
+voice_cache/

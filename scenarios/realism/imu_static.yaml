@@ -1,0 +1,13 @@
+# realism/imu_static: scorecard bench "IMU at rest" (BMI088 noise densities, Bosch flyer: gyro 2.4e-4 rad/s/sqrt(Hz),
+#   accelerometer 2.3e-3 m/s^2/sqrt(Hz)). Scored by modular_uav.sensing.imu.bench_imu_static(cfg): 16 modules at rest,
+#   4 s of raw (pre-filter) samples at physics_hz, Welch PSD over 20-400 Hz (no engine needed).
+#   Run alone, this file flies one tetra module in hover on the stock PID with the full sensing chain:
+#
+#   python simulate.py --scenario scenarios/realism/imu_static.yaml --sim mujoco
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+
+task: hover
+cage: tetra
+realism: full
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 5.0

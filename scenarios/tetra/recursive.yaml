@@ -1,0 +1,25 @@
+# tetra/recursive: Twenty modules in a four-layer pyramid (10 + 6 + 3 + 1), and `size` sets the layer count: the largest tetra assembly.
+# Tetrahedron-caged modules in a pyramid of `size` layers (4 by default: 10 + 6 + 3 + 1);
+#   neighbours share a cage vertex. size n gives n(n+1)(n+2)/6 modules.
+# Mission: dock in the air, hover, land.
+#   --circle true: after the hover, fly `laps` laps of a horizontal circle of `radius`, then land.
+#   --failure true: climb to fail_z, then fail_modules drop to `outage` x their thrust for outage_t;
+#   the assembly recovers, hovers final_t and lands.
+#
+#   python simulate.py --scenario scenarios/tetra/recursive.yaml
+#   python simulate.py --scenario scenarios/tetra/recursive.yaml --circle true
+#   python simulate.py --scenario scenarios/tetra/recursive.yaml --failure true
+#   python simulate.py --scenario scenarios/tetra/recursive.yaml --sim mujoco --gui
+#   python simulate.py --scenario scenarios/tetra/recursive.yaml --size 5
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+# Exit code 0 means every self-check passed.
+
+task: dock
+cage: tetra
+layout: pyramid
+size: 4
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: edge   # the -x edge of the bottom layer (size modules)

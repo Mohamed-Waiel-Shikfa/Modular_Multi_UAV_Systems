@@ -27,7 +27,7 @@ def series(a, b):
 
 
 def _name(cfg):
-    """scenarios/tiling/kagome/fail.yaml -> tiling/kagome/fail."""
+    """scenarios/tiling/kagome.yaml -> tiling/kagome."""
     return Path(cfg.scenario or "run").with_suffix("").as_posix().split("scenarios/")[-1]
 
 

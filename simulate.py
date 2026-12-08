@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Master script: every experiment runs through here.
 
-  python simulate.py --scenario scenarios/box/3x3/fail.yaml
-  python simulate.py --scenario scenarios/box/3x3/fail.yaml --sim mujoco --downwash_model original
+  python simulate.py --scenario scenarios/box/3x3.yaml --failure true
+  python simulate.py --scenario scenarios/box/3x3.yaml --failure true --sim mujoco --aero upstream
   python simulate.py --cage dodeca --layout sierpinski --size 2 --circle --gui
   python simulate.py -h                        # short help; --help all, --help WORD, docs/fields.html
 

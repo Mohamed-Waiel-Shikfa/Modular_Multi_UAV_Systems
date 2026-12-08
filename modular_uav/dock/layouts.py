@@ -191,8 +191,7 @@ def build(cfg):
 def _tiling(cfg):
     """cage: tiling. Tiles of cfg.tiling: the centre tile and `size` rings of docked neighbours."""
     p, pairs, yaw, sides = tilings.build(cfg.tiling, cfg.size, cfg.tile_edge)
-    m = fill(p, cfg.fill)
-    keep = np.flatnonzero(m)
+    keep = np.arange(len(p)) if cfg.fill == "solid" else _tiling_shell(p, pairs, sides)
     new = {i: n for n, i in enumerate(keep)}
     pairs = [(new[i], new[j]) for i, j in pairs if i in new and j in new]
     p, yaw, sides = p[keep], yaw[keep], sides[keep]
@@ -206,6 +205,31 @@ def _tiling(cfg):
     Q[:, 0, 0], Q[:, 0, 1], Q[:, 1, 0], Q[:, 1, 1], Q[:, 2, 2] = c, -s, s, c, 1
     _check(cfg, p, pairs)
     return Layout(p, pairs, Q, sides)
+
+
+def _tiling_shell(p, pairs, sides):
+    """fill hollow/frame on a tiling (flat, so both mean the outline): drop the tiles docked on every face,
+    centre first, unless dropping one would split the rest. The convex hull test of `fill` keeps tiles that
+    only touch at a corner, which never dock."""
+    adj = {i: set() for i in range(len(p))}
+    for i, j in pairs:
+        adj[i].add(j)
+        adj[j].add(i)
+    keep = set(range(len(p)))
+
+    def connected(s):
+        start = next(iter(s))
+        seen, todo = {start}, [start]
+        while todo:
+            for j in adj[todo.pop()] & s - seen:
+                seen.add(j)
+                todo.append(j)
+        return len(seen) == len(s)
+
+    for i in sorted((i for i in keep if len(adj[i]) == sides[i]), key=lambda i: np.linalg.norm(p[i])):
+        if len(keep) > 2 and connected(keep - {i}):
+            keep.discard(i)
+    return np.array(sorted(keep))
 
 
 def _pairs(p, d, cfg):
@@ -277,14 +301,14 @@ def layout_map(p, Q=None):
     return "\n".join(lines)
 
 
-def fail_mask(text, p):
-    """'1,0,0', '[1, 0, 0]', '100' or 'edge' (the -x edge of the bottom layer) -> bool array, one per module."""
+def failure_selection(selection, p):
+    """Selected zero-based map IDs or the bottom layer's -x edge -> one Boolean per module."""
     n = len(p)
-    if text == "edge":
+    if selection == "edge":
         bottom = np.isclose(p[:, 2], p[:, 2].min())
         return bottom & np.isclose(p[:, 0], p[bottom, 0].min())
-    digits = [c for c in str(text) if c not in "[](), "]
-    if len(digits) != n or set(digits) - {"0", "1"}:
-        sys.exit(f"config error: fail_mask needs {n} values of 0 or 1 (one per module, map order) or edge, "
-                 f"got {text!r}")
-    return np.array(digits) == "1"
+    if any(i < 0 or i >= n for i in selection):
+        sys.exit(f"config error: fail_modules IDs must be between 0 and {n - 1} for this layout")
+    mask = np.zeros(n, dtype=bool)
+    mask[selection] = True
+    return mask

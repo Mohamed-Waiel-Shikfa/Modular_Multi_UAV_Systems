@@ -1,0 +1,12 @@
+Third-party files for the replay viewer, vendored so it works without the internet (fetched 2026-11-28):
+
+three.module.js     https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js            MIT
+OrbitControls.js    https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js   MIT
+uPlot.iife.min.js   https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js           MIT
+uPlot.min.css       https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css               MIT
+katex.min.js        https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/katex.min.js (copied from a local npm install; used with output: 'mathml', so no KaTeX CSS or fonts)   MIT
+fonts/*.woff2       fonts.gstatic.com: Barlow v13 (400, 500, 600), Barlow Semi Condensed v16 (400, 500),
+                    latin subset                                                                 SIL OFL 1.1
+fonts.css           local @font-face rules for the woff2 files
+
+To update: download the same paths with a new pinned version and change nothing else.

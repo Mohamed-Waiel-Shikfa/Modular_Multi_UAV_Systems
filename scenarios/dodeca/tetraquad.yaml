@@ -1,0 +1,28 @@
+# dodeca/tetraquad: Fig. 13d: four modules as a 3 + 1 tetrahedron, the top one flying in the downwash of the three below.
+# Dodecacopter tetrahedron quadrotor (Fig. 13d): four dodecahedron-caged modules, 3 + 1 in two
+#   layers; neighbours share two vertices. size n: pyramid of n layers.
+# Mission: dock in the air, hover, land.
+#   --circle true: after the hover, fly `laps` laps of a horizontal circle of `radius`, then land.
+#   --failure true: climb to fail_z, then fail_modules drop to `outage` x their thrust for outage_t;
+#   the assembly recovers, hovers final_t and lands.
+#
+#   python simulate.py --scenario scenarios/dodeca/tetraquad.yaml
+#   python simulate.py --scenario scenarios/dodeca/tetraquad.yaml --circle true
+#   python simulate.py --scenario scenarios/dodeca/tetraquad.yaml --failure true
+#   python simulate.py --scenario scenarios/dodeca/tetraquad.yaml --sim mujoco --gui
+#   python simulate.py --scenario scenarios/dodeca/tetraquad.yaml --size 3
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+# Exit code 0 means every self-check passed.
+
+task: dock
+cage: dodeca
+layout: pyramid
+size: 2
+hover_t: 5.0   # stacked dodecahedra sit in each other's downwash: the assembly sags ~12 cm after the snap and the integral needs ~4 s
+close_t: 8.0   # realism: closing in 4 s drives the lower modules into the top jet faster than their integrals learn it (NO SNAP, 20-24 cm); 8 s snaps on both backends
+circle: false
+radius: 1.0
+laps: 2
+lap_t: 16.0   # realism: 10 s laps track to 10.6-10.8 cm against check_circle_cm 10
+failure: false
+fail_modules: [0]

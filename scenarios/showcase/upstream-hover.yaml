@@ -1,0 +1,8 @@
+# showcase/upstream-hover: One bare Crazyflie CF2X hovering on the simulator's own stock PID with the upstream physics (ideal motors, true state, the upstream downwash model).
+# Run: python simulate.py --scenario scenarios/showcase/upstream-hover.yaml
+
+task: hover
+cage: none
+realism: ideal
+aero: upstream
+hover_controller: stock

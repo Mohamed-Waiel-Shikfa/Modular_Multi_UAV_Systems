@@ -1,0 +1,15 @@
+# showcase/tetrahexadeca-no-aero: The 16-module hexadecarotor with full physics but no air model (aero: none).
+# Run: python simulate.py --scenario scenarios/showcase/tetrahexadeca-no-aero.yaml
+
+task: dock
+cage: dodeca
+layout: pyramid
+size: 2
+fractal: 2
+hover_t: 5.0   # stacked dodecahedra sit in each other's downwash: the assembly sags ~12 cm after the snap and the integral needs ~4 s
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [0, 1, 2, 3]   # the +y edge of the bottom layer
+aero: none

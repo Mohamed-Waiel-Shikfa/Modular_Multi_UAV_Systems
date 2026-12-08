@@ -1,0 +1,25 @@
+# dodeca/quad: Fig. 13a: four modules in a rhombus, the smallest dodecacopter.
+# Dodecacopter quadrotor (Garanger et al. 2026, Fig. 13a): four dodecahedron-caged
+#   modules in a rhombus (1 + 2 + 1); neighbours share two vertices. size n: rhombus of side n.
+# Mission: dock in the air, hover, land.
+#   --circle true: after the hover, fly `laps` laps of a horizontal circle of `radius`, then land.
+#   --failure true: climb to fail_z, then fail_modules drop to `outage` x their thrust for outage_t;
+#   the assembly recovers, hovers final_t and lands.
+#
+#   python simulate.py --scenario scenarios/dodeca/quad.yaml
+#   python simulate.py --scenario scenarios/dodeca/quad.yaml --circle true
+#   python simulate.py --scenario scenarios/dodeca/quad.yaml --failure true
+#   python simulate.py --scenario scenarios/dodeca/quad.yaml --sim mujoco --gui
+#   python simulate.py --scenario scenarios/dodeca/quad.yaml --size 3
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+# Exit code 0 means every self-check passed.
+
+task: dock
+cage: dodeca
+layout: rhombus
+size: 2
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [1]

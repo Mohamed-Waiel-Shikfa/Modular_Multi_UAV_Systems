@@ -1,8 +1,7 @@
 """task: dock. Caged modules take off, dock into cfg.layout in the air, fly the mission, land.
 
 Level: L0 docking ("magic glue": every docked neighbour pair is welded at its exact slot
-offset once all pairs are within snap_gap of it). Aero effects follow cfg.physics and
-cfg.downwash_model. World frame: z up. Units: m, s, rad.
+offset once all pairs are within snap_gap of it). Aerodynamics follow cfg.aero. World frame: z up. Units: m, s, rad.
 
 Phases: APPROACH (each module flies its own geometric controller: from the ground to a
 staging point, the layout scaled up by start_spacing / neighbour distance, then contract to
@@ -13,7 +12,9 @@ the slots) -> SNAP -> HOVER, then optionally
   circle:  CIRCLE (laps of a circle of `radius` starting at the hover point, speed ramped up
            and down so it starts and ends at rest)
 -> LAND (land_speed, land_speed_low below land_slow_below, motors off on touchdown).
-After the snap one controller flies all rotors of the assembly (not the L1 "PID per module").
+After snap, `controller` chooses the original assembly wrench allocator, retained module
+PIDs with neighbour error exchange (distributed), or retained PIDs without messages
+(decentralised). Local PID modes currently require upright rotor axes.
 
 A Mission is one scenario. Several missions can share one simulation (`include`, dock/world.py),
 each at its own offset, with its own phases, controllers and checks.
@@ -37,6 +38,7 @@ from scipy.spatial.transform import Rotation
 from modular_uav.dock import checks, contact, layouts
 from modular_uav.dock.controller import YAW_SIGN, Controller
 from modular_uav.models import module
+from modular_uav.control import local
 
 
 def tilt_deg(R):
@@ -79,7 +81,7 @@ class Mission:
         p = lay.p - (self.m @ lay.p) / self.m.sum()          # about the mass-weighted CoM
         self.p, self.N = p, len(p)
         self.offs = [p[j] - p[i] for i, j in self.pairs]      # slot offset of j from i, assembly frame
-        self.mask = layouts.fail_mask(c.fail_mask, p) if c.failure else None
+        self.mask = layouts.failure_selection(c.fail_modules, p) if c.failure else None
         Q = self.Q
         self.upright = np.isclose(Q[:, 2, 2], 1)
         # Approach orientation: Q itself if upright (a heading), else upright at heading 0, turned at the snap
@@ -158,6 +160,7 @@ class Mission:
         dt = 1 / c.freq
         D = [sim.drone(i) for i in self.ids]
         self.D = D
+        self.executor = sim.controller_executor
         self.n_rot = len(sim.ROTORS)
         self.kf = np.array([d.KF for d in D])
         # One per module, each with its own integral. Stiffer than the assembly loop: a module docking
@@ -175,7 +178,7 @@ class Mission:
         k_eff = float(self.m @ np.array([self.mtypes[k].scale for k in self.kinds]) / self.m.sum())
         self.ctrl = Controller(c, rotors if not self.upright.all() else rotors[:, :2], yaw_coef, self.m.sum(), J_asm,
                                D[0].G, f_max, c.pos_wn, dt, axes=None if self.upright.all() else axes,
-                               att_scale=k_eff)
+                               att_scale=k_eff, rolloff_hz=c.assembly_rolloff_hz)
         self.seq = (["HOVER"] + (["CLIMB", "HOLD", "FAILURE", "RECOVER", "FINAL"] if self.mask is not None else [])
                     + (["CIRCLE"] if c.circle else []) + ["LAND", "DONE"])
         self.phase, self.t_phase = "APPROACH", 0.0
@@ -209,14 +212,15 @@ class Mission:
         tp = t - self.t_phase
         N, offs, pairs = self.N, self.offs, self.pairs
         if self.phase == "APPROACH":
-            P = np.array([sim.state(i)[0] for i in self.ids])
+            P = np.array([sim.true_state(i)[0] for i in self.ids])   # docking is physical: true poses
             gap = max((np.linalg.norm(P[j] - P[i] - o) for (i, j), o in zip(pairs, offs)), default=0.0)
-            if gap < c.snap_gap and t > c.rise_t:
+            capture = gap < c.snap_gap                      # the one docking rule, every structure
+            if capture and t > c.rise_t:
                 R_a = sim.state(self.ids[0])[2] @ self.A[0].T   # assembly attitude as the modules fly it
                 for i in np.flatnonzero(~self.upright):
                     sim.set_attitude(self.ids[i], R_a @ self.Q[i])
                 sim.snap(self.weld_ids)
-                if c.carry_integral and self.ctrl.KI > 0:      # carry the learnt downwash over
+                if c.controller == "centralised" and c.carry_integral and self.ctrl.KI > 0:
                     self.ctrl.i_err = (self.m @ np.array([s.KI * s.i_err for s in self.solo])) / self.m.sum() / self.ctrl.KI
                 self.log["snap"] = dict(t=t, gap_cm=100 * gap)
                 print(f"{self.tag}t={t:5.2f}s SNAP: all {len(pairs)} neighbour offsets within {100 * gap:.1f} cm "
@@ -232,25 +236,36 @@ class Mission:
             else:
                 tgt, tgt_v = self.approach(t), (self.approach(t + 1 / freq) - self.approach(t)) * freq
                 states = [sim.state(i) for i in self.ids]
-                thrust = np.array([self.solo[n](*states[n], tgt[n], self.yaws[n], tgt_v[n]) for n in range(N)])
+                thrust = self.executor(self.solo, [(*states[n], tgt[n], self.yaws[n], tgt_v[n]) for n in range(N)])
                 self._record(k, t, states, tgt.mean(0))
+                if self.every and k % self.every == 0:     # status during the approach too (Simulate page progress)
+                    print(f"{self.tag}t={t:5.2f}s APPROACH worst gap {100 * gap:5.1f} cm")
                 return np.sqrt(thrust / self.kf[:, None]), tgt
 
-        states = [sim.state(i) for i in self.ids]
+        states = list(zip(*sim.states(self.ids)))           # what the modules believe (control, phases)
         P, pos, vel = self.com(states)
         _, _, R0, w0 = states[0]
         R, w = R0 @ self.Q[0].T, self.Q[0] @ w0              # assembly attitude and body rates
+        if c.assembly_rate == "mean":                        # every module's gyro, mass-weighted (assembly frame)
+            w = self.m @ np.einsum("nij,nj->ni", self.Q, np.array([s[3] for s in states])) / self.m.sum()
+        if getattr(sim, "realism", None) is None:
+            tP, tpos, tvel, tR = P, pos, vel, R
+        else:                                                # the truth, for logs and self-checks
+            truth = list(zip(*sim.true_states(self.ids)))
+            tP, tpos, tvel = self.com(truth)
+            tR = truth[0][2] @ self.Q[0].T
         p_d = self.p_d
         err = np.linalg.norm(pos - p_d)
+        terr = np.linalg.norm(tpos - p_d)
         phase = self.phase
         nxt = self.seq[self.seq.index(phase) + 1] if phase != "DONE" else None
         log, fl, mask = self.log, self.fail_log, self.mask
         tag = self.tag
 
         if phase == "HOVER" and tp >= c.hover_t:
-            slot_err = max(np.linalg.norm(R.T @ (P[i] - P[0]) - (self.p[i] - self.p[0])) for i in range(N))
-            log["hover"] = dict(err_cm=100 * err, slot_cm=100 * slot_err)
-            print(f"{tag}t={t:5.2f}s HOVER done: error {100 * err:.1f} cm, worst slot error {100 * slot_err:.2f} cm")
+            slot_err = max(np.linalg.norm(tR.T @ (tP[i] - tP[0]) - (self.p[i] - self.p[0])) for i in range(N))
+            log["hover"] = dict(err_cm=100 * terr, slot_cm=100 * slot_err)
+            print(f"{tag}t={t:5.2f}s HOVER done: error {100 * terr:.1f} cm, worst slot error {100 * slot_err:.2f} cm")
             self.phase, self.t_phase = nxt, t
         elif phase == "CLIMB":
             dz = c.fail_z - c.meet_z
@@ -261,27 +276,30 @@ class Mission:
         elif phase == "HOLD" and tp >= c.hold_t:
             print(f"{tag}t={t:5.2f}s FAILURE: modules {np.flatnonzero(mask).tolist()} at {c.outage:.0%} thrust "
                   f"for {c.outage_t} s, z={pos[2]:.3f} m")
-            fl["z_start"] = pos[2]
+            fl["z_start"] = tpos[2]
             self.phase, self.t_phase = nxt, t
         elif phase == "FAILURE":
-            fl["max_tilt"] = max(fl["max_tilt"], tilt_deg(R))
-            fl["z_min"] = min(fl["z_min"], pos[2])
+            fl["max_tilt"] = max(fl["max_tilt"], tilt_deg(tR))
+            fl["z_min"] = min(fl["z_min"], tpos[2])
             if tp >= c.outage_t:
-                self.p_d = p_d = np.array([pos[0], pos[1], max(pos[2], c.meet_z)])
+                if c.controller == "centralised":
+                    self.p_d = p_d = np.array([pos[0], pos[1], max(pos[2], c.meet_z)])
+                # Local controllers keep their preassigned hold trajectories through recovery;
+                # a new reference computed from the assembly CoM would leak global feedback.
                 log["failure"] = dict(max_tilt=fl["max_tilt"], drop=fl["z_start"] - fl["z_min"])
                 print(f"{tag}t={t:5.2f}s RECOVER: tilt {tilt_deg(R):.0f} deg (max {fl['max_tilt']:.0f}), "
                       f"speed {np.linalg.norm(vel):.2f} m/s, pos {np.round(pos, 2)}, hold z={p_d[2]:.2f} m")
                 self.phase, self.t_phase = nxt, t
         elif phase == "RECOVER":
-            fl["z_min"] = min(fl["z_min"], pos[2])
+            fl["z_min"] = min(fl["z_min"], tpos[2])
             if (err < c.recover_pos_tol and np.linalg.norm(vel) < c.recover_vel_tol
                     and tilt_deg(R) < c.recover_tilt_deg and np.linalg.norm(w) < c.recover_rate_tol):
                 log["recover"] = dict(time=tp, z_min=fl["z_min"])
                 print(f"{tag}t={t:5.2f}s STABLE after {tp:.2f} s of recovery (lowest CoM z {fl['z_min']:.2f} m)")
                 self.phase, self.t_phase, self.yaw_d = nxt, t, yaw_of(R)
         elif phase == "FINAL" and tp >= c.final_t:
-            log["final"] = dict(err_cm=100 * err)
-            print(f"{tag}t={t:5.2f}s FINAL hover done: error {100 * err:.1f} cm")
+            log["final"] = dict(err_cm=100 * terr)
+            print(f"{tag}t={t:5.2f}s FINAL hover done: error {100 * terr:.1f} cm")
             self.phase, self.t_phase = nxt, t
         elif phase == "CIRCLE":
             circ = self.circ
@@ -298,7 +316,7 @@ class Mission:
             self.p_d = p_d = circ["c"] + c.radius * e_n
             self.v_d = c.radius * thd * e_t
             self.a_d = c.radius * (thdd * e_t - thd ** 2 * e_n)
-            circ["err"] = max(circ["err"], np.linalg.norm(pos - p_d))
+            circ["err"] = max(circ["err"], np.linalg.norm(tpos - p_d))
             if tau >= 1:
                 log["circle"] = dict(err_cm=100 * circ["err"])
                 print(f"{tag}t={t:5.2f}s CIRCLE done: worst tracking error {100 * circ['err']:.1f} cm")
@@ -310,7 +328,7 @@ class Mission:
                 print(f"{tag}t={t:5.2f}s LANDED at {np.round(pos, 3)}; motors off")
                 self.phase, self.t_phase = nxt, t
         elif phase == "DONE" and tp >= 1:
-            log["land"] = dict(z=pos[2], tilt=tilt_deg(R), speed=np.linalg.norm(vel))
+            log["land"] = dict(z=tpos[2], tilt=tilt_deg(tR), speed=np.linalg.norm(tvel))
             self.done = True
             return None
 
@@ -318,7 +336,16 @@ class Mission:
             thrust = np.zeros(N * self.n_rot)
         else:
             yaw = yaw_of(R) if self.phase == "RECOVER" else self.yaw_d
-            thrust = self.ctrl(pos, vel, R, w, self.p_d, yaw, self.v_d, self.a_d)
+            if c.controller == "centralised":
+                thrust = self.ctrl(pos, vel, R, w, self.p_d, yaw, self.v_d, self.a_d)
+            else:
+                # World-slot trajectories and headings were assigned before docking. Keep each
+                # module's approach PID (and its integral); never feed it the assembly state.
+                # Recovery holds the originally assigned heading in local modes.
+                thrust = local.commands(self.executor, self.solo, states, self.p, self.yaws,
+                                        self.p_d, self.v_d, self.a_d,
+                                        pairs=self.pairs if c.controller == "distributed" else (),
+                                        kp=c.coordination_kp, kd=c.coordination_kd).reshape(-1)
             if self.phase == "FAILURE":
                 thrust *= np.repeat(np.where(mask, c.outage, 1.0), self.n_rot)
         rpm = np.sqrt(thrust.reshape(N, self.n_rot) / self.kf[:, None])

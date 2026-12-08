@@ -9,10 +9,10 @@
 
 task: dock
 include:
-  - scenarios/box/3x3/base.yaml
-  - scenarios/tetra/4/base.yaml
-  - scenarios/triangle/face6/base.yaml
-  - scenarios/hex/7/base.yaml
-  - scenarios/dodeca/hexa6dof/base.yaml
-  - scenarios/tiling/rhombitri/base.yaml
+  - scenarios/box/3x3.yaml
+  - scenarios/tetra/4.yaml
+  - scenarios/triangle/face6.yaml
+  - scenarios/hex/7.yaml
+  - scenarios/dodeca/hexa6dof.yaml
+  - scenarios/tiling/rhombitri.yaml
 circle: true   # applies to all of them

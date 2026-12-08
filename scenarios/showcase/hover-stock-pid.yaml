@@ -1,0 +1,8 @@
+# showcase/hover-stock-pid: One box module on the simulator's stock PID under full physics (Crazyflie motors with lag, onboard sensing).
+# Run: python simulate.py --scenario scenarios/showcase/hover-stock-pid.yaml
+
+task: hover
+cage: box
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 10.0
+hover_controller: stock

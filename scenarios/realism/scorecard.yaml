@@ -1,0 +1,140 @@
+# realism/scorecard: the realism scorecard (spec section 9). Each entry is a virtual experiment that reproduces
+#   a published Crazyflie 2.x measurement in simulation, judged against its cited target band, with the
+#   hardware test that will replace the published number once real modules exist (spec G8). Every entry is
+#   also rerun with the stochastic actuator and sensor effects disabled ("physics only"), to separate physics from noise.
+#
+#   python simulate.py --scenario scenarios/realism/scorecard.yaml
+#   python simulate.py --scenario scenarios/realism/scorecard.yaml --scorecard_only motor_step tracking_rmse
+#   python simulate.py --scenario scenarios/realism/scorecard.yaml --aero analytic   # forwarded to flights
+# Outputs (output_folder): scorecard.md, scorecard.json, scorecard.png, fig_<entry>.png, cpu json files.
+#
+# Entry keys: name, kind (bench | flight), target, band [lo, hi] (null: reported only), unit, source, real_test;
+#   bench: call "module:bench_<name>" -> bench_<name>(cfg) returns dict(value, unit, series); until a layer
+#          merges its bench function the entry shows "not available yet".
+#   flight: scenario, metric (modular_uav/benchmarks/flight_metrics.py), optional sim and overrides.
+# Values marked unverified come from secondary sources and are rechecked before they become model defaults.
+
+task: scorecard
+sim: mujoco
+output_folder: results/realism/scorecard
+scorecard_entries:
+  # ------------------------------------------------------------ actuators and power (physics/actuators.py)
+  - name: motor_step
+    kind: bench
+    call: "modular_uav.physics.actuators:bench_motor_step"
+    target: 0.072
+    band: [0.070, 0.074]
+    unit: s
+    source: "Eschmann et al. 2024, arXiv 2404.07837 (Crazyflie motor rise time constant 72 ms)"
+    real_test: "Bench one motor on a thrust stand (or the Bitcraze system-ID deck): step the PWM from hover to 80 %, log thrust or RPM at >= 500 Hz, fit a first-order rise; repeat for the fall."
+  - name: pwm_curve
+    kind: bench
+    call: "modular_uav.physics.actuators:bench_pwm_curve"
+    target: 0.0
+    band: [0.0, 0.03]
+    unit: max rel err
+    source: "Bitcraze, PWM to thrust (thrust[g] = 1.0942e-7 rpm^2 - 2.1059e-4 rpm + 0.154)"
+    real_test: "Sweep the PWM command in steps on the thrust stand at full battery; record steady thrust and RPM; refit the quadratic."
+  - name: battery
+    kind: bench
+    call: "modular_uav.physics.actuators:bench_battery"
+    target: 3.67
+    band: [3.62, 3.72]
+    unit: V
+    source: "Bitcraze bench table (hover about 2.1 A at 3.67 V; full thrust 4.44 A at 3.30 V)"
+    real_test: "Hover a Crazyflie with a fresh 250 mAh pack and the current-measurement deck; log vbat and current for 60 s."
+  # ------------------------------------------------------------ IMU (sensing/imu.py)
+  - name: imu_static
+    kind: bench
+    call: "modular_uav.sensing.imu:bench_imu_static"
+    target: 2.4e-4
+    band: [2.16e-4, 2.64e-4]
+    unit: rad/s/sqrt(Hz)
+    source: "Bosch BMI088 flyer (gyro noise density 0.014 deg/s/sqrt(Hz))"
+    real_test: "Log raw gyro at 1 kHz with the Crazyflie at rest on foam for 60 s; Welch PSD, mean density 1-100 Hz."
+  - name: imu_hover
+    kind: bench
+    call: "modular_uav.sensing.imu:bench_imu_hover"
+    target: 3.0
+    band: [1.5, 5.0]
+    unit: m/s^2
+    source: "AirSim (Shah et al. 2017, MPU6000 validation) and one hover dataset; not Crazyflie-specific, unverified"
+    real_test: "Hover with the stock firmware, log the filtered accelerometer at 1 kHz for 30 s; standard deviation per axis."
+  # ------------------------------------------------------------ estimation (sensing/estimator.py)
+  - name: estimate_jitter
+    kind: bench
+    call: "modular_uav.sensing.estimator:bench_estimate_jitter"
+    overrides: {positioning: lighthouse}     # the target is Taffanel's Lighthouse figure, not mocap
+    target: 2.3
+    band: [0.7, 3.9]
+    unit: mm
+    source: "Taffanel et al. 2021, Lighthouse positioning system (arXiv 2104.11523), EKF position jitter"
+    real_test: "Hover in mocap (or Lighthouse), log the onboard EKF position at 100 Hz for 30 s; jitter = RMS of successive 3-D differences of the estimate (Taffanel 2021, eq. 15), not its standard deviation."
+  # ------------------------------------------------------------ aerodynamics (physics/aero.py, jet.py)
+  - name: stacked_pair
+    kind: bench
+    call: "modular_uav.physics.aero:bench_stacked_pair"
+    target: 0.65
+    band: [0.58, 0.72]
+    unit: T/T_hover
+    source: "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (lower Crazyflie keeps 65 % of hover thrust 13 cm below another)"
+    real_test: "Two Crazyflies on load cells, one 13 cm above the other, both at hover command; lower thrust over isolated thrust."
+  - name: far_pair
+    kind: bench
+    call: "modular_uav.physics.aero:bench_far_pair"
+    target: 0.965
+    band: [0.95, 0.98]
+    unit: T/T_hover
+    source: "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (95-98 % beyond 62 cm)"
+    real_test: "The stacked load-cell pair at 62 cm vertical separation."
+  - name: offset_decay
+    kind: bench
+    call: "modular_uav.physics.aero:bench_offset_decay"
+    target: 0.97
+    band: [0.95, 1.0]
+    unit: T/T_hover
+    source: "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (no measurable effect beyond lateral offset dx/l = 3.7: lower drone keeps > 95 % of hover thrust)"
+    real_test: "The stacked load-cell pair, upper drone moved sideways in steps; thrust loss of the lower drone vs dx/l."
+  - name: fluctuation_ratio
+    kind: bench
+    call: "modular_uav.physics.aero:bench_fluctuation_ratio"
+    target: 100.0
+    band: [30.0, 300.0]
+    unit: std ratio
+    source: "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (force fluctuations on the lower drone about 100x the upper)"
+    real_test: "The stacked load-cell pair at 13 cm: standard deviation of the lower drone's force over the upper drone's."
+  - name: ground_effect
+    kind: bench
+    call: "modular_uav.physics.aero:bench_ground_effect"
+    target: 0.20
+    band: [0.16, 0.24]
+    unit: thrust gain
+    source: "Carter et al. 2021 (tethered Crazyflie 2.0: up to +20 % thrust near the ground)"
+    real_test: "Tethered Crazyflie on a load cell lowered towards the floor; thrust gain at the lowest height vs free air."
+  - name: drag_decel
+    kind: bench
+    call: "modular_uav.physics.aero:bench_drag_decel"
+    target: 0.0
+    band: [0.0, 0.05]
+    unit: rel err
+    source: "RotorPy Crazyflie rotor drag (Folk et al. 2023, k_d = 1.025e-6 kg/rad)"
+    real_test: "Push a hovering Crazyflie to 1 m/s in mocap, cut horizontal control, fit the deceleration; compare with k_d."
+  # ------------------------------------------------------------ flights (whole closed loop, true state)
+  - name: tracking_rmse
+    kind: flight
+    scenario: scenarios/dodeca/quad/circle.yaml
+    metric: tracking_rmse_mm
+    target: 35.0
+    band: [10.0, 60.0]
+    unit: mm
+    source: "Crazyflow 2026, arXiv 2606.01478 (real Crazyflies with mocap: 10-60 mm RMS), unverified; here a 4-module docked assembly, not one drone"
+    real_test: "Fly the same circle (radius, lap time) with the docked assembly in mocap; RMSE of the mocap centroid against the setpoint."
+  - name: hover_jitter
+    kind: flight
+    scenario: scenarios/hover/tetra.yaml
+    metric: hover_jitter_mm
+    target: null
+    band: null
+    unit: mm
+    source: "no published Crazyflie true-position hover jitter found yet; reported for comparison with estimate_jitter"
+    real_test: "Hover one caged module in mocap for 10 s; RMS 3-D deviation of the mocap position from its mean over the last 5 s."

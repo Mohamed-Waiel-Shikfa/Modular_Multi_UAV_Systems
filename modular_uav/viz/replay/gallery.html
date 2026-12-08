@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Replays</title>
+  <!-- the replay gallery (task: replay with a folder of runs): one card per layout; vendored fonts, works offline -->
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <div class="gallery" id="gallery" data-state="loading">
+    <header class="top">
+      <div class="title-block">
+        <h1>Replays</h1>
+        <p class="meta" id="summary">Reading the runs</p>
+      </div>
+      <a class="btn primary new-sim" href="simulate.html" title="Compose a scenario, preview it and run it">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Simulate</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme" title="Light or dark">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.25"/><path d="M10 3.75a6.25 6.25 0 0 1 0 12.5z" class="fill"/></svg>
+      </button>
+    </header>
+
+    <section class="jobs" id="jobs" aria-label="Runs in progress" aria-live="polite" hidden></section>
+
+    <div class="bar">
+      <div class="filters" role="search">
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/></svg>
+          <input id="q" type="search" placeholder="Search layouts" aria-label="Search layouts (/)" autocomplete="off" spellcheck="false">
+        </label>
+        <button type="button" class="toggle" id="failed" aria-pressed="false" title="Show only layouts with a failed run">Failed only</button>
+        <button type="button" class="toggle" id="compare" aria-pressed="false" title="Pick two results to open side by side (or shift-click a result)">Compare</button>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <nav class="index" id="index" aria-label="Jump to a section"></nav>
+    </div>
+
+    <main class="cards" id="list" aria-label="Layouts"></main>
+
+    <div class="tray" id="tray" hidden>
+      <span id="tray-text"></span>
+      <button type="button" class="btn" id="tray-clear">Clear</button>
+      <a class="btn primary" id="tray-open" href="#">Open side by side</a>
+    </div>
+  </div>
+</body>
+</html>

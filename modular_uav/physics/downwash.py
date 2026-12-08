@@ -6,7 +6,7 @@ an upper module (dz > 0, dxy < 10 m), as a downward force in N:
     original     F = a exp(-0.5 (dxy / b)^2),  a = DW_COEFF_1 (PROP_RADIUS / (4 dz))^2,  b = DW_COEFF_2 dz + DW_COEFF_3
 
 a ~ 1/dz^2 is singular at dz -> 0, so roundoff between modules at equal height gave
-forces of 1e12 N and up (docs/dock.md, "Findings"). The regularised model adds three
+forces of 1e12 N and up (docs/dev/dock.md, "Findings"). The regularised model adds three
 bounds, each switchable from the config (fields dw_*):
 
     regularised  F = min(a, T) exp(-0.5 (dxy / b')^2) min(dz / ramp, 1),  b' = max(b, w)
@@ -33,10 +33,10 @@ def force(dz, dxy, env, thrust, cfg, model=None, k_upper=1.0, k_lower=1.0):
     """Downward force (N, >= 0) on a module dz (m) below and dxy (m) beside an upper module of thrust T (N).
 
     env: the simulator env (DW_COEFF_1..3, PROP_RADIUS, L of the upper module). model: overrides
-    cfg.downwash_model. k_upper, k_lower: Froude scales of the two modules (regularised only).
+    cfg.aero. k_upper, k_lower: Froude scales of the two modules (regularised only).
     """
     dz, dxy = np.asarray(dz, float), np.asarray(dxy, float)
-    model = model or cfg.downwash_model
+    model = model or cfg.aero
     on = (dz > 0) & (dxy < 10)
     dzs = np.where(on, dz, 1.0)                                     # keep the formula finite where off
     a = env.DW_COEFF_1 * (env.PROP_RADIUS / (4 * dzs)) ** 2

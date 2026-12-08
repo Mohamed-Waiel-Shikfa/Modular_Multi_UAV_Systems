@@ -1,0 +1,21 @@
+# Sustained headless 10-module elastic/CFD benchmark; exits nonzero if 240 Hz is missed.
+# python simulate.py --scenario scenarios/physics/ten-modules.yaml
+# Native FP64 default; select --ns_backend opencl explicitly for FP32 GPU flow.
+realism: ideal            # keep this reference run on the ideal timing and control defaults
+task: physics_benchmark
+sim: mujoco
+layout: rows
+rows: [5, 5]
+meet_z: 1.0
+structure: elastic
+physics_implementation: optimised
+aero: navier_stokes
+ns_backend: native
+ns_threads: 1
+ns_spacing: 0.025
+ns_farfield_ratio: 4
+ns_max_cells: 1000000
+print_every: 0
+physics_benchmark_warmup: 2.0
+physics_benchmark_duration: 10.0
+output_folder: results/physics-ten

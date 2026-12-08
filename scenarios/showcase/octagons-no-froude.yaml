@@ -1,0 +1,15 @@
+# showcase/octagons-no-froude: The octagon tiling (2.6 kg modules) with the position bandwidth not scaled to the big modules (pos_froude: false).
+# Run: python simulate.py --scenario scenarios/showcase/octagons-no-froude.yaml
+
+task: dock
+cage: tiling
+tiling: 4.8.8
+layout: rings
+size: 1
+drone_scale: fit   # every tile carries the largest Froude-scaled CF2X that fits it
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: edge   # module 3, an octagon
+pos_froude: false

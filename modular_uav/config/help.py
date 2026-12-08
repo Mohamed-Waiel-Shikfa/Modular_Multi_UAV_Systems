@@ -5,15 +5,14 @@
     python simulate.py --help WORD      fields whose name, group, explanation or choices contain WORD
                                         (a group name such as `layout` shows that whole group)
 
-docs/fields.html is the same reference as a searchable page (written by `python -m modular_uav.config.master`).
+docs/fields.html is the same reference, organised as the Simulate form, as a searchable page (written by `python -m modular_uav.config.master`).
 """
-import json
 import shutil
 import sys
 import textwrap
 from pathlib import Path
 
-from modular_uav.config.fields import CAGE_LAYOUTS, FIELDS, GROUPS
+from modular_uav.config.fields import FIELDS, GROUPS
 
 HTML_PATH = Path(__file__).resolve().parents[2] / "docs" / "fields.html"
 COMMON = ("sim", "gui", "cage", "layout", "size", "rows", "fill", "fractal", "tiling", "drone_scale", "include",
@@ -50,7 +49,7 @@ def short():
            "Every field is a key in a scenario YAML and a flag of the same name: `size: 3` in a file is",
            "`--size 3`. Precedence: flag > scenario file > default. Lists: --rows 2,1,2 or --rows 2 1 2.",
            "", bold("Common"),
-           f"  {'--scenario FILE':22} scenario YAML, e.g. scenarios/dodeca/hexa6dof/base.yaml"]
+           f"  {'--scenario FILE':22} scenario YAML, e.g. scenarios/dodeca/hexa6dof.yaml"]
     by = {f.name: f for f in FIELDS}
     for name in COMMON:
         f = by[name]
@@ -105,11 +104,10 @@ def show(argv):
 
 
 def html():
-    """docs/fields.html: the registry as a searchable page (self-contained, data inline)."""
-    data = dict(groups=GROUPS, cages=list(CAGE_LAYOUTS), layouts=CAGE_LAYOUTS, fields=[
-        dict(name=f.name, group=f.group, help=f.help, default=_value(f.default), kind=_kind(f),
-             choices=list(f.choices), cages=list(f.cages)) for f in FIELDS])
-    return PAGE.replace("/*DATA*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+    """docs/fields.html: the Simulate form's sections as a static reference page (config/fields_doc.py)."""
+    from modular_uav.config import fields_doc
+    nav, body = fields_doc.body()
+    return PAGE.replace("<!--NAV-->", nav).replace("<!--BODY-->", body).replace("<!--COUNT-->", str(len(FIELDS)))
 
 
 PAGE = (Path(__file__).with_name("fields_page.html")).read_text()

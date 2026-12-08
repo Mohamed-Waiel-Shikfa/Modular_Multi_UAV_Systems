@@ -56,7 +56,7 @@ class Plume:
         self.every, self.k = max(1, int(freq // cfg.plume_rate)), 0
         self.wake = [self.oval(L * self.W, e) for L in self.levels]      # per level, module frame
         self.wake_rgb = [np.repeat(self.colour(L), len(s), 0) for L, s in zip(self.levels, self.wake)]
-        print(f"plume: {COMPONENTS[self.comp]} isolines ({cfg.downwash_model} downwash, physics {cfg.physics}). "
+        print(f"plume: {COMPONENTS[self.comp]} isolines ({cfg.aero} aero). "
               f"Each line joins points of equal force, as a multiple of one module's weight W = {self.W:.3f} N: "
               + ", ".join(f"{L:g} W" for L in self.levels) + ". Dark purple is the weakest, bright yellow the strongest.")
         step = sim.step
@@ -83,7 +83,7 @@ class Plume:
         dz = np.geomspace(dz[inside[0]], dz[inside[-1]], N_DZ)
         F0 = downwash.force(dz, 0.0, e, self.W, self.cfg)
         b = e.DW_COEFF_2 * dz + e.DW_COEFF_3
-        if self.cfg.downwash_model == "regularised":
+        if self.cfg.aero == "regularised":
             w = e.L if self.cfg.dw_min_width is None else self.cfg.dw_min_width
             b = np.maximum(b, w) if w > 0 else b
         r = np.abs(b) * np.sqrt(2 * np.log(np.maximum(F0 / L, 1)))
@@ -132,7 +132,7 @@ class Plume:
         return pos, labels
 
     def draw(self, rpm):
-        st = [self.sim.state(i) for i in range(len(rpm))]
+        st = [self.sim.true_state(i) for i in range(len(rpm))]
         P, V = np.array([s[0] for s in st]), np.array([s[1] for s in st])
         ok = np.isfinite(P).all(1) & np.isfinite(V).all(1)
         if ok.any():

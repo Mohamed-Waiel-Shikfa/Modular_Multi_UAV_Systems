@@ -1,0 +1,13 @@
+# showcase/box3x3-elastic: The 3 x 3 box grid with elastic polymer cages under full physics.
+# Run: python simulate.py --scenario scenarios/showcase/box3x3-elastic.yaml
+
+task: dock
+cage: box
+layout: square
+size: 3
+circle: false
+radius: 1.0
+laps: 2
+failure: false
+fail_modules: [0, 3, 6]   # left column
+structure: elastic

@@ -1,0 +1,50 @@
+# Extend controller comparisons to 256 modules and test three centralised compute paths.
+# Run from the drones environment: python simulate.py --scenario scenarios/studies/scalability.yaml
+# Existing controller-benchmark results remain untouched. See docs/dev/performance/scalability.md for scope.
+task: scalability
+scale_counts: [9, 25, 64, 144, 256]
+scale_variants:
+  - centralised-regular
+  - centralised-optimised
+  - centralised-threads
+  - distributed-regular-mpi
+  - decentralised-regular-mpi
+  - distributed-optimised-mpi
+  - decentralised-optimised-mpi
+  - distributed-optimised-serial
+  - decentralised-optimised-serial
+scale_accuracy_variants: [centralised-optimised, centralised-threads, distributed-optimised-serial, decentralised-optimised-serial]
+scale_kernel_counts: [9, 25, 64, 144, 256, 512, 1024, 2048]
+scale_ticks: 48
+scale_warmup_ticks: 24
+scale_accuracy_s: 8.0
+scale_step_m: 0.1
+scale_height: 2.0
+benchmark_repeats: 3
+benchmark_seed: 20261122
+benchmark_backends: [pybullet, mujoco]
+freq: 240
+controller_workers: 4
+physics_workers: 4
+aero: regularised        # until 2026-12-07 this file set physics/downwash_model, which realism: full silently
+                         # ignored: earlier results of this file flew analytic aero, and physics_implementation
+                         # (which only speeds up the regularised downwash) had no effect
+dw_thrust_cap: true
+dw_dz_ramp: 0.05
+dw_min_width: null
+scale_slot_tol_m: 0.005
+scale_tracking_tol_m: 0.1
+scale_final_tol_m: 0.05
+scale_min_z_m: 0.1
+scale_profiles: true
+scale_profile_count: 64
+scale_profile_ticks: 96
+profile_sample_ms: 1.0
+scale_native_rate: 250
+scale_native_profiles: true
+scale_memory_probes: true
+scale_full_flights: true
+scale_full_flight_scenario: scenarios/box/3x3/circle.yaml
+scale_resume: true
+# Future reruns stay separate from the preserved historical study in studies/.
+output_folder: reports/performance/runs/scalability-centralised

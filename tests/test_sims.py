@@ -20,8 +20,12 @@ def test_caged_module_mass(sim, cage):
 
 @pytest.mark.parametrize("sim", ["pybullet", "mujoco"])
 @pytest.mark.parametrize("cage", ["box", "tetra", "triangle", "hex", "dodeca", "none"])
-def test_hover_task_passes(sim, cage):
-    assert run(load(["--sim", sim, "--cage", cage, "--task", "hover", "--print_every", "0"])) == 0
+@pytest.mark.parametrize("realism", ["full", "ideal"])
+def test_hover_task_passes(sim, cage, realism):
+    """Every cage hovers on each backend: on the geometric controller under realism: full (the default
+    hover_controller there) and on the untouched stock PID under realism: ideal (docs/dev/realism/realism_control.md)."""
+    assert run(load(["--sim", sim, "--cage", cage, "--task", "hover", "--print_every", "0",
+                     "--realism", realism])) == 0
 
 
 @pytest.mark.parametrize("sim", ["pybullet", "mujoco"])

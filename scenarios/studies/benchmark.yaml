@@ -1,0 +1,20 @@
+# Compare the unchanged centralised checkout with four module-PID branches on both engines.
+# Run: python simulate.py --scenario scenarios/studies/benchmark.yaml
+# Install the optional mpi4py and pyinstrument (see requirements.txt) first. See docs/dev/performance/performance.md for methods.
+task: benchmark
+benchmark_repeats: 3
+benchmark_variants: [centralised-regular, distributed, decentralised, distributed-optimised, decentralised-optimised]
+benchmark_seed: 20261121
+benchmark_ablation_seed: 21112026
+benchmark_micro_counts: [4, 9, 25, 64]
+benchmark_selection_count: 9
+benchmark_ticks: 120
+profile_sample_ms: 1.0
+controller_workers: 4
+benchmark_scenarios:
+  - scenarios/box/3x3/circle.yaml
+  - scenarios/tetra/4.yaml
+benchmark_backends: [pybullet, mujoco]
+benchmark_executors: [serial, threads, mpi]
+# Future reruns stay separate from the preserved historical study in studies/.
+output_folder: reports/performance/runs/controller-benchmark

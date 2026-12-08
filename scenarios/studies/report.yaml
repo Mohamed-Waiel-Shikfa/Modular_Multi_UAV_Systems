@@ -1,0 +1,8 @@
+# Build the one annotated report hub from completed evidence; no simulations are run.
+# python simulate.py --scenario scenarios/studies/report.yaml
+# Current results paths become compatibility aliases; historical files remain byte-identical.
+task: report
+output_folder: reports/performance
+report_sources: [results/controller-benchmark, results/scalability-centralised]
+report_exploratory_sources: [results/scalability-pilot]
+report_archive: true
