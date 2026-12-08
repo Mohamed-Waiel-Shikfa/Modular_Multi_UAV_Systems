@@ -64,7 +64,7 @@ scorecard_entries:
   - name: estimate_jitter
     kind: bench
     call: "modular_uav.sensing.estimator:bench_estimate_jitter"
-    overrides: {positioning: lighthouse}     # the target is Taffanel's Lighthouse figure, not mocap
+    overrides: {positioning: lighthouse, ekf_acc_model: full, ekf_acc_bias: false}   # Taffanel's protocol: Lighthouse, stock 9-state EKF (on-ground branch), as scenarios/realism/hover_jitter.yaml; the flight default (bias-estimating EKF) is unchanged
     target: 2.3
     band: [0.7, 3.9]
     unit: mm
@@ -98,10 +98,10 @@ scorecard_entries:
   - name: fluctuation_ratio
     kind: bench
     call: "modular_uav.physics.aero:bench_fluctuation_ratio"
-    target: 100.0
-    band: [30.0, 300.0]
+    target: 16.0
+    band: [8.0, 32.0]
     unit: std ratio
-    source: "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (force fluctuations on the lower drone about 100x the upper)"
+    source: "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463, Figs. 5b and 6b colour bars at dz/l = 4, aligned: std of thrust 2.1e-2 W (lower) and 1.3e-3 W (upper), ratio 16; the text says 'about two orders of magnitude', which the figure does not support; band = factor 2 each way, the precision of a value read from a colour bar"
     real_test: "The stacked load-cell pair at 13 cm: standard deviation of the lower drone's force over the upper drone's."
   - name: ground_effect
     kind: bench

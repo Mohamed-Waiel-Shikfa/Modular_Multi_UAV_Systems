@@ -3,6 +3,18 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 Scenario-file fields and the Python API may still change in a minor release while stages 1 to 5 (task to allocation) are not implemented; 1.0.0 marks the realism release, not the end-to-end pipeline.
 
+## [1.1.0] - 2026-12-09
+
+Scorecard fixes: the realism benches now follow their sources' protocols; 12 of 13 checks pass.
+
+### Fixed
+- Realism scorecard benches (`physics/aero.py`) now fly a bare module (`cage: none`) whatever cage the scenario names, as in Kiran 2025 and Carter 2021. The scorecard's default box cage had added 3 g and 12 rods of drag in the jet: far pair 0.928 -> 0.945, stacked pair 0.603 -> 0.648, offset decay 0.953 -> 0.979, fluctuation ratio 12.6 -> 27.5.
+- Scorecard `estimate_jitter` follows Taffanel 2021's protocol (Lighthouse, stock 9-state EKF: `ekf_acc_bias: false`, `ekf_acc_model: full`) through entry overrides: 0.14 -> 2.11 mm, in band. The flight default EKF is unchanged.
+
+### Changed
+- Scorecard `fluctuation_ratio` target re-read from Kiran 2025's Figs. 5b/6b colour bars: 16 (lower 2.1e-2 W, upper 1.3e-3 W), band 8-32, instead of 100 (band 30-300) from the text's "two orders of magnitude". The model's absolute lower std (5.4% W) is 2.5x Kiran's; documented as an open gap.
+- `far_pair` still misses its band (0.945 against 0.95-0.98); cause documented in `docs/dev/realism/`.
+
 ## [1.0.0] - 2026-12-08
 
 The realism release: the simulator can now fly modules under measured motor, sensor and air models, and shows the results in a browser.

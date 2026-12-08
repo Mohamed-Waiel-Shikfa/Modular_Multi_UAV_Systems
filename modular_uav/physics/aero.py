@@ -347,8 +347,11 @@ def _run_static(cfg, v, pos, seconds, dt=1 / 960, vel=None, seed=0, step_at=None
 
 
 def _bench_cfg(cfg):
+    """The papers' modules are bare Crazyflies (Kiran 2025, Carter 2021): no cage, whatever cage the caller's
+    scenario flies. (A box cage added 3 g and 12 rods of drag in the jet: far_pair read 0.928 instead of 0.945.)"""
     c = copy.copy(cfg)
     c.aero = "analytic"
+    c.cage = "none"
     return c
 
 
@@ -388,6 +391,7 @@ def bench_far_pair(cfg):
 def bench_offset_decay(cfg):
     """Lower module dz/l = 4 below and dx/l beside the upper one; value: its force fraction at dx/l = 3.7
     (Kiran 2025: effect nearly gone, > 0.95)."""
+    cfg = _bench_cfg(cfg)
     l = cfg.jet_length * bench_vehicle(cfg, 1).scale[0]
     xs = [0.0, 1.0, 2.0, 3.0, 3.7, 4.5, 6.0]
     low = [float(stacked_sweep(cfg, [4 * l], dx=x * l)[0][0]) for x in xs]
@@ -397,7 +401,8 @@ def bench_offset_decay(cfg):
 
 def bench_fluctuation_ratio(cfg, seconds=6.0):
     """Std of the vertical force on the lower vs the upper module of a stacked pair at dz/l = 4
-    (Kiran 2025: about two orders of magnitude). Unfiltered substep samples."""
+    (Kiran 2025, Figs. 5b/6b colour bars: peaks 2.1e-2 W lower, 1.3e-3 W upper, ratio about 16; the text's "two
+    orders of magnitude" is looser than its own figure). Unfiltered substep samples."""
     c = _bench_cfg(cfg)
     v = bench_vehicle(c, 2)
     l = c.jet_length * v.scale[0]

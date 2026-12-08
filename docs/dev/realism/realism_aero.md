@@ -186,13 +186,15 @@ equal; at 1856 pairs they take 63 µs and 39 µs. Both builds are cached on disk
 
 ## 8. Scorecard results (default seed 0)
 
+The benches fly a **bare module** (`_bench_cfg` sets `cage: none`), as Kiran and Carter did, whatever cage the calling scenario uses. Before this the scorecard's own default cage (box) added 3 g and 12 rods of drag in the jet: far pair 0.928, fluctuation ratio 12.6, stacked pair 0.603, offset 0.953.
+
 | Bench | Model | Target (source) | Status |
 |---|---|---|---|
 | Lower at Δz = 13 cm (`bench_stacked_pair`) | 0.648 | 0.65 ± 0.07 (Kiran 2025) | pass (b identified here) |
-| Lower at 62 / 80 / 100 cm (`bench_far_pair`) | 0.945 / 0.958 / 0.969 | 0.95–0.98 | **62 cm misses by 0.5 pt** (xfail) |
+| Lower at 62 / 80 / 100 cm (`bench_far_pair`) | 0.945 / 0.958 / 0.969 | 0.95–0.98 | **62 cm misses by 0.5 pt** (xfail; frame drag about 0.6 pt; wind realisation ±1 pt) |
 | Upper at 13 cm | 0.9998 | 0.90 ± 0.05 | **fails: no mechanism** (xfail) |
 | Lateral offset at Δx/l = 3.7 (`bench_offset_decay`) | 0.979 | > 0.95 | pass |
-| Lower/upper force std at Δz/l = 4 (`bench_fluctuation_ratio`) | 27.5 (5.4% W vs 0.20% W) | ≈ 100, band 30–300 | **below band** (xfail) |
+| Lower/upper force std at Δz/l = 4 (`bench_fluctuation_ratio`) | 27.5 (5.4% W vs 0.20% W) | 16 (Figs. 5b/6b colour bars), band 8–32 | pass; the lower std is 2.5× Kiran's 2.1% W |
 | Ground effect at ẑ = 1 / ẑ = 8 | +21.4% / +0.93% | +20% ± 4% / < 1% (Carter 2021) | pass |
 | Drag deceleration at 1 m/s (`bench_drag_decel`) | 4.6% error | < 5% (RotorPy) | pass |
 | Transport delay, 30 cm | 70.8 ms | 84 ms ± 25% (derived) | pass |
@@ -209,9 +211,7 @@ Offset sweep at Δz/l = 4: Δx/l = 0 0.648, 1 0.755, 2 0.822, 3 0.945, 3.7 0.979
 2. **Far stacked point.** The model gives 0.945 at 62 cm against 0.95–0.98. Kiran's merged law is extrapolated
    from PIV that reached z/l ≈ 12, and the frame drag of the merged jet on the body (area *unverified*) adds
    about 0.7%.
-3. **Fluctuation ratio.** The model gives 27.5 against about 100. The upper module's only fluctuation is the
-   indoor wind (σ 0.1 m/s, judgement), and the model has no self-induced rotor unsteadiness, so the ratio is
-   set by the wind level. With `wind: off` the ratio is infinite.
+3. **Fluctuation ratio.** The model gives 27.5; Kiran's colour bars give 16 (lower 2.1% W, upper 0.13% W), not 100 (the text's "two orders"). The model's lower std is 5.4% W, 2.5× too high (round-jet turbulence intensities, *unverified* for rotor wakes), and the upper's 0.20% W is its indoor wind (σ 0.1 m/s, judgement; Kiran's room was wind-free and the upper's floor 0.06% W is sensor and rotor noise). The ratio passes partly by two errors of the same sign; it is not an independent validation. With `wind: off` the ratio is infinite.
 4. **Steep recovery between 16 and 20 cm.** The lower module goes from 0.73 to 0.91 across the merge window
    (z/l 4.2–6.5). No published data constrains the shape of the curve between 13 and 62 cm; Kiran gives only the
    end points.

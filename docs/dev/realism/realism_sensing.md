@@ -119,9 +119,9 @@ The onboard estimator (`sensing: onboard`) is an error-state EKF per module, aft
 |---|---|---|---|---|
 | `imu.bench_imu_static` | `scenarios/realism/imu_static.yaml` | gyro density at rest (raw, 20–400 Hz) | 2.4e-4 rad/s/√Hz | within 10 % (test) |
 | `imu.bench_imu_hover` | same file (runs the engine) | mean per-axis std of raw specific force in hover | about 3 m/s² (AirSim MPU6000, not Crazyflie-specific, *unverified*) | 1.78 m/s² in the archived Fall scorecard (`measurement-sources.md`) |
-| `estimator.bench_estimate_jitter` | `scenarios/realism/hover_jitter.yaml` | Taffanel jitter (eq. 15) of the estimate at 100 Hz, mm | 0.7–3.9 mm (Taffanel 2021, Table III, EKF, stationary) | 2.11 mm |
+| `estimator.bench_estimate_jitter` | `scenarios/realism/hover_jitter.yaml` (same overrides in the scorecard entry) | Taffanel jitter (eq. 15) of the estimate at 100 Hz, mm | 0.7–3.9 mm (Taffanel 2021, Table III, EKF, stationary) | 2.11 mm |
 
-The jitter bench reproduces the paper's setup: a stationary Crazyflie, Lighthouse, and the stock 9-state filter on its on-ground branch. This is the configuration in `hover_jitter.yaml`; the scorecard uses the bias-estimating filter below.
+The jitter bench reproduces the paper's setup: a stationary Crazyflie, Lighthouse, and the stock 9-state filter on its on-ground branch. This is the configuration in `hover_jitter.yaml`; the scorecard's `estimate_jitter` entry sets the same two fields (`ekf_acc_model: full`, `ekf_acc_bias: false`) as overrides, so it measures the source's protocol; flights keep the bias-estimating filter below.
 
 - With the default (bias-estimating) EKF and Lighthouse, the jitter is 0.14 mm.
 - With mocap it is 0.02 mm.

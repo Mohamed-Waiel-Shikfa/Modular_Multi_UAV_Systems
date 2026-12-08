@@ -67,14 +67,14 @@ shows the layers live with a toggle each; the gallery lists many runs and opens 
 | battery | 3.69 V | 3.62–3.72 | Bitcraze bench table |
 | imu_static | 2.41e-4 rad/s/√Hz | 2.16–2.64e-4 | BMI088 datasheet |
 | imu_hover | 1.78 m/s² | 1.5–5.0 | AirSim, unverified for the Crazyflie |
-| stacked_pair | 0.603 T/T_hover | 0.58–0.72 | Kiran 2025 |
-| offset_decay | 0.953 T/T_hover | ≥ 0.95 | Kiran 2025 |
+| stacked_pair | 0.648 T/T_hover | 0.58–0.72 | Kiran 2025 (bare module, as measured) |
+| offset_decay | 0.979 T/T_hover | ≥ 0.95 | Kiran 2025 |
 | ground_effect | +21.4 % | 16–24 % | Carter 2021 |
 | drag_decel | 4.6 % error | ≤ 5 % | RotorPy (Folk 2023) |
 | tracking_rmse | 38.7 mm | 10–60 | Crazyflow 2026 (single drone; ours is a 4-module assembly) |
-| **estimate_jitter** | **0.14 mm** | 0.7–3.9 | Taffanel 2021 (Lighthouse). **Fails: too smooth.** The scorecard runs the default bias-estimating EKF, which smooths the Lighthouse fixes; the paper's stock 9-state filter (`hover_jitter.yaml`) gives 2.11 mm, inside the band (`realism_sensing.md`, benches). |
-| **far_pair** | **0.928 T/T_hover** | 0.95–0.98 | Kiran 2025 (62 cm apart). **Fails: the jet is 2–3 points too strong far downstream.** |
-| **fluctuation_ratio** | **12.6** | 30–300 | Kiran 2025. **Fails: wake force fluctuations on the lower drone are about 2.5× too weak** relative to the upper drone's own. |
+| estimate_jitter | 2.11 mm | 0.7–3.9 | Taffanel 2021 (Lighthouse). The entry follows the paper's protocol: Lighthouse and the stock 9-state filter (`ekf_acc_bias: false`, `ekf_acc_model: full`, as `hover_jitter.yaml`). The flight default (bias-estimating EKF) is unchanged and gives 0.14 mm. |
+| **far_pair** | **0.945 T/T_hover** | 0.95–0.98 | Kiran 2025 (62 cm apart). **Fails by 0.5 point.** Was 0.928 when the bench flew the scenario's box cage; Kiran flew bare Crazyflies. Of the rest: frame drag in the merged jet about 0.6 point (area *unverified*), and the indoor-wind realisation moves the 1.2 s mean by about ±1 point between seeds (6 seeds: 0.920–0.951, mean 0.939). Not tuned. |
+| fluctuation_ratio | 27.5 | 8–32 | Kiran 2025, Figs. 5b/6b colour bars at Δz/l = 4: std 2.1e-2 W (lower) and 1.3e-3 W (upper), ratio 16, not the "two orders of magnitude" of the text. The old band 30–300 followed the text. Absolute level: the model's lower std is 5.4 % W, 2.5× Kiran's 2.1 % W (wake turbulence intensity too high, unverified), so the ratio passes partly because the upper std (0.20 % W, wind) is also 1.5× too high. |
 
 ### Ablation: which effects matter most? (`scenarios/realism/ablation.yaml`)
 
@@ -112,7 +112,7 @@ the gate scenario and `--layers all --output_folder results/gallery/full`.
 ## Open items (after the 29 November meeting)
 
 - Sweep-angle Lighthouse fusion in the EKF (estimate_jitter).
-- Far-field jet decay and wake force fluctuations against Kiran 2025 (far_pair, fluctuation_ratio); near-field jet validation, which gates the stacked-dodeca docking failures.
+- Far-field jet decay (far_pair misses by 0.5 point) and the absolute wake force level (lower std 2.5× Kiran's) against Kiran 2025; near-field jet validation, which gates the stacked-dodeca docking failures.
 - Docking order for the dodeca configurations so no module docks inside another's jet.
 - Higher-fidelity flow (vortex or CFD tier) and the compute-budget parameter that picks a tier per scenario; onboard/offboard compute split; elastic structure by default.
 - The KM/KF ratio: upstream 0.025 m against the firmware's 0.0074 m.
