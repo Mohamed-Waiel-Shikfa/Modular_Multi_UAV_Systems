@@ -313,3 +313,13 @@ def test_64_module_cost():
     finally:
         numba.set_num_threads(old)
     assert np.median(ts) < 5e-3, np.median(ts)
+
+
+def test_jet_gain_scales_stacked_pair_loss():
+    """jet_gain 1 -> 0.5 -> 0: the lower module's thrust loss shrinks monotonically; gain 0 equals jets off."""
+    def low(*extra):
+        return A.bench_stacked_pair(cfg_of(*extra))["value"]
+    v1, v5, v0 = low(), low("--jet_gain", "0.5"), low("--jet_gain", "0")
+    off = low("--aero_effects", "-jets", "-jet_delay")
+    assert v1 < v5 < v0 <= 1.0 + 1e-9, (v1, v5, v0)
+    assert abs(v0 - off) < 1e-9, (v0, off)

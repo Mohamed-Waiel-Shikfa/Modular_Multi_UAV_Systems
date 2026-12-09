@@ -433,6 +433,11 @@ jet_merge: 6.5
 jet_merge_start: 4.2
 # z/l beyond which a jet is ignored (Kiran 2025 measured to dz = 1.1 m = 34 l)
 jet_range: 34.0
+# multiplier on the velocity of the rotor jets between modules (near and far field), for
+# sensitivity studies; 1 = the calibrated model. Velocity-based effects (inflow, thrust
+# loss) scale ~gain, momentum-based forces (drag on frames and rods) ~gain^2; 0 = jets off
+# for receivers; a module's own thrust and the `jets` effect switch are untouched
+jet_gain: 1.0
 # radial cutoff in jet half-widths (derived: the Kiran profile is < 1% of the centreline
 # beyond 5)
 jet_cutoff: 5.0

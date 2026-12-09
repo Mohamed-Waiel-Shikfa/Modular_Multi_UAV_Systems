@@ -92,6 +92,8 @@ Carter reports up to +20%, significant below ẑ = 4. The ground is the plane z 
 
 **Both** use the profile u = u_c / (1 + a ξ²)², with a = √2 − 1 and ξ = r/r½. The air moves along −a.
 
+**`jet_gain`** (default 1 = the calibrated model) multiplies the jet velocity every receiver sees, near and far field and its turbulence; velocity-based effects (inflow, thrust loss) scale ~gain, momentum-based forces (frame and rod drag) ~gain², and a module's own thrust is untouched. A sensitivity knob, not a calibrated parameter.
+
 **Merging.** u = (1 − w) u_rotors + w u_merged, with w a smoothstep over ζ ∈ [4.2, 6.5]. Kiran 2025 has the
 jets merged by 6.5 l. Bauersfeld 2024 says merging happens between 1.5 and 2.5 motor distances, and 4.2 l is
 1.5 × 92 mm (derived). The four rotor jets of one module combine by Reichardt's momentum superposition

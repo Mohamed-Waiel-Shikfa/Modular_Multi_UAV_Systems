@@ -24,3 +24,6 @@ radius: 1.0
 laps: 2
 failure: false
 fail_modules: edge   # modules 1 and 8, hexagons
+# The 33 g triangles start on the ground between 1.2 kg hexagons. At the default stage_gap (0.05 m)
+# the hexagons' downwash and ground flow pin them to the floor (they never lift off); 0.1 m clears it.
+stage_gap: 0.1

@@ -133,7 +133,7 @@ SECTIONS = [
         *tuning("aero_effects", "ground", "ground_kb", "ground_spacing", "ground_max", "ground_range", when=ANALYTIC),
         *only(all_(ANALYTIC, {"field": "ceiling_z", "set": True}), "ceiling_max"),
         *tuning("aero_effects", "jets", "jet_length", "jet_bd", "jet_z0", "jet_spread", "jet_merge",
-                "jet_merge_start", "jet_range", "jet_cutoff", "aero_parallel_min", when=ANALYTIC),
+                "jet_merge_start", "jet_gain", "jet_range", "jet_cutoff", "aero_parallel_min", when=ANALYTIC),
         *tuning("aero_effects", "jet_delay", "jet_max_delay", "jet_speed_tau",
                 when=all_(ANALYTIC, {"field": "aero_effects", "includes": "jets"})),
         *tuning("aero_effects", "turbulence", "jet_ti_axial", "jet_ti_lateral", "jet_time_scale",

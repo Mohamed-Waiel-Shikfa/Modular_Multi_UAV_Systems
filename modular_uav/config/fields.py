@@ -349,6 +349,10 @@ FIELDS = [
     Field("jet_merge_start", 4.2, "z/l where merging starts (Bauersfeld 2024: 1.5 motor distances; derived with the "
           "92 mm Crazyflie motor distance)", "realism"),
     Field("jet_range", 34.0, "z/l beyond which a jet is ignored (Kiran 2025 measured to dz = 1.1 m = 34 l)", "realism"),
+    Field("jet_gain", 1.0, "multiplier on the velocity of the rotor jets between modules (near and far field), for "
+          "sensitivity studies; 1 = the calibrated model. Velocity-based effects (inflow, thrust loss) scale ~gain, "
+          "momentum-based forces (drag on frames and rods) ~gain^2; 0 = jets off for receivers; a module's own "
+          "thrust and the `jets` effect switch are untouched", "realism"),
     Field("jet_cutoff", 5.0, "radial cutoff in jet half-widths (derived: the Kiran profile is < 1% of the centreline "
           "beyond 5)", "realism"),
     Field("jet_max_delay", 1.0, "s, longest stored wake history (derived: the delay at jet_range at hover is ~0.65 s)",

@@ -164,3 +164,8 @@ def test_old_variant_paths_in_gate_and_benchmark_names():
     assert [r[2] for r in gate.legacy_runs(["scenarios/box/3x3/fail.yaml"])] == ["box_3x3_fail"]
     assert gate.legacy_runs(["scenarios/box/3x3.yaml"]) == []             # a real file is not a legacy path
     assert _case("scenarios/box/3x3/circle.yaml") == "3x3-circle-box" and _case("scenarios/tetra/4.yaml") == "4-base-tetra"
+
+
+def test_kagome_stages_wide_enough_for_its_triangles():
+    """The 33 g triangles start between 1.2 kg hexagons; at stage_gap 0.05 the hexagons' wash pinned them to the floor."""
+    assert load(["--scenario", f"{ROOT}/scenarios/tiling/kagome.yaml"]).stage_gap >= 0.1

@@ -294,4 +294,9 @@ def jet_field(pts, owner, self_ok, r_avg, hist, delay_on, tabs, tab_step, Uconv,
       tabs, tab_step, Uconv, wind_src, speed_src, lk, Rk, Ak, cfg.air_density,
       cfg.jet_spread, cfg.jet_bd, cfg.jet_z0, cfg.jet_merge_start, cfg.jet_merge, cfg.jet_range, cfg.jet_cutoff,
       cfg.jet_max_delay, cfg.jet_ti_axial, cfg.jet_ti_lateral, cfg.jet_time_scale, u, sa, sl, ta, tl)
+    g = cfg.jet_gain                                 # sensitivity knob: scales the jet velocity seen by receivers
+    if g != 1.0:
+        u *= g
+        sa *= g
+        sl *= g
     return u, sa, sl, ta, tl

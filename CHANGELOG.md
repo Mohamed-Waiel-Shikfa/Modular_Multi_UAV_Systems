@@ -3,6 +3,16 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 Scenario-file fields and the Python API may still change in a minor release while stages 1 to 5 (task to allocation) are not implemented; 1.0.0 marks the realism release, not the end-to-end pipeline.
 
+## [1.1.1] - 2026-12-09
+
+A fix for the kagome tiling and a field for jet-strength sensitivity studies.
+
+### Fixed
+- `scenarios/tiling/kagome.yaml` stages its modules 0.1 m apart (`stage_gap: 0.1`). Since the staging fields changed in November, the default 0.05 m gap started the 33 g triangles on the ground beside the 1.2 kg hexagons, whose downwash and ground flow kept them from lifting off; the tiling now passes every variant on both simulators under `realism: ideal`.
+
+### Added
+- `jet_gain` (realism, default 1): multiplier on the velocity of the rotor jets between modules, for sensitivity studies; 1 is bit-identical to before.
+
 ## [1.1.0] - 2026-12-09
 
 Scorecard fixes: the realism benches now follow their sources' protocols; 12 of 13 checks pass.

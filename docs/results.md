@@ -49,7 +49,7 @@ The gallery shows one card per layout, not one row per run. A card has a top vie
 The page tells the project's story, top to bottom, in four chapters:
 
 1. **Where we started:** what the upstream simulators gave us, one bare Crazyflie on the stock PID and the upstream downwash model, which blows a flat assembly apart.
-2. **What we built:** every cage and layout, and the missions (hover, dock, circle, failure), on ideal physics, where all of them pass except the kagome tiling (one module never lifts off; open item).
+2. **What we built:** every cage and layout, and the missions (hover, dock, circle, failure), on ideal physics, where all of them pass (the kagome file stages its modules 0.1 m apart so its triangles can lift off).
 3. **Made it realistic:** the same library under full physics.
 4. **Breaking it:** the failure studies, one cause per section (3-D structures, mixed module sizes, no positioning, controller choice, cage physics); each card says why it fails in a "Why:" line.
 
