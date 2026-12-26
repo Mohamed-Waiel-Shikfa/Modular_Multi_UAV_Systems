@@ -1,0 +1,106 @@
+# holybro_x500_v2.yaml: the Holybro X500 V2, a drone of 1.5 kg and 50 cm across, as an example of a drone from a shop.
+#
+# What it is: only what the shop and the makers publish. The simulator works out the rest: thrust curve, rotor coefficients,
+#   power and motor delay from the bench test, weight and inertia from the parts. The landing gear is left out, because the
+#   cage takes its place and a drone on legs of 21 cm would not fit inside.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone holybro_x500_v2
+#   python simulate.py --task drone --drone holybro_x500_v2 lists every number and where it comes from.
+#   docs/drones.md goes through this file step by step.
+# No take-off weight is published and no inertia was measured. The weights of arms, middle and cables are estimates, and so
+#   are the places of all parts, read off pictures and drawings. Weigh yours, and swing it on two strings.
+
+name: Holybro X500 V2
+kind: workhorse
+firmware: {name: px4, source: "Data sheet. The kit is a PX4 development kit, https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2"}
+imu: {name: icm-42688-p,
+  source: "Data sheet. The first of the two sensors on the Pixhawk 6C, https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification"}
+
+drone_arm:
+  value: 0.25
+  unit: m
+  source: >-
+    Data sheet. Half of the wheelbase of 500 mm, https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2
+prop_radius:
+  value: 0.13
+  unit: m
+  source: >-
+    Data sheet. Half of the 260 mm of the T1045II propeller,
+    https://cdn.shopify.com/s/files/1/0604/5905/7341/files/X500MotorSpec.png
+rotor_max_thrust:
+  value: 11.77
+  unit: N
+  source: >-
+    Data sheet. The propeller may carry 1.2 kg (same table, "thrust limitation"). The motor could give 1.33 kg.
+battery_cells:
+  value: 4
+  unit: null
+  source: >-
+    Data sheet. 4S, which Holybro recommends. The kit comes without a battery.
+battery_capacity_mah:
+  value: 5000.0
+  unit: mAh
+  source: >-
+    Data sheet. The battery with which Holybro measured the flight time.
+imu_gyro_lpf_hz:
+  value: 30.0
+  unit: Hz
+  source: >-
+    Firmware. PX4 v1.16.0 sets IMU_GYRO_CUTOFF to 30 in its file for this drone,
+    https://github.com/PX4/PX4-Autopilot/blob/v1.16.0/ROMFS/px4fmu_common/init.d/airframes/4019_x500_v2
+
+bench:
+  source: >-
+    Data sheet. T-Motor AIR2216II KV920 with the T1045II propeller at 16 V, the motor and propeller of the kit,
+    https://cdn.shopify.com/s/files/1/0604/5905/7341/files/X500MotorSpec.png, the same table as
+    https://store.tmotor.com/goods.php?id=1220
+  voltage: 16
+  columns: [throttle %, thrust g, torque N m, current A, speed RPM, power W]
+  rows:
+    - [30, 210, 0.03, 1.44, 4042, 23]
+    - [35, 259, 0.04, 1.87, 4469, 30]
+    - [40, 309, 0.05, 2.29, 4855, 37]
+    - [45, 373, 0.05, 2.86, 5301, 46]
+    - [50, 447, 0.06, 3.60, 5780, 58]
+    - [55, 536, 0.08, 4.53, 6298, 72]
+    - [60, 628, 0.09, 5.61, 6800, 90]
+    - [65, 729, 0.10, 6.78, 7281, 108]
+    - [70, 814, 0.11, 7.92, 7679, 126]
+    - [75, 906, 0.12, 9.20, 8096, 147]
+    - [80, 993, 0.14, 10.59, 8468, 169]
+    - [85, 1087, 0.15, 12.11, 8867, 193]
+    - [90, 1191, 0.16, 13.81, 9257, 219]
+    - [95, 1289, 0.18, 15.68, 9675, 249]
+    - [100, 1332, 0.18, 16.37, 9857, 260]
+
+parts:     # g and mm; z = 0 is the middle between the two plates
+  - {part: propeller, at: rotors, at_z_mm: 45, mass_g: 12.5, size_mm: [260, 30, 8], pitch_mm: 114,
+     source: "Data sheet. T1045II, 10 × 4.5 inch, https://cdn.shopify.com/s/files/1/0604/5905/7341/files/X500MotorSpec.png"}
+  - {part: motor, at: rotors, at_z_mm: 27, mass_g: 64, size_mm: [27.7, 27.7, 31], kv: 920,
+     source: "Data sheet. AIR2216II with its cable, same table."}
+  - {part: arm, at: arms, mass_g: 40, size_mm: [200, 16, 16],
+     source: "Estimated. A carbon tube of 16 mm with the motor mount; a share of the 610 g of the frame."}
+  - {part: plates and rails, at: [0, 0, -8], mass_g: 340, size_mm: [160, 144, 45],
+     source: "Estimated. The frame weighs 610 g without motors (https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2).
+      Less four arms of 40 g and a landing gear of about 110 g, which stays off."}
+  - {part: speed controllers, at: [0, 0, 0], mass_g: 84, size_mm: [100, 100, 10],
+     source: "Data sheet. Four BLHeli S 20A of 21 g, same table as the motor. They lie between the plates."}
+  - {part: flight controller, at: [0, 0, 22], mass_g: 34.6, size_mm: [84.8, 44, 12.4], power_w: 0.75,
+     source: "Data sheet. Pixhawk 6C, plastic case, https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification. Another board with the same
+      processor and sensor takes 0.75 W, https://aerocogito.github.io/h7-digital-docs/docs/hardware/power/"}
+  - {part: power module, at: [-40, 0, 0], mass_g: 20, size_mm: [25, 25, 10],
+     source: "Data sheet. PM02 V3, https://docs.holybro.com/power-module-and-pdb/power-module-comparison"}
+  - {part: GPS, at: [-60, 0, 100], mass_g: 32, size_mm: [50, 50, 14], power_w: 1,
+     source: "Data sheet. The M9N and M10 of this size, below 200 mA at 5 V; nothing is given for the M8N of the kit,
+      https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/overview"}
+  - {part: radio, at: [50, 0, 22], mass_g: 23.5, size_mm: [53, 28, 10.7], power_w: 0.5,
+     source: "Data sheet. SiK Telemetry Radio V3 with its antenna, 100 mA at 5 V while it sends, https://docs.holybro.com/radio/sik-telemetry-radio-v3"}
+  - {part: cables and power board, at: [0, 0, 0], mass_g: 60, size_mm: [120, 120, 15],
+     source: "Estimated. Nothing is published."}
+  - {part: battery, at: [0, 0, -52], mass_g: 436.5, size_mm: [133, 45, 33.5], c_rating: 35,
+     source: "Data sheet. Tattu 4S of 5200 mAh, a usual battery of this size, rated for 35 times its capacity,
+      https://www.grepow.com/uav-battery/tattu-g-tech-4s-5200mah-14-8v-35c-lipo-drone-battery.html"}
+
+claims:
+  hover_time: {value: 18, unit: min,
+    source: "Data sheet. About 18 minutes of hover without payload on 5000 mAh, with the landing gear and surely not to the last drop,
+      https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2"}

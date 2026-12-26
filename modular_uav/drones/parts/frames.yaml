@@ -1,0 +1,113 @@
+# frames.yaml: the frames one can choose for a drone, all with four arms. config/parts.py reads it.
+#
+# What it is: arm_mm from the centre to the axis of a motor, half of the wheelbase; mass_g of the frame with landing gear, without electronics;
+#   electronics_g for flight controller, speed controllers, receiver and wiring, without camera; size_mm of the middle, the body between the arms.
+# Where from: wheelbase and weight from the maker's own page, whose address is in each source. No maker states the weight of the electronics, so it
+#   is an estimate, and so is the size of the middle where the page gives none.
+# How to add one: copy a record. A propeller fits while its diameter stays below 1.41 times arm_mm.
+
+- id: crazyflie-2
+  name: Crazyflie 2.x
+  arm_mm: 46
+  mass_g: 1.5
+  electronics_g: 6.4
+  size_mm: [32, 32, 6]
+  source: >-
+    Data sheet. 92 mm from motor to motor and 27 g with battery: https://www.bitcraze.io/documentation/hardware/crazyflie_2_0/crazyflie_2_0-datasheet.pdf.
+    The circuit board is the frame. mass_g: four motor mounts of 0.37 g. electronics_g: Estimated, what is left of the 27 g. The middle: Estimated.
+
+- id: crazyflie-brushless
+  name: Crazyflie 2.1 Brushless
+  arm_mm: 50
+  mass_g: 3
+  electronics_g: 11
+  size_mm: [35, 35, 6]
+  source: >-
+    Data sheet. 100 mm from motor to motor and 34 g with legs and battery: https://www.bitcraze.io/products/crazyflie-2-1-brushless/.
+    The circuit board is the frame. mass_g and electronics_g: Estimated, what motors, propellers and battery leave of the 34 g. The middle: Estimated.
+
+- id: iflight-titan-x2
+  name: iFlight Titan X2, 2 inch
+  arm_mm: 50
+  mass_g: 32
+  electronics_g: 15
+  size_mm: [60, 34, 30]
+  source: >-
+    Data sheet. Wheelbase 100 mm, 32 g: https://shop.iflight.com/TITAN-X2-Frame-Kit-Pro4100. electronics_g and the middle: Estimated.
+
+- id: iflight-titan-x3
+  name: iFlight Titan X3, 3 inch
+  arm_mm: 83.5
+  mass_g: 122
+  electronics_g: 35
+  size_mm: [110, 40, 35]
+  source: >-
+    Data sheet. Wheelbase 167 mm, 122 g: https://shop.iflight.com/TITAN-X3-Frame-Kit-Pro4101. electronics_g and the middle: Estimated.
+
+- id: iflight-evoque-f5
+  name: iFlight Evoque F5 V3, 5 inch
+  arm_mm: 119.5
+  mass_g: 256
+  electronics_g: 60
+  size_mm: [150, 45, 35]
+  source: >-
+    Data sheet. Wheelbase 239 mm with the arms as a true X, 256 g: https://shop.iflight.com/Nazgul-Evoque-F5-V3-Frame-Kit-Pro2407.
+    electronics_g and the middle: Estimated.
+
+- id: iflight-titan-x7
+  name: iFlight Titan X7, 7 inch
+  arm_mm: 170.5
+  mass_g: 378
+  electronics_g: 80
+  size_mm: [180, 50, 40]
+  source: >-
+    Data sheet. Wheelbase 341 mm, 378 g: https://shop.iflight.com/TITAN-X7-Frame-Pro4103. electronics_g and the middle: Estimated.
+
+- id: geprc-mark4-8
+  name: GEPRC Mark4 LR8, 8 inch
+  arm_mm: 169
+  mass_g: 163
+  electronics_g: 60
+  size_mm: [160, 45, 35]
+  source: >-
+    Data sheet. 338 mm from motor to motor, 163 g: https://www.rotorama.com/product/geprc-mark4-lr8. electronics_g and the middle: Estimated.
+
+- id: dji-f450
+  name: DJI F450, 10 inch
+  arm_mm: 225
+  mass_g: 282
+  electronics_g: 220
+  size_mm: [130, 130, 40]
+  source: >-
+    Data sheet. Wheelbase 450 mm, 282 g, and 27 g for each speed controller: https://dl.djicdn.com/downloads/flamewheel/en/F450_User_Manual_v2.2_en.pdf.
+    electronics_g: Estimated, the four speed controllers and 110 g for flight controller, GPS, receiver and wiring. The middle: Estimated.
+
+- id: holybro-x500-v2
+  name: Holybro X500 V2, 10 inch
+  arm_mm: 250
+  mass_g: 610
+  electronics_g: 250
+  size_mm: [144, 144, 32]
+  source: >-
+    Data sheet. Wheelbase 500 mm, 610 g, plates of 144 mm: https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2.
+    electronics_g: Estimated, four speed controllers of 21 g and a flight controller of 59 g by their data sheets, and 107 g for power board, GPS, radio
+    and wiring.
+
+- id: hglrc-my15
+  name: HGLRC MY15, 15 inch
+  arm_mm: 317.5
+  mass_g: 784
+  electronics_g: 300
+  size_mm: [230, 70, 40]
+  source: >-
+    Data sheet. Wheelbase 635 mm, 784 g: https://www.fpv24.com/en/hglrc/hglrc-my15-15-fpv-frame. electronics_g and the middle: Estimated.
+
+- id: holybro-x650
+  name: Holybro X650, 15 to 18 inch
+  arm_mm: 325
+  mass_g: 880
+  electronics_g: 350
+  size_mm: [160, 160, 40]
+  source: >-
+    Data sheet. Wheelbase 650 mm, plates of 160 mm: https://docs.holybro.com/drone-development-kit/x650-development-kit/overview.
+    mass_g: Derived, the kit's 2000 g without battery, less four motors of 171 g, four propellers and the electronics. electronics_g: Estimated.

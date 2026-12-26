@@ -1,0 +1,8 @@
+# Recorded from run path from scenarios/triangle/face6.yaml with the experiment path.
+# The fields that its files and command line set.
+
+cage: triangle
+layout: hexagon
+size: 1
+triangle_connect: face
+waypoints: [[1.0, 0.0, 1.0], [1.0, 1.0, 1.5], [0.0, 1.0, 1.5], [0.0, 0.0, 1.0]]

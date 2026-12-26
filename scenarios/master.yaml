@@ -2,1032 +2,1208 @@
 #
 # What it is: the reference for all scenario files and command-line flags. Each key
 #   here is also a flag of the same name: `meet_z: 1.2` in a file is `--meet_z 1.2`
-#   on the command line. Precedence: flag > scenario file > default (this file).
+#   on the command line. Precedence: flag > experiment > scenario file > default (this file).
 # How to use it: copy the keys you want to change into a scenario file, or run it
-#   as is (a 3 x 3 box grid docks, hovers and lands in PyBullet):
+#   as is (a 3 × 3 box grid docks, hovers and lands in MuJoCo):
 #     python simulate.py --scenario scenarios/master.yaml
 # Generated from modular_uav/config/fields.py by `python -m modular_uav.config.master`.
 #   Edit fields.py, not this file. Units: m, s, rad unless a name says _deg, _cm or _hz.
+#   The Settings page of --task replay adds where each value comes from.
 
 # ------------------------------------------------------------------------------
-# run: What to run and how to show it
+# run: Run, clocks and output folder
+# What to run, on which physics engine, how fast the clocks tick and where results go.
 # ------------------------------------------------------------------------------
-# dock: modules take off, dock into `layout` and fly the mission. hover: one module on the
-# stock PID; benchmark/scalability: controller studies; physics_benchmark: sustained
-# assembled control/physics timing with deadline checks; report: organise existing
-# evidence without simulations; scorecard/ablation/gate: realism evidence
-# (scenarios/realism/, docs/dev/realism/realism-evidence.md); replay: serve the 3-D replay
-# viewer for the runs in replay_dir (every dock and hover run records one, see layers), or
-# render it to replay_video  [choices: dock, hover, benchmark, scalability,
-# physics_benchmark, report, scorecard, ablation, gate, replay]
+# What to run. dock: take off, dock, fly the mission. hover: one module holds a position.
+# batch: one scenario with many seeds. drone: test a drone file. replay: the viewer.
+# testbench, gate, scorecard, ablation, real_flights: studies of many flights. results:
+# saved runs. ros2: other programs fly. physics_benchmark: speed.  [choices: dock, hover,
+# ros2, physics_benchmark, testbench, scorecard, ablation, gate, real_flights, batch,
+# drone, replay, results]
 task: dock
-# simulator backend: pybullet (gym-pybullet-drones), mujoco (MuJoCo-drones-gym), or both:
-# run the scenario in each, then plot how far apart the two runs are over time
-# (diff_<name>.png in output_folder)  [choices: pybullet, mujoco, both]
-sim: pybullet
-# open the simulator viewer and run in real time
-gui: false
-# Hz, control rate of the dock task. null = 480 when a substep model runs (any of aero:
-# analytic, structure: compliant, actuators: crazyflie, sensing: onboard, wind on: the
-# nearest multiple of the 48/240 Hz clocks to the Crazyflie firmware's 500 Hz attitude
-# loop), else 240 (one physics step per control step, the upstream setup)
-freq: null
-# s of sim time, hard stop of a run
-max_t: 900.0
-# s of sim time between status lines (0 = no status lines)
-print_every: 0.5
-# save video with the simulator's own recorder into output_folder (PyBullet: mp4, needs
-# gui; MuJoCo: PNG frames)
-record: false
-# folder for logs, plots and recordings
-output_folder: results
-# s, untimed assembled closed-loop hover before physics_benchmark timing
-physics_benchmark_warmup: 2.0
-# s, measured assembled closed-loop hover; includes control and all physics
-physics_benchmark_duration: 10.0
-# after timing, save a separate one-second cProfile capture
-physics_benchmark_profile: false
-# completed study folders to consolidate under output_folder/studies for task: report; old
-# locations remain aliases
-report_sources: [results/controller-benchmark, results/scalability-centralised]
-# pilot folders to retain separately under output_folder/exploratory, excluded from
-# conclusions
-report_exploratory_sources: [results/scalability-pilot]
-# task: report also creates one portable ZIP beside the report folder
-report_archive: true
-# timed repetitions per case; one untimed warm-up precedes each case
-benchmark_repeats: 3
-# named controller/physics combinations in task: benchmark; centralised-regular is the
-# reference  [choices: centralised-regular, distributed, decentralised, distributed-
-# optimised, decentralised-optimised]
-benchmark_variants: [centralised-regular, distributed, decentralised, distributed-optimised, decentralised-optimised]
-# seed controlling interleaved benchmark/scalability trial order
-benchmark_seed: 20261121
-# seed for the separate all-serial full-flight follow-up
-benchmark_ablation_seed: 21112026
-# module counts in the independent PID executor microbenchmark
-benchmark_micro_counts: [4, 9, 25, 64]
-# microbenchmark module count used to select the parallel executor
-benchmark_selection_count: 9
-# sampling interval in milliseconds for separate pyinstrument recordings
-profile_sample_ms: 1.0
-# scenario files for task: benchmark; run selected backends and benchmark_variants
-benchmark_scenarios: [scenarios/box/3x3/circle.yaml, scenarios/tetra/4.yaml]
-# backends for task: benchmark
-benchmark_backends: [pybullet, mujoco]
-# checkout of the unchanged control sample for task: benchmark; empty string uses this
-# checkout with explicit centralised/regular settings
-benchmark_baseline: ../controller-worktrees/centralised-regular
-# executors to compare in the controller microbenchmark
-benchmark_executors: [serial, threads, mpi]
-# PID ticks per executor microbenchmark repetition
-benchmark_ticks: 120
-# after timing: independent cProfile and 1 ms sampling runs for each variant and backend
-# on the first benchmark scenario; export flame charts, call tables and latency plots
-benchmark_profiles: true
-# after profiling: fresh serial circle flights to isolate physics batching from controller
-# choice and MPI overhead, including a fresh original control sample
-benchmark_ablations: true
-# square module counts for task: scalability
-scale_counts: [9, 25, 64, 144, 256]
-# named controller/executor/physics combinations in the scalability timing sweep
-# [choices: centralised-regular, centralised-optimised, centralised-threads, distributed-
-# regular-mpi, decentralised-regular-mpi, distributed-optimised-mpi, decentralised-
-# optimised-mpi, distributed-optimised-serial, decentralised-optimised-serial]
-scale_variants: [centralised-regular, centralised-optimised, centralised-threads, distributed-regular-mpi, decentralised-regular-mpi, distributed-optimised-mpi, decentralised-optimised-mpi, distributed-optimised-serial, decentralised-optimised-serial]
-# variants for the separate longer accuracy sweep  [choices: centralised-regular,
-# centralised-optimised, centralised-threads, distributed-regular-mpi, decentralised-
-# regular-mpi, distributed-optimised-mpi, decentralised-optimised-mpi, distributed-
-# optimised-serial, decentralised-optimised-serial]
-scale_accuracy_variants: [centralised-optimised, centralised-threads, distributed-optimised-serial, decentralised-optimised-serial]
-# snapshot sizes in the downwash-only microbenchmark
-scale_kernel_counts: [9, 25, 64, 144, 256, 512, 1024, 2048]
-# timed post-dock physics ticks per scalability trial, at the unchanged freq
-scale_ticks: 48
-# untimed hover ticks before each post-dock timing window
-scale_warmup_ticks: 24
-# seconds in the separate post-dock step-response accuracy runs
-scale_accuracy_s: 8.0
-# horizontal step in the post-dock scalability experiment, metres
-scale_step_m: 0.1
-# assembled centre height for post-dock scalability tests, metres
-scale_height: 2.0
-# maximum allowed slot error in scalability validity checks, metres
-scale_slot_tol_m: 0.005
-# maximum allowed step-response RMSE, metres
-scale_tracking_tol_m: 0.1
-# maximum allowed final error in longer step-response tests, metres
-scale_final_tol_m: 0.05
-# minimum allowed module centre height in step-response tests, metres
-scale_min_z_m: 0.1
-# square module count for the primary separate profiling runs
-scale_profile_count: 64
-# minimum compute-window ticks in the primary separate profiles
-scale_profile_ticks: 96
-# Hz, external native/thread stack sampling rate
-scale_native_rate: 250
-# also collect external native/thread profiles (py-spy needs child inspection permission)
-scale_native_profiles: true
-# collect separate short /proc VmHWM memory probes
-scale_memory_probes: true
-# collect separate profiles at scale_profile_count and the largest swept size; keep
-# instrumentation out of timing trials
-scale_profiles: true
-# also compare the three centralised paths on the original nine-module full circle mission
-scale_full_flights: true
-# complete mission used for the centralised full-flight comparison
-scale_full_flight_scenario: scenarios/box/3x3/circle.yaml
-# reuse completed scalability trials only when their source hash and complete
-# specification match
-scale_resume: true
-
-# ------------------------------------------------------------------------------
-# world: Several scenarios in one simulation, side by side
-# ------------------------------------------------------------------------------
-# scenario files to run together in this simulation, side by side (each keeps its own
-# fields; this file's other fields and the flags override them all; run, physics, plume
-# and logging fields come from here only). Empty: just this scenario
-include: []
-# m, clear space between the footprints of included scenarios (their staging, circles and
-# assemblies), which are laid out on a square-ish grid, so they share the space without
-# touching or feeling each other's downwash
-include_gap: 0.5
-
-# ------------------------------------------------------------------------------
-# physics: Engine, structure and aerodynamic solver parameters
-# ------------------------------------------------------------------------------
-# Pa, isotropic cage Young modulus; illustrative polymer, calibrate to the actual cage
-elastic_young: 2000000000.0
-# cage Poisson ratio (-1 < nu < 0.5)
-elastic_poisson: 0.35
-# modal damping ratio of cage beams
-elastic_damping: 0.04
-# retained lowest cage vibration modes per module; increase for convergence
-elastic_modes: 24
-# clamped cage vertex indices; empty selects the lowest cage vertices (assumed frame
-# mounts)
-elastic_mounts: []
-# stop if maximum beam axial strain or displacement/span exceeds this small-deformation
-# validity limit
-elastic_strain_limit: 0.05
-# N/m, compliant cage contact stiffness
-elastic_contact_stiffness: 2000.0
-# N s/m, compliant cage contact damping
-elastic_contact_damping: 1.0
-# Coulomb friction coefficient for elastic cage contacts
-elastic_contact_friction: 0.4
-# N/m, translational stiffness of elastic cage docking connectors
-elastic_dock_stiffness: 1000.0
-# N m/rad, angular stiffness of elastic cage docking connectors
-elastic_dock_angular_stiffness: 0.05
-# kg/m^3, air density at 20 C and 101.325 kPa, shared by analytic aero and CFD
-air_density: 1.204
-# m^2/s, kinematic air viscosity
-air_viscosity: 1.5e-05
-# m, fixed CFD cell spacing; never silently coarsened to meet a budget
-ns_spacing: 0.025
-# native: compiled FP64 CPU kernels; numpy: reference; opencl: explicit FP32 GPU operators
-# with FP64 solid dynamics  [choices: native, numpy, opencl]
-ns_backend: native
-# CPU worker threads for native CFD stencils; benchmark more threads before selecting them
-ns_threads: 1
-# CPU workers for direct pressure transforms, separately from native stencil workers
-ns_fft_threads: 1
-# checked: plan substeps and verify actual CFL, retrying if necessary; conservative:
-# original acceleration bound  [choices: checked, conservative]
-ns_timestep: checked
-# outer Navier–Stokes spacing / ns_spacing: 1 uniform; 2,4,8 use a conservative-flux
-# nested fine patch around modules
-ns_farfield_ratio: 1
-# nested outer grid solver: same as ns_backend, or explicit FP64 native CPU (useful for
-# small outer grids with a GPU fine patch)  [choices: same, native]
-ns_farfield_backend: same
-# retain grid capacity until it exceeds this multiple of the required volume; avoids
-# repeated grow/shrink near cell thresholds
-ns_regrid_ratio: 2.0
-# s, minimum interval between domain shrinks; required growth is immediate
-ns_regrid_interval: 1.0
-# grow outer-grid capacity in blocks of this many cells to amortize allocation/remapping;
-# 1 disables reserve capacity
-ns_regrid_block: 4
-# m, downstream CFD extent beyond each rotor; verify boundary speed and enlarge for wake
-# convergence
-ns_wake_length: 0.6
-# m, upstream and lateral CFD padding around modules and their wakes
-ns_padding: 0.15
-# hard total CFD cell budget; fail explicitly when exceeded
-ns_max_cells: 300000
-# maximum CFD accuracy substeps per physics tick; exceeding the CFL budget is an error
-ns_max_substeps: 16
-# maximum advective travel in cells per CFD substep
-ns_cfl: 1.0
-# m/s, warn when disturbance at an open CFD boundary exceeds this; increase domain extent
-ns_boundary_speed: 0.5
-# retain and expand around wake above ns_boundary_speed; explicit cell budget still
-# applies
-ns_adaptive_domain: true
-# regular: existing scalar stepping. optimised: cached exact downwash and coefficient
-# handling; optimised_threads: same math with physics_workers receiver-row threads. Same
-# timestep, contacts and solver  [choices: regular, optimised, optimised_threads]
-physics_implementation: regular
-# persistent NumPy downwash worker threads for optimised_threads; engine calls stay on the
-# owner thread
-physics_workers: 4
-# regularised only: cap the downwash peak at the upper module's thrust
-dw_thrust_cap: true
-# m, regularised only: downwash fades in linearly over this height below the upper rotor
-# plane (0 = no ramp)
-dw_dz_ramp: 0.05
-# m, regularised only: floor on the plume width beta. null = the module's arm length L; 0
-# = no floor
-dw_min_width: null
-# contact between modules: off (none), all (every pair; docked cages touch, so contact
-# fights the welds) or undocked (every pair except those whose cages touch in the docked
-# structure)  [choices: off, all, undocked]
-module_collisions: undocked
-
-# ------------------------------------------------------------------------------
-# realism: Model preset and physical effects; docs/dev/realism/README.md
-# ------------------------------------------------------------------------------
-# preset: the value of every model choice left at auto (aero, structure, actuators,
-# sensing, wind). full: analytic aero, compliant welds, Crazyflie actuators, onboard
-# sensing, OU wind (docs/dev/realism/README.md). ideal: the pre-realism simulator, bit for
-# bit (regularised downwash with upstream ground effect and drag, rigid welds, commanded
-# rotor speeds, true state, no wind). Controller and timing autos (freq, motor_lag_comp,
-# att_ki_ratio, pos_froude, hover_t, assembly_rate, hover_controller) follow the resolved
-# models  [choices: full, ideal]
-realism: full
-# air model: none, upstream ground/drag/downwash, regularised downwash with upstream
-# ground/drag, analytic per-rotor aerodynamics, or local actuator-disk CFD. Auto:
-# regularised (ideal), analytic (full)  [choices: auto, none, upstream, regularised,
-# analytic, navier_stokes]
-aero: auto
-# rigid engine weld, compliant breakable joint, or elastic cages and connectors. Auto:
-# rigid (ideal), compliant (full)  [choices: auto, rigid, compliant, elastic]
-structure: auto
-# ideal commanded rotor speeds or Crazyflie battery, PWM and rotor dynamics. Auto: ideal
-# (ideal), crazyflie (full)  [choices: auto, ideal, crazyflie]
-actuators: auto
-# engine truth or onboard IMU, positioning and EKF. Auto: truth (ideal), onboard (full)
-# [choices: auto, truth, onboard]
-sensing: auto
-# ambient air: off, constant mean, spatial Ornstein-Uhlenbeck (indoor), or Dryden
-# (outdoor). Auto: off (ideal), ou (full)  [choices: auto, off, mean, ou, dryden]
-wind: auto
-# Crazyflie actuator effects: motor_lag, thrust_noise, pwm, battery, unit_spread,
-# imbalance, rotor_inertia. Use all, none, a list or -exclusions
-actuator_effects: [all]
-# Analytic aero effects: inflow, vrs, rotor_drag, ground, jets, jet_delay, turbulence,
-# body_drag. Use all, none, a list or -exclusions
-aero_effects: [all]
-# Onboard sensor effects: imu_noise, imu_bias, imu_scale, imu_quantisation, imu_vibration,
-# imu_filters, pos_noise, pos_bias, pos_latency, pos_dropouts. Use all, none, a list or
-# -exclusions
-sensor_effects: [all]
-# seed of every random stream of the realism layer (named, independent streams;
-# utils/rng.py). null = draw one and print it
+# Physics engine. MuJoCo is the main one; PyBullet and Isaac Sim check it. Name several,
+# and each one flies the whole mission; a plot then shows how far the flights drift apart.
+# [choices: mujoco, pybullet, isaac]
+sim: [mujoco]
+# Number that picks the random noise, wind and differences between modules. The same
+# number repeats the same flight; change it to see another draw. null: pick one and print
+# it.
 seed: 0
-# Hz, physics rate when using substep models (an integer multiple of freq); motor lag, IMU
-# sampling and positioning clocks run on it
+# Experiment to fly with the drone and the structure you chose, such as without-air, or
+# the path of its file. It changes the mission or a part of the physics.
+experiment: null
+# Scenario files to fly together in one simulation, side by side. Each keeps its own cages
+# and mission. The other settings of this file and the flags apply to all of them.
+include: []
+# Free space between scenarios flown together with include. Larger values keep each
+# assembly out of the others' air. Unit: m. Used only with include set.
+include_gap: 0.5
+# When the scenarios flown with include take off. together: all at once. in_turn: each one
+# when the one before it has docked, hovered and flown its mission. The others wait in the
+# air, and all land at the same time. Used only with include set.  [choices: together,
+# in_turn]
+include_order: together
+# Run on the Slurm cluster named in local.env, wait, and copy the results back into
+# results/.
+cluster: false
+# Wait for the cluster's job and copy its results back. false: only send it, and print the
+# number to collect it with. Used only with cluster: true or cluster_collect set.
+cluster_wait: true
+# Number of a job that was sent to the cluster earlier: wait until it ends and copy its
+# results back.
+cluster_collect: null
+# More options of sbatch for this job, such as -t 04:00:00. They win over the options in
+# local.env and over those of the task. Used only with cluster: true.
+cluster_options: ''
+# Folder for logs, plots and recordings. null: one folder per question under results/,
+# such as results/runs/box-3x3/mujoco-full-failure. Running the same question again
+# replaces the old answer.
+output_folder: null
+# Longest simulated time of a run. A flight that has not landed by then is stopped. Unit:
+# s.
+max_t: 900.0
+# Simulated time between two status lines in the terminal. 0 prints none. Unit: s.
+print_every: 0.5
+# How often the controller runs. null: 480 Hz with any realistic model, 240 Hz without.
+# Change it to study slower or faster control. Unit: Hz.
+freq: null
+# How often the physics is computed with the realistic models. It must be a whole multiple
+# of freq. Raise it to check that a result does not depend on the step size. Unit: Hz.
+# Used only with aero: analytic or structure: compliant or actuators: crazyflie or
+# sensing: onboard or wind: mean, ou or dryden.
 physics_hz: 960
-# s, spin-up time constant at k = 1, x sqrt(k) when Froude-scaled (Eschmann 2024, arXiv
-# 2404.07837, MAP estimate for the Crazyflie; 0.073 s from Bitcraze's step response)
-motor_tau_rise: 0.072
-# 1/(rad/s)/s, spin-down d omega/dt = -c (omega^2 - omega_ss^2): the brushed driver cannot
-# brake, rotor drag slows it; about 63 ms linearised near hover; scale-free. derived: the
-# Crazyflow 2026 (arXiv 2606.01478, cf2x_L250) spin-down/spin-up ratio applied to Eschmann
-# 2024's 72 ms spin-up (the earlier 2.646e-3, Crazyflow's rotor_dyn_coef mapped at equal
-# thrust, gave about 0.12 s and blocked docking); *unverified*
-motor_fall_coeff: 0.005
-# rad/s^2, rotor acceleration limit at k = 1 (x 1/k). derived: stall torque about 3.5 mN m
-# (full-thrust drag torque 1.04 mN m, firmware THRUST2TORQUE x 0.142 N, at an assumed 70 %
-# of no-load speed) / rotor_inertia_jr; *unverified*
-motor_slew_max: 100000.0
-# N, steady thrust per motor c0 + c1 V + c2 V^2 + c3 V^3 of its voltage V = duty x v_bat
-# at k = 1 (x k^3), the firmware's form (platform_defaults_cf2.h). derived: fit to
-# Bitcraze's PWM-to-thrust bench (2015 table; thrust from its whole-vehicle thrust(rpm)
-# fit / 4, V = PWM x supply voltage), within 2.8 % over 12.5-93.75 % PWM. The firmware's
-# own legacy-propeller fit (2021 stand) is about 20 % lower at hover
-motor_thrust_coeffs: [-0.0054467, 0.037476, -0.0074398, 0.0033053]
-# W, electrical power per motor p0 + p1 T + p2 T^2 of its thrust T (N) at k = 1 (x k^3.5).
-# derived: fit to the Bitcraze 2015 bench (supply V x (current - idle) / 4), residual <
-# 0.03 W
-motor_power_coeffs: [0.05, 23.51, 4.589]
-# stationary 1-sigma relative thrust noise (*unverified*; the form's papers use 1-2 %)
-motor_noise_std: 0.015
-# s, correlation time of the thrust noise at k = 1, x sqrt(k) (*unverified*)
-motor_noise_tau: 0.03
-# bits of the motor PWM timer (crazyflie-firmware motors.h, MOTORS_PWM_BITS 8)
-pwm_bits: 8
-# firmware battery compensation: duty = V_needed / v_bat, so thrust holds as the battery
-# sags (crazyflie-firmware Kconfig ENABLE_THRUST_BAT_COMPENSATED, default y). false: duty
-# = V_needed / pwm_v_nominal
-pwm_battery_compensation: true
-# V, supply the thrust-to-duty map assumes without battery compensation, and the constant
-# supply when the battery effect is off (nominal 1S LiPo voltage)
-pwm_v_nominal: 3.7
-# mAh at k = 1, x k^4 (derived) (Crazyflie 2.1 stock 1S LiPo, Bitcraze datasheet)
-battery_capacity_mah: 250.0
-# state of charge at take-off (1 = full). OCV(SoC): crazyflie-firmware pm_stm32f4.c
-# LiPoTypicalChargeCurve (3.00 V at 0 % ... 4.10 V at 90 %) plus 4.20 V at 100 %
-battery_soc0: 1.0
-# ohm, series resistance at k = 1, x k^-3.5. derived: battery_r0 + battery_r1 = 0.163 ohm,
-# the slope of the Bitcraze 2015 bench (4.03 V at no load, 3.30 V at 4.44 A); the split is
-# *unverified*
-battery_r0: 0.11
-# ohm, RC-branch resistance at k = 1, x k^-3.5 (see battery_r0; split *unverified*)
-battery_r1: 0.053
-# s, RC-branch time constant at k = 1, x sqrt(k); short of the bench's 4 s holds, so the
-# bench sees r0 + r1 (*unverified*)
-battery_tau1: 1.0
-# A, electronics current at k = 1, x k^3.5 (Bitcraze 2015 bench, 0 % PWM row)
-battery_idle_current: 0.24
-# relative 1-sigma spread of each motor's thrust coefficient (*unverified*, spec 6.3)
-spread_kf: 0.05
-# relative 1-sigma spread of each motor's torque coefficient (*unverified*)
-spread_km: 0.05
-# deg, 1-sigma tilt of each rotor axis about each body horizontal axis (*unverified*)
-spread_tilt_deg: 1.0
-# relative 1-sigma module mass spread, emulated as a force (the engine mass stays nominal)
-# (*unverified*)
-spread_mass: 0.02
-# mm at k = 1 (x k), 1-sigma centre-of-mass offset per horizontal axis, emulated as a
-# torque (*unverified*)
-spread_com_mm: 1.0
-# kg m, imbalance mass x eccentricity per rotor at k = 1, x k^4. identified: in-hover
-# accelerometer std about 3 m/s^2 per horizontal axis for a 30 g module (AirSim MPU6000
-# model, one hover dataset; not Crazyflie-specific, *unverified*)
-imbalance_mue: 2.25e-08
-# kg m^2, propeller + motor rotor inertia at k = 1, x k^5 (Crazyflow 2026, cf2x_L250
-# prop_inertia). derived check: 0.3 g propeller (Bitcraze 47-17 page) as a tapered blade m
-# R^2 / 6 at R = 23.1 mm, 2.7e-8, plus a 0.9 g coreless rotor at 3 mm, 0.8e-8
-# (*unverified*)
-rotor_inertia_jr: 3.452e-08
-# Hz, first mode of a docked pair at k = 1, x k^-1/2 (structure: compliant). Each weld is
-# a 6-DOF spring-damper K = (2 pi f)^2 W^-1, C = 2 zeta (2 pi f) W^-1 at the midpoint
-# between the two CoMs, W = the pair's inverse inertia there with each module's inertia
-# shared among its welds, so every relative mode of a pair sits at f and no mode of any
-# structure exceeds f (explicit wrench stable at physics_hz). derived: K = M_eff (2 pi
-# f)^2; well above a 10-20 Hz attitude loop, below physics_hz / 10
-bushing_freq_hz: 80.0
-# damping ratio of every docked-pair mode (*unverified*, plan choice)
-bushing_damping_ratio: 0.3
-# welds break above bushing_pull_off_force or bushing_pull_off_moment (logged in the
-# flight diagnostics)
-bushing_break: true
-# N at k = 1, x k^3: transmitted force that breaks a weld (reference magnitude only:
-# ModQuad's magnetic faces, Saldana 2018; *unverified* for these cages)
-bushing_pull_off_force: 9.8
-# N m at k = 1, x k^4: transmitted moment that breaks a weld (derived:
-# bushing_pull_off_force at a 3 cm lever; *unverified*)
-bushing_pull_off_moment: 0.29
-# s at k = 1, x sqrt(k): the latch pulls the snap error (up to snap_gap) out over this
-# time (smootherstep), so the capture itself loads the weld far below pull-off (derived:
-# about 0.3 N for a 3 cm gap); 0 = the spring takes the whole error at once
-bushing_capture_t: 0.1
-# b = sigma a / 4 of the blade-element thrust model (one parameter; theta follows from
-# hover). identified: Kiran 2025 stacked pair, lower module at dz = 13 cm keeps 65%
-# (docs/dev/realism/realism_aero.md); physically plausible for the CF 2.x prop (sigma ~
-# 0.12-0.15, a ~ 4.5-5 per rad at Re ~ 1e4, derived, *unverified*)
-aero_blade_slope: 0.14
-# kg/rad, rotor drag coefficient k_d at k = 1, x k^3 (RotorPy crazyflie_params.py, Folk
-# 2023; *unverified*: RotorPy calls its drag values partly made up)
-aero_rotor_drag_kd: 1.025e-06
-# kg m/rad, flapping-moment coefficient k_flap at k = 1, x k^4 (RotorPy
-# crazyflie_params.py, Folk 2023: 0 for the Crazyflie)
-aero_flap_k: 0.0
-# point x source-module pairs above which the jet kernel runs on all numba threads
-# (measured on an i7-1360P, 8 threads: 464 pairs equal, 1856 pairs 63 vs 39 us;
-# docs/dev/realism/realism_aero.md)
-aero_parallel_min: 2000
-# fountain coefficient K_b of the Sanchez-Cuevas model (Sanchez-Cuevas 2017; Carter 2021
-# confirms K_b = 2 for the Crazyflie)
-ground_kb: 2.0
-# rotor distance / rotor radius in the Sanchez-Cuevas model (Carter 2021: l = 90 mm, r =
-# 23 mm)
-ground_spacing: 3.9
-# cap on the ground-effect thrust gain (Carter 2021 measured up to +20% and bounded the
-# model the same way; derived)
-ground_max: 1.25
-# z/r beyond which the ground effect is exactly 0; the model's value there is subtracted
-# so the curve stays continuous (derived; Carter 2021: < 1% above z/r ~ 8)
-ground_range: 20.0
-# m, height of a ceiling plane; null = no ceiling. Ceiling effect per rotor: 1/2 + 1/2
-# sqrt(1 + 1/(8 (z/r)^2)) (Hsiao and Chirarattananon 2018, Carter 2021 Eq. 3;
-# *unverified*: equation read from a text extraction)
-ceiling_z: null
-# cap on the ceiling-effect gain (Carter 2021: up to +60% measured)
-ceiling_max: 1.6
-# m, jet length scale l at k = 1, x k: Crazyflie body centre to motor (Kiran 2025)
-jet_length: 0.0325
-# centreline decay constant Bd: u_c = U_i Bd / (z/l - z0) (Kiran 2025, Table I)
-jet_bd: 9.508
-# virtual origin z0 / l of the merged jet (Kiran 2025, Table I)
-jet_z0: -6.0585
-# half-width spreading rate S: r_half = S (z/l - z0) l (Kiran 2025, Table I)
-jet_spread: 0.0667
-# z/l where the four rotor jets have merged (Kiran 2025)
-jet_merge: 6.5
-# z/l where merging starts (Bauersfeld 2024: 1.5 motor distances; derived with the 92 mm
-# Crazyflie motor distance)
-jet_merge_start: 4.2
-# z/l beyond which a jet is ignored (Kiran 2025 measured to dz = 1.1 m = 34 l)
-jet_range: 34.0
-# multiplier on the velocity of the rotor jets between modules (near and far field), for
-# sensitivity studies; 1 = the calibrated model. Velocity-based effects (inflow, thrust
-# loss) scale ~gain, momentum-based forces (drag on frames and rods) ~gain^2; 0 = jets off
-# for receivers; a module's own thrust and the `jets` effect switch are untouched
-jet_gain: 1.0
-# radial cutoff in jet half-widths (derived: the Kiran profile is < 1% of the centreline
-# beyond 5)
-jet_cutoff: 5.0
-# s, longest stored wake history (derived: the delay at jet_range at hover is ~0.65 s)
-jet_max_delay: 1.0
-# s, low-pass time constant of the source thrust that convects the wake (derived: about
-# the delay at 30 cm, so a motor cut does not freeze the jet in mid-air)
-jet_speed_tau: 0.1
-# axial turbulence intensity u'/u_c in a jet (round jet, self-similar region: Hussein,
-# Capp and George 1994; Pope 2000; *unverified* for rotor wakes, Kiran 2025 report none)
-jet_ti_axial: 0.25
-# lateral turbulence intensity v'/u_c in a jet (Hussein, Capp and George 1994;
-# *unverified*)
-jet_ti_lateral: 0.2
-# integral time scale of the wake turbulence in units of r_half / u_c (derived: large-eddy
-# turnover time; *unverified*)
-jet_time_scale: 1.0
-# frame drag coefficient (flat plate; Jain 2019)
-drag_frame_cd: 1.18
-# m^2, frame projected areas along body x, y, z at k = 1, x k^2 (derived: ~35 x 12 mm
-# side, ~35 x 35 mm top of a CF 2.x body; *unverified*)
-drag_frame_area: [0.0004, 0.0004, 0.0012]
-# cage-rod drag coefficient (circular cylinder, Re ~ 1e2-1e3; standard drag curve, e.g.
-# White 2011)
-drag_rod_cd: 1.2
-# segments per cage rod for the distributed rod loads (2 keeps 64 caged modules under 5 ms
-# per substep on one thread, measured; more resolves partial overlap along a rod finer)
-drag_rod_segments: 2
-# m/s, mean wind, world
-wind_mean: [0.0, 0.0, 0.0]
-# m/s, std of each wind component (ou). Engineering judgement for an indoor arena
-# (Bauersfeld 2024 measured 0.06-0.12 m/s ambient motion; *unverified*)
-wind_sigma: 0.1
-# s, OU time constant of the wind (engineering judgement, *unverified*)
-wind_tau: 1.0
-# m, spatial correlation length of the wind field (engineering judgement, *unverified*)
-wind_length: 1.0
-# random Fourier modes of the ou wind field
-wind_modes: 32
-# m/s, wind speed at 20 ft for dryden (MIL-F-8785C light turbulence, 15 kt)
-wind_w20: 7.72
-# m/s, floor on the airspeed in the Dryden filters (they degenerate in hover; derived)
-wind_dryden_vmin: 1.0
-# rad/s/sqrt(Hz), gyro white noise; discretised sigma_d = density sqrt(physics_hz) (Bosch
-# BMI088 flyer, 0.014 deg/s/sqrt(Hz))
-imu_gyro_noise_density: 0.00024
-# m/s^2/sqrt(Hz), accelerometer white noise (Bosch BMI088 flyer, as cited in the spec;
-# datasheet per-axis value *unverified*)
-imu_acc_noise_density: 0.0023
-# rad/s^2/sqrt(Hz), gyro bias random walk (RotorS ADIS16448 default, Furrer 2016;
-# conservative reference, no BMI088 figure)
-imu_gyro_bias_walk: 3.8785e-05
-# m/s^3/sqrt(Hz), accelerometer bias random walk (RotorS ADIS16448 default, Furrer 2016;
-# conservative reference)
-imu_acc_bias_walk: 0.006
-# rad/s, 1-sigma residual gyro bias after the firmware's start-up calibration (derived:
-# the firmware averages 512 samples at 1 kHz, sensors_bmi088_bmp3xx.c, so the residual is
-# 2.4e-4 sqrt(1000/512))
-imu_gyro_bias0: 0.00034
-# m/s^2, 1-sigma accelerometer turn-on bias per axis, before the firmware's 1 g magnitude
-# calibration (RotorS ADIS16448 default 20 mg, Furrer 2016; BMI088 zero-g offset +-20 mg
-# *unverified*)
-imu_acc_bias0: 0.196
-# 1-sigma scale-factor error per axis (BMI088 sensitivity tolerance about 1% *unverified*)
-imu_scale_std: 0.01
-# rad, 1-sigma axis misalignment / cross-axis sensitivity (BMI088 cross-axis about 1%
-# *unverified*)
-imu_misalign_std: 0.01
-# deg/s, gyro full scale (sensors_bmi088_bmp3xx.c: BMI088_GYRO_RANGE_2000_DPS)
-imu_gyro_range_dps: 2000.0
-# g, accelerometer full scale (sensors_bmi088_bmp3xx.c: BMI088_ACCEL_RANGE_24G)
-imu_acc_range_g: 24.0
-# ADC word length; LSB = 2 range / 2^bits (int16 registers, sensors_bmi088_bmp3xx.c)
-imu_bits: 16
-# Hz, firmware gyro low-pass cut-off (GYRO_LPF_CUTOFF_FREQ, sensors_bmi088_bmp3xx.c)
-imu_gyro_lpf_hz: 80.0
-# Hz, firmware accelerometer low-pass cut-off (ACCEL_LPF_CUTOFF_FREQ,
-# sensors_bmi088_bmp3xx.c)
-imu_acc_lpf_hz: 30.0
-# external positioning fused by the estimator. mocap: motion capture pose broadcast
-# (Crazyswarm). lighthouse: onboard Lighthouse pose. uwb: Loco UWB position only. none:
-# IMU dead reckoning only (drifts)  [choices: mocap, lighthouse, uwb, none]
-positioning: mocap
-# Hz, motion-capture pose broadcast rate (Crazyswarm, Preiss 2017)
-mocap_hz: 100.0
-# s, capture to estimator (Gronauer 2022, arXiv 2201.01369: 15-20 ms end to end; derived:
-# 17 ms inside that band) *unverified*
-mocap_latency: 0.017
-# m, position jitter as RMS of successive 3-D differences (Taffanel 2021, arXiv
-# 2104.11523, Table III: Qualisys 0.1 mm); per-axis white sigma = jitter / sqrt(6)
-# (derived)
-mocap_jitter: 0.0001
-# rad, 1-sigma attitude noise per axis (derived: per-axis marker noise 0.04 mm / about 4
-# cm marker baseline, x sqrt(2)) *unverified*
-mocap_att_std: 0.0015
-# probability that a module misses one broadcast frame (occlusion, radio loss)
-# *unverified*
-mocap_dropout: 0.01
-# Hz, Lighthouse pose rate (Taffanel 2021, Table III: crossing beam 30 +- 2.4 Hz LH1, 34
-# +- 18 Hz LH2)
-lighthouse_hz: 30.0
-# s, sweep to estimator (onboard decoding, no radio link) *unverified*
-lighthouse_latency: 0.0
-# m, position jitter as RMS of successive 3-D differences (Taffanel 2021, Table III: LH2
-# crossing beam 0.3 mm; LH1 0.6 mm)
-lighthouse_jitter: 0.0003
-# rad, 1-sigma attitude noise per axis (derived: per-axis jitter 0.12 mm / about 3 cm
-# sensor spacing on the deck, x sqrt(2)) *unverified*
-lighthouse_att_std: 0.004
-# m, RMS of the slowly varying, position-dependent bias (Taffanel 2021: mean Euclidean
-# error 2-4 cm, about 1 cm on average)
-lighthouse_bias: 0.02
-# m, spatial wavelength of the Lighthouse bias field *unverified*
-lighthouse_bias_length: 2.0
-# probability that a module misses one Lighthouse pose *unverified*
-lighthouse_dropout: 0.0
-# Hz, UWB position rate *unverified*
-uwb_hz: 100.0
-# s, UWB to estimator (onboard) *unverified*
-uwb_latency: 0.0
-# m, 1-sigma UWB position noise per axis (Bitcraze Loco positioning: about 10 cm)
-uwb_std: 0.1
-# EKF accelerometer model. full: the whole measured specific force (the firmware's on-
-# ground branch, kalman_core.c predictDt; right for docked modules, whose welds push them
-# sideways). thrust_axis: only the body-z accelerometer (the firmware's in-flight branch,
-# quadIsFlying; assumes a lone quadrotor and fails for tilted docked modules)  [choices:
-# full, thrust_axis]
-ekf_acc_model: full
-# EKF also estimates the accelerometer bias (3 more states, as PX4 EKF2 does; not in the
-# Crazyflie firmware). Needed with ekf_acc_model: full, where an uncalibrated 20 mg offset
-# otherwise biases the velocity estimate. false: the firmware's 9-state filter
-ekf_acc_bias: true
-# m/s^3/sqrt(Hz), EKF process noise on the accelerometer bias (derived: matched to
-# imu_acc_bias_walk)
-ekf_acc_bias_walk: 0.006
-# m/s^2, initial accelerometer-bias std (derived: matched to imu_acc_bias0)
-ekf_init_acc_bias: 0.196
-# m/s^2, EKF process noise on horizontal acceleration, added as (q dt^2)^2 and (q dt)^2
-# each substep (kalman_core_params_defaults.h procNoiseAcc_xy)
-ekf_proc_acc_xy: 0.5
-# m/s^2, EKF process noise on vertical acceleration (kalman_core_params_defaults.h
-# procNoiseAcc_z)
-ekf_proc_acc_z: 1.0
-# rad/s, EKF gyro noise on roll and pitch (kalman_core_params_defaults.h
-# measNoiseGyro_rollpitch)
-ekf_gyro_rp: 0.1
-# rad/s, EKF gyro noise on yaw (kalman_core_params_defaults.h measNoiseGyro_yaw)
-ekf_gyro_yaw: 0.1
-# m, position std the EKF assumes for mocap and Lighthouse poses
-# (crtp_localization_service.c extPosStdDev); UWB uses uwb_std
-ekf_pos_std: 0.01
-# rad, attitude std the EKF assumes for poses (crtp_localization_service.c extQuatStdDev)
-ekf_quat_std: 0.0045
-# m, initial horizontal position std (kalman_core_params_defaults.h
-# stdDevInitialPosition_xy)
-ekf_init_pos_xy: 100.0
-# m, initial vertical position std (stdDevInitialPosition_z)
-ekf_init_pos_z: 1.0
-# m/s, initial velocity std (stdDevInitialVelocity)
-ekf_init_vel: 0.01
-# rad, initial attitude std (stdDevInitialAttitude_rollpitch/_yaw)
-ekf_init_att: 0.01
-# rad, re-initialise a module's attitude from a pose whose attitude disagrees by more than
-# this (simulation guard for set_attitude, which turns modules instantly; not in the
-# firmware)
-ekf_att_reset: 0.5
-# 1/(N s), wake smoke (plume: smoke or air, replay layer smoke): tracers released per
-# second per newton of rotor thrust, lowered for every rotor alike when smoke_max would
-# not hold smoke_life s of smoke. Visual only (viz/smoke.py)
-smoke_rate: 1500.0
-# s, lifetime of a smoke tracer
-smoke_life: 0.8
-# smoke tracers in flight at most, live and in each replay frame
-smoke_max: 1500
-# what carries the smoke. aero: the realism layer's air velocity (Aero.velocity_at: jets
-# and wind, the air the physics uses when available). jet: a stand-alone rotor-jet field
-# from the rotor thrusts (Kiran 2025 centreline law, viz/smoke.py), visual only  [choices:
-# aero, jet]
-smoke_flow: aero
-# m, rotor-thrust arrow at hover thrust (a quarter of its module's weight) on a scale-1
-# module; x Froude scale k
-arrow_length: 0.06
-# m, aero-force arrow per 10% of its module's weight
-aero_arrow_length: 0.1
-# replay layers to record into output_folder (replay.json + replay.bin, viz/export.py;
-# task: replay shows them). all (default), none (write nothing), a list of layers
-# (rotors,flow) or a list of exclusions (-smoke,-flow: all but those). Layers: core,
-# estimate, rotors, forces, smoke, flow, welds, sensors, power; core (time, true pose,
-# setpoints) is always recorded when anything is. Layers a run cannot provide are skipped
-# with a note (estimate and sensors need onboard sensing; power needs Crazyflie actuators;
-# smoke and flow need an air model). benchmark, scalability and physics_benchmark runs,
-# and the runs of scorecard/ablation/gate ensembles, record nothing unless layers is set
-# explicitly. With sim: both, one folder per backend under output_folder. Visual only:
-# never changes the physics (docs/dev/realism/realism_viz.md)
-layers: [all]
-# Hz of sim time, replay frame rate (a divisor of freq)
-replay_rate: 30
-# task: replay: replay folder(s) written by a run (layers); two are shown side by side on
-# one clock (e.g. realism: ideal and full); a folder that holds runs at any depth opens
-# the gallery of them (docs/dev/realism/realism_viz.md)
-replay_dir: []
-# task: replay: port of the viewer on localhost
-replay_port: 8765
-# task: replay: where runs launched from the replay server's Simulate page are written,
-# one folder per run (scenario.yaml + replay + summary.json + stdout.log); the gallery
-# lists them too
-simulate_dir: results/simulate
-# task: replay: render the replay to this MP4 (replay_video_size x replay_video_scale
-# pixels, 30 fps, headless Chromium + ffmpeg) and exit, instead of serving it. null =
-# serve
-replay_video: null
-# task: replay: playback speed of replay_video (0.5 = half speed)
-replay_video_speed: 1.0
-# task: replay: replay_video page size [width, height] in CSS pixels (the layout the
-# viewer sees)
-replay_video_size: [1920, 1080]
-# task: replay: replay_video pixels per CSS pixel (device scale factor); 2 renders every
-# frame at twice the size for sharp lines and text (about 4x slower)
-replay_video_scale: 1
-# task: replay: show the plot column and the layer legend in replay_video; false gives the
-# 3-D view the whole frame (viewer URL: charts=0&panel=0)
-replay_video_panel: true
-# task: replay: what the viewer and replay_video show, as the viewer's layers= list
-# (bodies, target, est, thrust, speed, rforce, air, total, weld, smoke, slice, ground,
-# arrows, strain, sensors, power; a layer name turns on all its views). [] = the viewer's
-# defaults (bodies, slice, thrust, strain)
-replay_show: []
-# path of a JSON summary written at the end of task: dock and task: hover runs (checks,
-# mission values, phases, wall time, seed, realism fields and diagnostics). null = none
+# Extra file for the summary of a flight: checks, times, settings. null: the summary goes
+# into the output folder when the run saves anything. Used only with task: dock or hover.
 summary_json: null
-# parallel runs in scorecard/ablation/gate ensembles. null = min(hardware threads,
-# MemAvailable / measured per-run peak RSS); a number caps that (the memory rule still
-# holds)
-ensemble_workers: null
-# MB, per-run peak memory used to size ensembles. null = measure it on the first run, run
-# alone as a probe (/proc VmHWM and wait4)
-ensemble_peak_rss_mb: null
-# MB of MemAvailable an ensemble never plans to use (headroom for the desktop)
-ensemble_mem_reserve_mb: 256.0
-# s, wall-clock limit per run in an ensemble; a run over it is killed and counted as
-# failed
-ensemble_timeout: 1800.0
-# task: scorecard registry: one mapping per virtual experiment (name, kind bench|flight,
-# call or scenario/overrides/metric, target, band, unit, source, real_test). Empty = the
-# entries of scenarios/realism/scorecard.yaml
-scorecard_entries: []
-# task: scorecard: run only these entry names (empty = all)
-scorecard_only: []
-# task: ablation: seeds per cell (seed, seed+1, ...; spec section 10 asks >= 8)
-ablation_seeds: 8
-# task: ablation: scenarios flown in every cell (a missing file is skipped with a note)
-ablation_scenarios: [scenarios/hover/tetra.yaml, scenarios/realism/stacked_pair.yaml, scenarios/tetra/4.yaml, scenarios/box/3x3/fail.yaml, scenarios/dodeca/quad/circle.yaml]
-# task: ablation: simulator of every run  [choices: mujoco, pybullet]
-ablation_backend: mujoco
-# task: gate: glob patterns (** allowed) of the scenarios to run; masters and the
-# examples/, physics/, realism/, studies/ files are always left out
-gate_scenarios: [scenarios/*/*.yaml]
-# task: gate: variants every layout file (scenarios/<cage>/<layout>.yaml) runs: base as
-# the file is, circle with circle: true, fail with failure: true; world/ and hover/ files
-# run once  [choices: base, circle, fail]
-gate_variants: [base, circle, fail]
-# task: gate: simulators to run every scenario on  [choices: mujoco, pybullet]
-gate_backends: [mujoco, pybullet]
+# Which saved runs task: results deletes. stale: runs that today's code and settings would
+# not repeat, and runs of unknown origin. all: every run. Used only with task: results.
+# [choices: none, stale, all]
+results_prune: none
 
 # ------------------------------------------------------------------------------
-# module: The caged module (a CF2X inside a rod cage)
+# drone: The drone
+# Which drone every module carries: its size, weight and propellers. One file holds these numbers and those of its motors, battery, air and sensors (docs/drones.md).
 # ------------------------------------------------------------------------------
-# cage around each CF2X: box (docked face to face, or half a face between offset rows),
-# tetra (regular tetrahedron, docked vertex to vertex), triangle (triangular prism, see
-# triangle_connect), hex (hexagonal prism, docked face to face), dodeca (regular
-# dodecahedron, docked as in the Dodecacopter: two shared vertices, coplanar faces),
-# tiling (a mix of polygon prisms, see `tiling`) or none (bare CF2X, task: hover only)
-# [choices: box, tetra, triangle, hex, dodeca, tiling, none]
+# Which drone every module carries: crazyflie (2.x, brushed motors), crazyflie_brushless,
+# holybro_x500_v2 (50 cm across), one of seven more from 245 g to 13.5 kg
+# (docs/drones.md), or your own drone file. It sets every number that describes the drone,
+# and cage and latches follow its size.
+drone: crazyflie
+# Weight of the drone with its battery, without the cage. Add the weight of anything it
+# carries. Unit: kg.
+drone_mass: 0.027
+# How hard it is to turn the drone about its forward, left and upward axis. Weight far
+# from the centre counts most. Unit: kg m^2.
+drone_inertia: [1.4e-05, 1.4e-05, 2.17e-05]
+# Distance from the centre of the drone to a motor. The four motors form a square. Unit:
+# m.
+drone_arm: 0.046
+# Radius of a propeller. Unit: m.
+prop_radius: 0.0231348
+# Thrust of one propeller, divided by the square of its speed. Together with the weight it
+# sets the hover speed. Unit: N/RPM^2.
+rotor_kf: 3.16e-10
+# Twist that one propeller puts on the drone, divided by the square of its speed. The
+# drone turns about its upward axis with it. Unit: N m/RPM^2.
+rotor_km: 7.94e-12
+# Largest thrust that a controller may ask of one motor. A real motor can give less on a
+# low battery. Unit: N.
+rotor_max_thrust: 0.148989375
+# Radius of the cylinder that stands for the drone's body when things touch. Unit: m.
+body_radius: 0.06
+# Height of the cylinder that stands for the drone's body when things touch. Unit: m.
+body_height: 0.029
+
+# ------------------------------------------------------------------------------
+# assembly: Cages, layout and size
+# The cage around each drone and the shape the modules dock into.
+# ------------------------------------------------------------------------------
+# Cage around each drone. box, tetra (tetrahedron), triangle, hex and dodeca
+# (dodecahedron) use one shape. tiling mixes flat shapes. none is a bare drone, for task:
+# hover only.  [choices: box, tetra, triangle, hex, dodeca, tiling, none]
 cage: box
-# tiling cages: an edge-to-edge tiling of regular polygons, named by the polygons round
-# each vertex. 3.4.6.4 triangles + squares + hexagons, 3.6.3.6 triangles + hexagons,
-# 3.3.3.4.4 and 3.3.4.3.4 triangles + squares, 4.8.8 squares + octagons, 4.6.12 squares +
-# hexagons + 12-gons, 3.12.12 triangles + 12-gons; 4.4.4.4, 3.3.3.3.3.3, 6.6.6 one
-# polygon. Every tile is a module, an n-gon prism docked face to face  [choices: 3.4.6.4,
-# 4.4.4.4, 3.3.3.3.3.3, 6.6.6, 3.6.3.6, 3.3.3.4.4, 3.3.4.3.4, 4.8.8, 4.6.12, 3.12.12]
+# Pattern of mixed cages, named by the shapes around each corner. For example 4.8.8 is one
+# square and two octagons. Every tile is one module. Used only with cage: tiling.
+# [choices: 3.4.6.4, 4.4.4.4, 3.3.3.3.3.3, 6.6.6, 3.6.3.6, 3.3.3.4.4, 3.3.4.3.4, 4.8.8,
+# 4.6.12, 3.12.12]
 tiling: 3.4.6.4
-# m, tiling cages: polygon edge shared by every tile (0.23 fits a CF2X in a triangle)
-tile_edge: 0.23
-# kg/m, tiling cages: rod mass per metre (a 120 mm box cage of 3 g has 2.6 g/m)
-rod_density: 0.0026
-# drone size, as a Froude scale k of the CF2X: lengths x k, mass x k^3, thrust coefficient
-# x k^4 (same thrust-to-weight). A number, or fit: each module type gets the largest drone
-# that clears its cage by cage_clearance (so big tiles carry big drones)
+# Shape the modules dock into. `size` sets how big it is. Flat shapes: rows, square,
+# triangle, rhombus, hexagon. pyramid stacks tetra or dodeca cages in layers. rings is for
+# cage: tiling. Used only with task other than hover.  [choices: rows, square, triangle,
+# rhombus, hexagon, pyramid, rings]
+layout: square
+# Size of the layout: modules per side, pyramid layers or tiling rings. A square of size 3
+# has 9 modules. A run takes longer with more modules. Used only with task other than
+# hover and layout: square, triangle, rhombus, hexagon, pyramid or rings.
+size: 3
+# Modules in each row, for layout: rows. The first number is the top row (+y), and every
+# row is centred. Used only with task other than hover and layout: rows.
+rows: [2, 3, 2]
+# Which modules of the shape to keep. solid keeps all, hollow only the outer ones, frame
+# only the edges. Used only with task other than hover.  [choices: solid, hollow, frame]
+fill: solid
+# Size of the drones: 1 is the drone itself, 2 is twice as long and eight times as heavy.
+# fit gives each cage the largest drone it can hold, which suits tilings. Used only with
+# task other than hover.
 drone_scale: '1'
-# cage RGBA, e.g. 0.9,0.9,0.9,1. null: one colour per module type (amber, teal, pink,
-# ...), so mixed modules stand out
-cage_color: null
-# m, box cage x, y, z size (x and y are also the slot pitch)
-box_size: [0.12, 0.12, 0.05]
-# m, tetra cage edge (also the neighbour distance in a pyramid)
-tetra_edge: 0.31
-# m, triangle cage edge
-triangle_edge: 0.23
-# edge: every module points the same way (one vertex on +y) and neighbours share a
-# vertical cage edge, one edge length apart. face: modules alternate pointing +y and -y
-# (turned 180 deg about z) and neighbours share a full face, edge / sqrt(3) apart
+# Repeat the shape inside itself this many times. 1 is the plain shape. A triangle of size
+# 2 becomes a Sierpinski triangle. The number of modules multiplies at every level. Used
+# only with task other than hover and cage other than tiling.
+fractal: 1
+# How triangle cages dock. edge: all point the same way and share a vertical edge. face:
+# neighbours are turned half a turn and share a whole face. Used only with cage: triangle.
 # [choices: edge, face]
 triangle_connect: edge
-# m, hex cage edge (neighbour distance = sqrt(3) x edge, flat to flat)
-hex_edge: 0.07
-# m, height of the triangle and hex prisms
-prism_height: 0.05
-# m, dodeca cage edge (neighbour distance = sqrt(2) x golden ratio x edge)
-dodeca_edge: 0.06
-# dodeca: none (every rotor axis vertical) or alternate: each module off the assembly's
-# vertical axis turns onto a cage symmetry that tilts its rotor axis 41.8 deg onto a
-# neighbouring cage vertex, picked so that the tangential tilt alternates in sign around
-# the centre (the 6-DOF hexarotor of Garanger et al. 2026). Modules dock upright and are
-# turned at the snap  [choices: none, alternate]
+# Lean the rotors of dodeca modules. none keeps every rotor vertical. alternate leans
+# neighbours in opposite directions, which lets the rotors push sideways too, though the
+# controller does not use that yet. It needs controller: centralised. Used only with cage:
+# dodeca.  [choices: none, alternate]
 tilt: none
-# kg, whole cage, spread over the rods by length
-cage_mass: 0.003
-# m, rod radius (visual and collision)
+# Length, width and height of a box cage. The drone must still fit inside. Unit: m. Used
+# only with cage: box.
+box_size: [0.12, 0.12, 0.05]
+# Edge length of a tetrahedron cage. The drone must still fit inside. Unit: m. Used only
+# with cage: tetra.
+tetra_edge: 0.31
+# Edge length of a triangle cage. The drone must still fit inside. Unit: m. Used only with
+# cage: triangle.
+triangle_edge: 0.23
+# Edge length of a hexagonal cage. The drone must still fit inside. Unit: m. Used only
+# with cage: hex.
+hex_edge: 0.07
+# Edge length of a dodecahedron cage. The drone must still fit inside. Unit: m. Used only
+# with cage: dodeca.
+dodeca_edge: 0.06
+# Edge length shared by all tiles of a tiling. The default is just large enough for a
+# Crazyflie in a triangle. Unit: m. Used only with cage: tiling.
+tile_edge: 0.23
+# Height of triangle, hexagonal and tiling cages. Unit: m. Used only with cage: triangle,
+# hex or tiling.
+prism_height: 0.05
+# Mass of one cage, if you have weighed yours. null: from its rods and struts and their
+# materials. Unit: kg. Used only with cage other than tiling and cage other than none.
+cage_mass: null
+# Thickness of the cage's rods, as a radius. Thicker rods bend less and catch more air.
+# Unit: m. Used only with cage other than none.
 cage_rod_radius: 0.001
-# m, the cage must clear every CF2 mesh vertex by at least this
+# Thickness of the wall when the rods and struts are tubes. null: they are solid. Unit: m.
+# Used only with cage other than none.
+rod_wall: null
+# Corners of the cage that the drone's struts run to, by number. [] picks the lowest level
+# with at least three corners. Used only with cage other than none.
+strut_corners: []
+# Thickness of the struts that hold a drone in its cage, as a radius. Thinner struts are
+# lighter and let the drone swing in its cage. Unit: m. Used only with cage other than
+# none.
+strut_radius: 0.001
+# Size of the plate at the centre of the cage that carries the drone, as a radius. The
+# struts start at its edge. Unit: m. Used only with cage other than none.
+strut_plate_radius: 0.015
+# Smallest gap allowed between the drone and its cage. A run with a smaller gap is refused
+# before it starts. Unit: m.
 cage_clearance: 0.005
+# Colour of the cages as red, green, blue and opacity, each from 0 to 1, for example
+# 0.9,0.9,0.9,1. null gives each kind of module its own colour.
+cage_color: null
 
 # ------------------------------------------------------------------------------
-# layout: The structure the modules dock into
+# mission: Take-off, docking, landing
+# What the modules do from take-off to landing, with a failure, a circle or a path if you ask for one.
 # ------------------------------------------------------------------------------
-# shape the modules dock into, `size` sets how big. Flat: rows (the `rows` field), square
-# (size x size), triangle (side size), rhombus (side size), hexagon (side size). 3-D
-# (tetra, dodeca): pyramid (tetrahedral stack, size layers). Tilings: rings (the centre
-# tile and `size` rings of docked neighbours)  [choices: rows, square, triangle, rhombus,
-# hexagon, pyramid, rings]
-layout: square
-# layout size: side length in modules, or layers of a pyramid
-size: 3
-# layout rows: modules per row, top (+y) row first, every row centred. Box: rows of equal
-# parity line up (full faces), others sit half a cage off (half faces). Triangular
-# lattices (hex, dodeca, triangle): rows always sit half a slot off; a row with the parity
-# of the one above shifts half a slot to +x. Face-docked triangles: counts are triangles
-# per row
-rows: [2, 3, 2]
-# which modules of the shape to keep: solid (all), hollow (those on the convex hull's
-# boundary: a flat shape's outline, a 3-D shape's surface) or frame (those on the hull's
-# edges: the outline, or a 3-D shape's edge skeleton). hexagon 2 + frame = ring of 6.
-# Tilings: hollow and frame both keep a docked outline (interior tiles dropped while the
-# rest stays connected)  [choices: solid, hollow, frame]
-fill: solid
-# levels of self-similar repetition of the (filled) shape: each level puts a copy at every
-# module, scaled up just enough not to overlap. triangle 2 -> Sierpinski triangle (3^L),
-# pyramid 2 -> Sierpinski tetrahedron (4^L), square 3 + frame -> Sierpinski carpet (8^L)
-fractal: 1
-
-# ------------------------------------------------------------------------------
-# approach: Approach, snap (docking) and first hover
-# ------------------------------------------------------------------------------
-# m, ground distance between neighbouring module centres at the start
-start_spacing: 0.5
-# m, start height of the module CoMs. null = resting on the cage bottom (box, triangle,
-# hex 0.03; tetra 0.07; dodeca 0.09)
-z0: null
-# m, distance between neighbouring module centres at the staging points, where the modules
-# hold before they close in to dock (the layout scaled up). Never less than stage_gap
-# between the cages' bounding spheres, so the default is the tightest spread stage_gap
-# allows
-stage_spacing: 0.01
-# m, least clearance between neighbouring cages' bounding spheres at the staging points;
-# raise it for a wider spread, lower it (even 0) for a tighter one
-stage_gap: 0.05
-# m, docking height of the assembly CoM
-meet_z: 1.0
-# m, lowest cage height at the staging points
-stage_clearance: 0.3
-# s, climb from the ground to the staging points
-rise_t: 3.0
-# s, contract from the staging points to the slots
-close_t: 4.0
-# m, every docked pair within this of its slot offset triggers the welds (the one docking
-# rule, for every structure: rigid, compliant and elastic)
-snap_gap: 0.03
-# s after rise_t + close_t without a snap: the run stops and fails
-snap_timeout: 5.0
-# s, hover at meet_z after the snap (the assembly hover check is taken at its end). null =
-# 3 with aero: analytic, else 1: closing the formation adds the neighbours' jet and wake
-# loads at the snap, a thrust deficit the assembly integral needs 2-3 s to learn (hex/7:
-# 5.7 cm at 1 s, 4.0 cm at 2 s; docs/dev/realism/realism_control.md)
-hover_t: null
-
-# ------------------------------------------------------------------------------
-# failure: Failure segment: chosen modules lose thrust mid-flight
-# ------------------------------------------------------------------------------
-# add the failure segment: climb to fail_z, hold, failure, recover, final hover
+# Add a failure: some modules lose thrust in flight. The assembly climbs to fail_z, holds,
+# loses thrust, recovers and hovers. Used only with task: dock.
 failure: false
-# failing module IDs in map order, starting at 0; [] selects none. edge selects the -x
-# edge of the bottom layer
+# Which modules fail, by number. The run prints a map of the numbers. edge picks the left
+# side (-x) of the bottom layer, and [] picks none. Used only with task: dock and failure:
+# true.
 fail_modules: edge
-# m, climb or descend here before the failure
-fail_z: 1.0
-# s, hover at fail_z before the failure
-hold_t: 1.0
-# fraction of commanded thrust a failing module keeps (0 = motors off)
-outage: 0.5
-# s, failure duration
-outage_t: 0.5
-# s, hover after recovery, before landing
-final_t: 3.0
-# m, 'stable' after a failure: position error below this
-recover_pos_tol: 0.05
-# m/s, 'stable': speed below this
-recover_vel_tol: 0.05
-# deg, 'stable': tilt below this
-recover_tilt_deg: 3.0
-# rad/s, 'stable': body rate below this
-recover_rate_tol: 0.1
-
-# ------------------------------------------------------------------------------
-# circle: Circle segment: the assembly flies laps of a horizontal circle
-# ------------------------------------------------------------------------------
-# add the circle segment after the hover (and after the failure segment)
+# Add a circle: the assembly flies laps after the hover. radius, laps and lap_t set it.
+# Used only with task: dock.
 circle: false
-# m, circle radius
+# Add a path: the assembly flies from point to point. Each point is x, y and height; x and
+# y count from the place where it docked. It lands below the last one. Unit: m. Used only
+# with task: dock.
+waypoints: []
+# Flight time of task: hover. Unit: s. Used only with task: hover.
+hover_duration: 10.0
+# Position the module holds in task: hover, as x, y and height. In a cage that is too tall
+# for this height it hovers higher, unless you set one. Unit: m. Used only with task:
+# hover.
+hover_target: [0.0, 0.0, 1.0]
+# Height at which the modules dock and hover. Lower values bring in the ground effect. A
+# structure that is too tall for this height docks higher, unless you set one. Unit: m.
+# Used only with task other than hover.
+meet_z: 1.0
+# Time to climb from the ground to the waiting points. Shorter is more abrupt. Unit: s.
+# Used only with task other than hover or hover_controller other than stock.
+rise_t: 3.0
+# Time the modules take to close in and dock. Raise it if they push each other away on the
+# way in. Unit: s. Used only with task other than hover.
+close_t: 4.0
+# Modules dock when every pair of neighbours is within this distance of its place. A
+# larger value docks sooner and less exactly. Unit: m. Used only with task other than
+# hover.
+snap_gap: 0.03
+# Free space between cages while they wait to close in. Raise it when modules disturb each
+# other before docking; 0 is the tightest. Unit: m. Used only with task other than hover.
+stage_gap: 0.05
+# Distance between neighbouring modules while they wait. It only counts when it is larger
+# than what stage_gap already asks for. Unit: m. Used only with task other than hover.
+stage_spacing: 0.01
+# Lowest height of any cage while the modules wait. Tall layouts wait higher so that their
+# bottom layer stays above this. Unit: m. Used only with task other than hover.
+stage_clearance: 0.3
+# Distance between modules on the ground, for stacked layouts. The modules of a flat
+# layout start right below their waiting points, so there it has no effect. Unit: m. Used
+# only with task other than hover and layout: pyramid.
+start_spacing: 0.5
+# Height of the modules at the start. null: resting on the ground. Unit: m. Used only with
+# task other than hover.
+z0: null
+# Share of its thrust that a failing module keeps. 0 stops its motors, 1 is no failure.
+# Used only with task: dock and failure: true.
+outage: 0.5
+# How long the failure lasts. After it the modules work again. Unit: s. Used only with
+# task: dock and failure: true.
+outage_t: 0.5
+# Height at which the failure happens. The assembly climbs or descends to it first. Unit:
+# m. Used only with task: dock and failure: true.
+fail_z: 1.0
+# The assembly counts as recovered once its position error is below this, together with
+# the other recover_ limits. Unit: m. Used only with task: dock and failure: true.
+recover_pos_tol: 0.05
+# The assembly counts as recovered once its speed is below this, together with the other
+# recover_ limits. Unit: m/s. Used only with task: dock and failure: true.
+recover_vel_tol: 0.05
+# The assembly counts as recovered once its tilt is below this, together with the other
+# recover_ limits. Unit: deg. Used only with task: dock and failure: true.
+recover_tilt_deg: 3.0
+# The assembly counts as recovered once it turns slower than this, together with the other
+# recover_ limits. Unit: rad/s. Used only with task: dock and failure: true.
+recover_rate_tol: 0.1
+# Radius of the circle. Unit: m. Used only with task: dock and circle: true.
 radius: 1.0
-# laps around the circle
+# Number of laps around the circle. Used only with task: dock and circle: true.
 laps: 2.0
-# s, average time per lap (speed follows 1 - cos, peak = 2 x average)
+# Average time per lap. Shorter is faster and harder to follow; the top speed is twice the
+# average. Unit: s. Used only with task: dock and circle: true.
 lap_t: 10.0
-
-# ------------------------------------------------------------------------------
-# land: Climb and landing
-# ------------------------------------------------------------------------------
-# m/s, climb or descent to fail_z
+# Average speed on the way between the points. Where the way turns too sharply for the
+# tilt that the controller may ask for, the assembly flies slower. Unit: m/s. Used only
+# with task: dock and waypoints set.
+path_speed: 0.5
+# How long the assembly waits at each point. With 0 it flies through the points on a
+# smooth curve. With more it flies straight and stops at each. Unit: s. Used only with
+# task: dock and waypoints set.
+path_pause: 0.0
+# Where the front of the assembly points on the way. keep: as it docked. along: in the
+# direction of flight. Large assemblies turn slowly. Used only with task: dock and
+# waypoints set.  [choices: keep, along]
+path_heading: keep
+# Speed of the climb or descent to fail_z. Unit: m/s. Used only with task: dock and
+# failure: true.
 climb_rate: 1.0
-# m/s, descent speed above land_slow_below
+# Speed of the descent until land_slow_below is reached. Unit: m/s. Used only with task:
+# dock.
 land_speed: 1.0
-# m/s, descent speed below land_slow_below
+# Speed of the last part of the descent. Lower it for a softer touchdown. Unit: m/s. Used
+# only with task: dock.
 land_speed_low: 0.3
-# m, height where the descent slows down
+# Height at which the descent slows down. A tall structure slows down higher, unless you
+# set one. Unit: m. Used only with task: dock.
 land_slow_below: 1.0
 
 # ------------------------------------------------------------------------------
-# controller: Geometric SE(3) PID architecture, gains and worker execution
+# controller: Controller and its gains
+# How each module and the docked assembly are steered.
 # ------------------------------------------------------------------------------
-# after docking: centralised assembly wrench allocation; distributed: retained module PIDs
-# with neighbour error exchange; decentralised: retained module PIDs using only own state
-# and assigned trajectory  [choices: centralised, distributed, decentralised]
+# Who steers after docking. centralised: one controller for all. decentralised: each
+# module works alone, on its own estimate. distributed: as decentralised, and neighbours
+# share their errors.  [choices: centralised, distributed, decentralised]
 controller: centralised
-# per-module PID execution: serial, persistent threads or mpi4py workers (pip install
-# mpi4py). Physics stays in the owning process  [choices: serial, threads, mpi]
-controller_executor: serial
-# maximum workers for per-module PID computation (one batch per worker per tick)
-controller_workers: 4
-# s^-2, distributed neighbour position-error consensus gain after docking
-coordination_kp: 4.0
-# s^-1, distributed neighbour velocity-error consensus gain after docking
-coordination_kd: 2.0
-# rad/s, assembly position loop natural frequency
+# How quickly the assembly corrects its position. Higher is stiffer, until it starts to
+# oscillate. Unit: rad/s.
 pos_wn: 2.5
-# rad/s, per-module position loop during approach and retained after docking in local
-# modes (pushes into the downwash of modules above)
+# How quickly a single module corrects its position on the way to docking. Raise it if
+# modules are blown off course. Unit: rad/s.
 module_wn: 4.0
-# position loop damping ratio
+# Damping of the position control. Near 1 it hardly overshoots; lower values swing more.
 pos_zeta: 0.9
-# Froude-scale the position loop like the attitude loop (pos_wn, module_wn x k^-1/2 for
-# drones of scale k), so a big module keeps the attitude/position bandwidth ratio of a
-# CF2X (20 / 4). Unscaled, a k = 4.6 octagon module has attitude 9.3 vs position 4 rad/s
-# and, behind its 0.15 s rotor, oscillates to 43 deg tilt (module_wn 2.5: 4 deg;
-# docs/dev/realism/realism_control.md). null = true with actuators: crazyflie (lagging
-# rotors), else false (upstream behaviour)
-pos_froude: null
-# integral gain KI = ki_ratio wn^3 (s^-3), removes the steady downwash sag. 0 = PD only
+# Strength of the term that removes a steady position error, such as sagging in another
+# module's downwash. 0 turns it off.
 ki_ratio: 0.256
-# body rate the assembly controller damps with. first: module 0's gyro (estimate); mean:
-# the mass-weighted mean of every module's, in the assembly frame, which averages out the
-# relative modes of compliant welds (80 Hz bushings) instead of feeding one module's
-# vibration to every rotor. null = mean with structure: compliant, else first (rigid
-# welds, upstream behaviour)  [choices: first, mean]
-assembly_rate: null
-# at the snap, start the assembly integral at the mean module integral (keeps the downwash
-# already learnt)
-carry_integral: true
-# rad/s, attitude loop natural frequency, roll and pitch
+# How quickly roll and pitch are corrected. Too high makes the modules shake. Unit: rad/s.
 att_wn_rp: 20.0
-# rad/s, attitude loop natural frequency, yaw
+# How quickly the heading is corrected. Unit: rad/s.
 att_wn_yaw: 8.0
-# attitude loop damping ratio
+# Damping of the attitude control. Near 1 it hardly overshoots; lower values swing more.
 att_zeta: 0.8
-# attitude integral gain KiR = att_ki_ratio wn^3 (s^-3) on the body-frame attitude error,
-# rejects constant torque biases (CoM offset, rotor tilt, kf/km spread) the way the
-# Crazyflie firmware's attitude and rate integrals do (pid_attitude: roll/pitch KI 3, rate
-# KI 500). null = 0 with actuators: ideal (upstream behaviour) and 0.1 with actuators:
-# crazyflie (spread units)
-att_ki_ratio: null
-# s, rotor-lag compensation in the geometric controller: each rotor is commanded t + tau
-# dt/dt (clipped to [0, f_max]) so a first-order rotor of time constant tau delivers t, as
-# motor-dynamics-aware controllers do (Faessler 2017, INDI: Smeur 2016, Tal 2021); x
-# sqrt(k) when Froude-scaled. With the lag uncompensated the attitude loop tau s^3 + s^2 +
-# 2 zeta wn s + wn^2 is stable only for wn < 2 zeta / tau (22 rad/s at 72 ms), so
-# att_wn_rp = 20 tumbles. null = 0 with actuators: ideal (instant rotors) and
-# motor_tau_rise with actuators: crazyflie (the nominal spin-up the firmware would be
-# tuned for; 0 = off)
-motor_lag_comp: null
-# high-frequency gain cap of the rotor-lag compensation: it is the lead-lag (tau s + 1) /
-# (tau s / gain + 1), exact up to gain / tau (56 rad/s at 72 ms) and no more than gain x
-# above it, so gyro noise and the compliant-weld modes are not amplified without bound
-motor_lag_comp_gain: 4.0
-# Hz at k = 1 (x k^-1/2), first-order roll-off after the assembly controller's rotor-lag
-# compensation, keeping its high-frequency gain off the structural modes of compliant
-# welds (bushing_freq_hz and below); single modules have none and keep the plain lead-lag.
-# 0 = none. 20 Hz: 30 Hz still chatters at the ~75 Hz bushing mode on tetra/recursive
-# (11.6 cm sag), 10 and 20 Hz hold it to 0.5 cm
-assembly_rolloff_hz: 20.0
-# deg, anti-windup: the attitude integral may shift the attitude equilibrium by at most
-# this angle (|KiR i| <= KR x this), about 4x the 2.7 deg trim of a 1 mm CoM offset on a
-# bare CF2X at wn = 20
-att_i_max_deg: 10.0
-# how the assembly controller shares thrust when rotors differ (mixed drone sizes, tilted
-# rotors): capacity (each rotor in proportion to its maximum thrust, so all saturate
-# together) or equal (least-norm thrusts). Identical upright modules keep the prioritised
-# allocation  [choices: capacity, equal]
-allocation: capacity
-# deg, cap on the commanded tilt
+# Largest tilt the controller may ask for. Unit: deg.
 max_tilt_deg: 35.0
-
-# ------------------------------------------------------------------------------
-# checks: Pass/fail thresholds of the self-checks (the run exits 0 only if all pass)
-# ------------------------------------------------------------------------------
-# cm, hover position error after the snap
-check_hover_cm: 5.0
-# cm, worst slot error (assembly stays rigid)
-check_slot_cm: 0.5
-# deg, the failure must tilt the assembly more than this ...
-check_upset_deg: 2.0
-# m, ... or drop it more than this
-check_upset_drop: 0.05
-# m, lowest CoM during recovery stays this far above the ground rest height
-check_recover_margin: 0.1
-# cm, final hover error after recovery
-check_final_cm: 5.0
-# cm, worst circle tracking error
-check_circle_cm: 10.0
-# cm, landed CoM height above the ground rest height
-check_land_cm: 2.5
-# deg, landed tilt
-check_land_tilt_deg: 5.0
-# m/s, landed speed
-check_land_speed: 0.05
-
-# ------------------------------------------------------------------------------
-# hover: task: hover (one module on the simulator's stock PID)
-# ------------------------------------------------------------------------------
-# m, hover task: target position
-hover_target: [0.0, 0.0, 1.0]
-# s, hover task: flight time
-hover_duration: 10.0
-# hover task controller. stock: the simulator's own PID, gains untouched (DSLPIDControl /
-# PIDControl) at hover_ctrl_freq; geometric: the project's controller (dock/controller.py)
-# at freq on the onboard estimate. null = geometric with actuators: crazyflie or sensing:
-# onboard, else stock (the stock PID has no roll/pitch integral and runs at 48 Hz: it
-# drifts metres on unit spread behind the rotor lag, docs/dev/realism/realism_control.md)
-# [choices: stock, geometric]
+# How the assembly shares thrust between rotors of different size or direction. capacity:
+# in proportion to what each can lift, so all reach their limit together. equal: as evenly
+# as possible.  [choices: capacity, equal]
+allocation: capacity
+# How quickly each docked module corrects roll and pitch when it steers for itself. Too
+# high shakes the assembly. Unit: rad/s. Used only with controller: distributed or
+# decentralised.
+local_att_wn: 12.0
+# How strongly neighbours even out their position errors. 0 ignores them. Unit: s^-2. Used
+# only with controller: distributed.
+coordination_kp: 4.0
+# How strongly neighbours even out their speed errors. 0 ignores them. Unit: s^-1. Used
+# only with controller: distributed.
+coordination_kd: 2.0
+# Make large drones correct their position more slowly, in step with their slower motors.
+# null: on with actuators: crazyflie, off otherwise.
+pos_froude: null
+# By whose attitude and turning the docked structure is flown. first: those of module 0.
+# mean: the average of all. whole: those of the structure, worked out from where all
+# modules are, in which its bending does not show. null: first with structure: rigid, mean
+# with positioning: uwb or none, whole otherwise.  [choices: first, mean, whole]
+assembly_rate: null
+# Keep what the modules learnt about the downwash when they dock. Off, the assembly has to
+# learn it again and sags at first.
+carry_integral: true
+# Strength of the term that removes a steady tilt, such as one caused by an off-centre
+# battery. null: 0.1 with actuators: crazyflie, 0 otherwise.
+att_ki_ratio: null
+# Limit on that steady-tilt term: it may shift the attitude by at most this angle. Unit:
+# deg.
+att_i_max_deg: 10.0
+# Motor delay that the controller corrects for by commanding a little ahead. null: the
+# real delay (motor_tau_rise) with actuators: crazyflie, 0 (off) otherwise. Unit: s.
+motor_lag_comp: null
+# How much that correction may amplify fast changes. Lower values pass on less sensor
+# noise and correct less.
+motor_lag_comp_gain: 4.0
+# Filter that keeps the assembly controller from shaking the joints between modules. Lower
+# is smoother and slower. 0 turns it off. Unit: Hz.
+assembly_rolloff_hz: 20.0
+# Filter that keeps a single module from shaking itself inside a cage that bends. Lower is
+# smoother and slower. 0 turns it off. Unit: Hz.
+module_rolloff_hz: 0.0
+# Filter on the commands that turn a module or the assembly about the vertical. It keeps
+# drones from twisting to and fro inside flexible cages. 0 turns it off. null: 2 with
+# structure: elastic, less for large rotors, 0 otherwise. Unit: Hz.
+yaw_rolloff_hz: null
+# Controller of task: hover. geometric is this project's own, stock is the usual Crazyflie
+# one, which flies no other drone. null: stock for the default drone with ideal motors and
+# sensors, geometric otherwise. Used only with task: hover.  [choices: stock, geometric]
 hover_controller: null
-# Hz, hover task: stock PID rate (physics runs at freq)
+# How often the stock controller runs. freq must be a multiple of it. Unit: Hz. Used only
+# with task: hover and hover_controller other than geometric.
 hover_ctrl_freq: 48
-# m, hover task: final position error check
+
+# ------------------------------------------------------------------------------
+# checks: Pass or fail limits
+# How close a flight must stay to its targets. A run exits 0 only if every check passes.
+# ------------------------------------------------------------------------------
+# Largest position error at the end of the hover after docking. Unit: cm. Used only with
+# task: dock.
+check_hover_cm: 5.0
+# Largest distance of any module from its place in the assembly. Unit: cm. Used only with
+# task: dock.
+check_slot_cm: 0.5
+# Largest distance from the planned circle. Unit: cm. Used only with task: dock and
+# circle: true.
+check_circle_cm: 10.0
+# Largest distance from the planned path. Unit: cm. Used only with task: dock and
+# waypoints set.
+check_path_cm: 10.0
+# Largest position error in the last hover, after a failure. Unit: cm. Used only with
+# task: dock and failure: true.
+check_final_cm: 5.0
+# While it recovers, the assembly must stay at least this far above its height when
+# standing on the ground. Unit: m. Used only with task: dock and failure: true.
+check_recover_margin: 0.1
+# Largest height above the ground after landing. Unit: cm. Used only with task: dock.
+check_land_cm: 2.5
+# Largest tilt after landing. Unit: deg. Used only with task: dock.
+check_land_tilt_deg: 5.0
+# Largest speed after landing. Unit: m/s. Used only with task: dock.
+check_land_speed: 0.05
+# Largest position error at the end of task: hover. Unit: m. Used only with task: hover.
 hover_tol: 0.05
 
 # ------------------------------------------------------------------------------
-# plume: Live air overlay in the viewer (needs gui): wake smoke, force arrows, isolines
+# realism: Preset and model choices
+# How realistic the physics is: one preset, and the five model choices it makes.
 # ------------------------------------------------------------------------------
-# live aero overlay in the viewer (needs gui). smoke: wake tracers coloured by air speed;
-# forces: rotor-thrust arrows and each module's aero-force arrow; air: both
-# (viz/overlay.py). Isolines of equal force (viz/plume.py): dw (downwash), gnd (ground
-# effect), drag, all. auto: air for a sampled air field, forces otherwise, off without
-# gui. Bare --plume means air  [choices: auto, off, air, smoke, forces, dw, gnd, drag,
+# How realistic the physics is. full: measured motors, sensors, air and joints, with
+# noise. ideal: textbook physics, faster and smooth. It decides every model choice left at
+# auto.  [choices: full, ideal]
+realism: full
+# How the air is modelled. none: only thrust. regularised: simple formulas, fast.
+# analytic: measured rotor jets, ground effect, drag. navier_stokes: solves the flow on a
+# grid, very slow. upstream: formulas as first published.  [choices: auto, none, upstream,
+# regularised, analytic, navier_stokes]
+aero: auto
+# What bends once modules are docked. rigid: nothing. compliant: only the joints between
+# modules. elastic: the cages, made of thin rods, with the drone on struts inside its
+# cage.  [choices: auto, rigid, compliant, elastic]
+structure: auto
+# How the motors are modelled. ideal: rotors reach any commanded speed at once. crazyflie:
+# motors take time to spin up, are noisy, and the battery sags.  [choices: auto, ideal,
+# crazyflie]
+actuators: auto
+# What the controllers know. truth: the exact position. onboard: each module's own
+# estimate from noisy sensors, as on a real drone.  [choices: auto, truth, onboard]
+sensing: auto
+# Air movement in the room. off: none. mean: steady. ou (Ornstein-Uhlenbeck): slow random
+# drafts, as indoors. dryden: outdoor gusts.  [choices: auto, off, mean, ou, dryden]
+wind: auto
+
+# ------------------------------------------------------------------------------
+# air: Thrust, jets, ground, drag
+# How air acts on the rotors and the cages, and how modules disturb each other.
+# ------------------------------------------------------------------------------
+# Which effects of aero: analytic are on. Use all, none, a list of names, or a list of
+# -name to leave some out. Names: inflow, vrs, rotor_drag, ground, jets, jet_delay,
+# turbulence, body_drag. Used only with aero: analytic.
+aero_effects: [all]
+# How hard the air from one module's rotors blows on the others. 1 is the measured
+# strength, 0 turns it off. Use it to test how much a result depends on these jets. Used
+# only with aero: analytic and jets in aero_effects.
+jet_gain: 1.0
+# Height of a ceiling. Rotors close below it lift more. null: no ceiling. Unit: m. Used
+# only with aero: analytic.
+ceiling_z: null
+# Density of the air. Lower it for a warm day or high altitude. Unit: kg/m^3. Used only
+# with aero: analytic or aero: navier_stokes or structure: elastic or wind: mean, ou or
+# dryden.
+air_density: 1.204
+# How strongly a rotor's thrust changes with the air flowing through it. Higher means a
+# module loses more lift under another one. Used only with aero: analytic and inflow in
+# aero_effects.
+aero_blade_slope: 0.156
+# Drag of a spinning rotor that moves sideways through the air. Higher values slow the
+# drone down more. Unit: kg/rad. Used only with aero: analytic and rotor_drag in
+# aero_effects.
+aero_rotor_drag_kd: 1.025e-06
+# How much a rotor tips the drone over when it moves sideways through the air. 0 for the
+# Crazyflie, whose blades are stiff. Unit: kg m/rad. Used only with aero: analytic and
+# rotor_drag in aero_effects.
+aero_flap_k: 0.0
+# Strength of the air cushion that builds up under the middle of a drone near the ground.
+# Used only with aero: analytic and ground in aero_effects.
+ground_kb: 2.0
+# Distance between neighbouring rotors, in rotor radii, for the ground effect. Used only
+# with aero: analytic and ground in aero_effects.
+ground_spacing: 3.9
+# Largest thrust gain near the ground. 1.25 is 25 % more lift. Used only with aero:
+# analytic and ground in aero_effects.
+ground_max: 1.25
+# Height, in rotor radii, above which the ground has no effect. Used only with aero:
+# analytic and ground in aero_effects.
+ground_range: 20.0
+# Largest thrust gain just below the ceiling. 1.6 is 60 % more lift. Used only with aero:
+# analytic and ceiling_z set.
+ceiling_max: 1.6
+# Length that sets the size of a rotor jet: the distance from the drone's centre to a
+# motor. Unit: m. Used only with aero: analytic and jets in aero_effects.
+jet_length: 0.0325
+# Strength of the air jet far below a drone. Higher values keep it fast for longer. Used
+# only with aero: analytic and jets in aero_effects.
+jet_bd: 9.508
+# Point above the drone where its jet seems to start, in jet lengths (jet_length). Used
+# only with aero: analytic and jets in aero_effects.
+jet_z0: -6.0585
+# How quickly a jet widens on its way down: 0.07 adds 7 cm to its half-width every metre.
+# Used only with aero: analytic and jets in aero_effects.
+jet_spread: 0.0667
+# Distance below the drone where its four rotor jets start to merge, in jet lengths. Used
+# only with aero: analytic and jets in aero_effects.
+jet_merge_start: 4.2
+# Distance below the drone where its four rotor jets have become one, in jet lengths. Used
+# only with aero: analytic and jets in aero_effects.
+jet_merge: 6.5
+# Distance below the drone after which its jet is ignored, in jet lengths. The default is
+# 1.1 m for a Crazyflie. Used only with aero: analytic and jets in aero_effects.
+jet_range: 34.0
+# Distance to the side after which a jet is ignored, in jet half-widths. Larger is slower
+# and changes little. Used only with aero: analytic and jets in aero_effects.
+jet_cutoff: 5.0
+# How far back in time the wake is remembered. Unit: s. Used only with aero: analytic and
+# jets and jet_delay in aero_effects.
+jet_max_delay: 1.0
+# Smoothing of the speed at which the wake travels down. It keeps the air moving for a
+# moment after the motors stop. Unit: s. Used only with aero: analytic and jets and
+# jet_delay in aero_effects.
+jet_speed_tau: 0.1
+# Gustiness along a jet, as a share of its speed. 0.25 means gusts of about a quarter of
+# the speed. Used only with aero: analytic and jets and turbulence in aero_effects.
+jet_ti_axial: 0.25
+# Gustiness across a jet, as a share of its speed. Used only with aero: analytic and jets
+# and turbulence in aero_effects.
+jet_ti_lateral: 0.2
+# How long the gusts in a jet last. 2 doubles their length. Used only with aero: analytic
+# and jets and turbulence in aero_effects.
+jet_time_scale: 1.0
+# Drag coefficient of the drone's body. About 1.2 is typical of a flat plate. Used only
+# with aero: analytic or aero: navier_stokes or structure: elastic or wind: mean, ou or
+# dryden.
+drag_frame_cd: 1.18
+# Area of the drone's body that the air sees from the front, the side and above. Unit:
+# m^2. Used only with aero: analytic or aero: navier_stokes or structure: elastic or wind:
+# mean, ou or dryden.
+drag_frame_area: [0.0004, 0.0004, 0.0012]
+# Drag coefficient of the cage rods. 1.2 is typical of a round rod. Used only with aero:
+# analytic or aero: navier_stokes or structure: elastic or wind: mean, ou or dryden.
+drag_rod_cd: 1.2
+# Pieces each cage rod is cut into to compute its drag. More pieces are more exact when a
+# jet hits only part of a rod, and slower. Used only with aero: analytic and structure
+# other than elastic and body_drag in aero_effects.
+drag_rod_segments: 2
+# Strength of the ground effect in the simple air models. Used only with aero: upstream or
+# regularised.
+fitted_ground: 11.36859
+# Drag of the drone in the simple air models, forwards, sideways and up: force per speed
+# and per summed rotor speed. Unit: kg/rad. Used only with aero: upstream or regularised.
+fitted_drag: [9.1785e-07, 9.1785e-07, 1.0311e-06]
+# Downwash of the drone in the simple air models: strength, spread per metre, spread at
+# the rotors, and the narrowest width in metres. Used only with aero: upstream or
+# regularised.
+fitted_downwash: [2267.18, 0.16, -0.11, 0.0397]
+# Never let one module push another down with more force than its own thrust. Used only
+# with aero: regularised.
+dw_thrust_cap: true
+# Distance below a rotor over which its downwash builds up to full strength. 0 starts at
+# full strength. Unit: m. Used only with aero: regularised.
+dw_dz_ramp: 0.05
+# Smallest width of the downwash. null: 4 cm for a Crazyflie, more for larger drones. 0:
+# no limit. Unit: m. Used only with aero: regularised.
+dw_min_width: null
+
+# ------------------------------------------------------------------------------
+# wind: Wind
+# Air that moves by itself, indoors or outdoors.
+# ------------------------------------------------------------------------------
+# Steady wind along x, y and z (up). Gusts are added to it. Unit: m/s. Used only with
+# wind: mean, ou or dryden.
+wind_mean: [0.0, 0.0, 0.0]
+# Strength of the random drafts of wind: ou. Air in a large hall moves at about 0.06 to
+# 0.12 m/s. Unit: m/s. Used only with wind: ou.
+wind_sigma: 0.1
+# How long a draft lasts before it changes. Unit: s. Used only with wind: ou.
+wind_tau: 1.0
+# Size of a draft. Modules closer together than this feel nearly the same wind. Unit: m.
+# Used only with wind: ou.
+wind_length: 1.0
+# Number of waves the random wind is built from. More is smoother in space and slower.
+# Used only with wind: ou.
+wind_modes: 32
+# Wind speed that sets how strong the outdoor gusts of wind: dryden are. The default is
+# light turbulence. Unit: m/s. Used only with wind: dryden.
+wind_w20: 7.72
+# Lowest air speed the gust model works with. It keeps the gusts finite while a drone
+# hovers. Unit: m/s. Used only with wind: dryden.
+wind_dryden_vmin: 1.0
+
+# ------------------------------------------------------------------------------
+# motors: Motors and battery
+# How a real motor, its driver and the battery differ from a perfect rotor.
+# ------------------------------------------------------------------------------
+# Which effects of actuators: crazyflie are on. Use all, none, a list of names, or a list
+# of -name to leave some out. Names: motor_lag, thrust_noise, pwm, battery, unit_spread,
+# imbalance, rotor_inertia. Used only with actuators: crazyflie.
+actuator_effects: [all]
+# Time a motor needs to speed up: after this long it has made 63 % of a jump. Larger is
+# harder to control. Unit: s. Used only with actuators: crazyflie and motor_lag in
+# actuator_effects.
+motor_tau_rise: 0.072
+# Battery charge at take-off, from 0 (empty) to 1 (full). Used only with actuators:
+# crazyflie and battery in actuator_effects.
+battery_soc0: 1.0
+# Number of battery cells in a row. Each one gives 3.0 V when empty and 4.2 V when full.
+# Used only with actuators: crazyflie.
+battery_cells: 1
+# Battery capacity. The default is the Crazyflie's own battery. Unit: mAh. Used only with
+# actuators: crazyflie and battery in actuator_effects.
+battery_capacity_mah: 250.0
+# Random variation of each motor's thrust. 0.015 is 1.5 %. Used only with actuators:
+# crazyflie and thrust_noise in actuator_effects.
+motor_noise_std: 0.015
+# How much the modules differ in weight. 0.02 is about 2 %. Used only with actuators:
+# crazyflie and unit_spread in actuator_effects.
+spread_mass: 0.02
+# How far each module's centre of mass sits from its middle, typically. An off-centre
+# module leans. Unit: mm. Used only with actuators: crazyflie and unit_spread in
+# actuator_effects.
+spread_com_mm: 1.0
+# How much the motors differ in thrust. 0.05 is about 5 %. Used only with actuators:
+# crazyflie and unit_spread in actuator_effects.
+spread_kf: 0.05
+# How much the motors differ in the twist they put on the drone. 0.05 is about 5 %. Used
+# only with actuators: crazyflie and unit_spread in actuator_effects.
+spread_km: 0.05
+# How far the motors are mounted from upright, typically. Unit: deg. Used only with
+# actuators: crazyflie and unit_spread in actuator_effects.
+spread_tilt_deg: 1.0
+# How quickly a motor slows down. It coasts, because its driver cannot brake. Higher slows
+# it sooner; the default takes about 63 ms near hover. Unit: 1/(rad/s)/s. Used only with
+# actuators: crazyflie and motor_lag in actuator_effects.
+motor_fall_coeff: 0.005
+# Fastest change of a rotor's speed. Unit: rad/s^2. Used only with actuators: crazyflie
+# and motor_lag in actuator_effects.
+motor_slew_max: 100000.0
+# Curve from a motor's voltage to its thrust, as four numbers fitted to bench
+# measurements. Change it for another motor or propeller. Unit: N. Used only with
+# actuators: crazyflie.
+motor_thrust_coeffs: [-0.0054467, 0.037476, -0.0074398, 0.0033053]
+# Curve from a motor's thrust to the electrical power it draws, as three numbers fitted to
+# bench measurements. Change it for another motor or propeller. Unit: W. Used only with
+# actuators: crazyflie.
+motor_power_coeffs: [0.05, 23.51, 4.589]
+# How long a random change of thrust lasts. Unit: s. Used only with actuators: crazyflie
+# and thrust_noise in actuator_effects.
+motor_noise_tau: 0.03
+# Fineness of the motor command. 8 bits give 256 steps between off and full power. Used
+# only with actuators: crazyflie and pwm in actuator_effects.
+pwm_bits: 8
+# Raise the motor command as the battery voltage drops, so the thrust stays the same. The
+# real drone does this. Used only with actuators: crazyflie.
+pwm_battery_compensation: true
+# Battery voltage the motor command assumes when it does not measure the real one. Unit:
+# V. Used only with actuators: crazyflie.
+pwm_v_nominal: 3.7
+# Resistance of the battery that lowers its voltage at once under load. Unit: ohm. Used
+# only with actuators: crazyflie and battery in actuator_effects.
+battery_r0: 0.11
+# Resistance of the battery that lowers its voltage gradually under load. Unit: ohm. Used
+# only with actuators: crazyflie and battery in actuator_effects.
+battery_r1: 0.053
+# How long the gradual part of the voltage drop takes. Unit: s. Used only with actuators:
+# crazyflie and battery in actuator_effects.
+battery_tau1: 1.0
+# Current drawn by the electronics, without the motors. Unit: A. Used only with actuators:
+# crazyflie and battery in actuator_effects.
+battery_idle_current: 0.24
+# How unbalanced the spinning rotors are. Higher shakes the drone and its sensors more.
+# Unit: kg m. Used only with actuators: crazyflie and imbalance in actuator_effects.
+imbalance_mue: 2.25e-08
+# How hard it is to spin a rotor up. Heavier rotors twist the drone more when they change
+# speed. Unit: kg m^2. Used only with actuators: crazyflie and rotor_inertia in
+# actuator_effects.
+rotor_inertia_jr: 3.452e-08
+
+# ------------------------------------------------------------------------------
+# sensors: Sensors and position estimate
+# What each module measures, and how it works out where it is.
+# ------------------------------------------------------------------------------
+# System that tells each module where it is. mocap: cameras in the room. lighthouse: laser
+# beacons. uwb: radio beacons, about 10 cm accurate. none: only its own motion sensors, so
+# it drifts away. Used only with sensing: onboard.  [choices: mocap, lighthouse, uwb,
+# none]
+positioning: mocap
+# Which effects of sensing: onboard are on. Use all, none, a list of names, or a list of
+# -name to leave some out. Names: imu_noise, imu_bias, imu_scale, imu_quantisation,
+# imu_vibration, imu_filters, pos_noise, pos_bias, pos_latency, pos_dropouts. Used only
+# with sensing: onboard.
+sensor_effects: [all]
+# Position updates per second from motion capture. Unit: Hz. Used only with sensing:
+# onboard and positioning: mocap.
+mocap_hz: 100.0
+# Age of a motion-capture position when the module gets it. Larger delays make flight less
+# stable. Unit: s. Used only with sensing: onboard and positioning: mocap and pos_latency
+# in sensor_effects.
+mocap_latency: 0.017
+# Chance that a module misses a motion-capture update. 0.01 is 1 in 100. Used only with
+# sensing: onboard and positioning: mocap and pos_dropouts in sensor_effects.
+mocap_dropout: 0.01
+# Position updates per second from Lighthouse beacons. Unit: Hz. Used only with sensing:
+# onboard and positioning: lighthouse.
+lighthouse_hz: 30.0
+# Typical steady error of a Lighthouse position. It changes slowly from place to place.
+# Unit: m. Used only with sensing: onboard and positioning: lighthouse and pos_bias in
+# sensor_effects.
+lighthouse_bias: 0.02
+# Position updates per second from radio beacons (UWB, ultra-wideband). Unit: Hz. Used
+# only with sensing: onboard and positioning: uwb.
+uwb_hz: 100.0
+# Typical random error of a radio-beacon position. Unit: m. Used only with sensing:
+# onboard and positioning: uwb.
+uwb_std: 0.1
+# How much a motion-capture position jumps from one update to the next. Unit: m. Used only
+# with sensing: onboard and positioning: mocap and pos_noise in sensor_effects.
+mocap_jitter: 0.0001
+# Typical random error of the angles measured by motion capture. Unit: rad. Used only with
+# sensing: onboard and positioning: mocap and pos_noise in sensor_effects.
+mocap_att_std: 0.0015
+# Age of a Lighthouse position when the estimator gets it. Unit: s. Used only with
+# sensing: onboard and positioning: lighthouse and pos_latency in sensor_effects.
+lighthouse_latency: 0.0
+# How much a Lighthouse position jumps from one update to the next. Unit: m. Used only
+# with sensing: onboard and positioning: lighthouse and pos_noise in sensor_effects.
+lighthouse_jitter: 0.0003
+# Typical random error of the angles measured by Lighthouse. Unit: rad. Used only with
+# sensing: onboard and positioning: lighthouse and pos_noise in sensor_effects.
+lighthouse_att_std: 0.004
+# Distance over which the steady Lighthouse error changes. Unit: m. Used only with
+# sensing: onboard and positioning: lighthouse and pos_bias in sensor_effects.
+lighthouse_bias_length: 2.0
+# Chance that a module misses a Lighthouse update. Used only with sensing: onboard and
+# positioning: lighthouse and pos_dropouts in sensor_effects.
+lighthouse_dropout: 0.0
+# Age of a radio-beacon position when the estimator gets it. Unit: s. Used only with
+# sensing: onboard and positioning: uwb and pos_latency in sensor_effects.
+uwb_latency: 0.0
+# Random noise of the gyro, which measures how fast the drone turns. Unit: rad/s/sqrt(Hz).
+# Used only with sensing: onboard and imu_noise in sensor_effects.
+imu_gyro_noise_density: 0.00024
+# Random noise of the accelerometer, which measures the push on the drone. Unit:
+# m/s^2/sqrt(Hz). Used only with sensing: onboard and imu_noise in sensor_effects.
+imu_acc_noise_density: 0.0023
+# How quickly the gyro's steady error drifts during a flight. Unit: rad/s^2/sqrt(Hz). Used
+# only with sensing: onboard and imu_bias in sensor_effects.
+imu_gyro_bias_walk: 3.8785e-05
+# How quickly the accelerometer's steady error drifts during a flight. Unit:
+# m/s^3/sqrt(Hz). Used only with sensing: onboard and imu_bias in sensor_effects.
+imu_acc_bias_walk: 0.006
+# Typical steady error of the gyro at take-off, after the start-up calibration. Unit:
+# rad/s. Used only with sensing: onboard and imu_bias in sensor_effects.
+imu_gyro_bias0: 0.00034
+# Typical steady error of the accelerometer at take-off. Unit: m/s^2. Used only with
+# sensing: onboard and imu_bias in sensor_effects.
+imu_acc_bias0: 0.196
+# Typical error of the sensors' scale. 0.01 means a reading is 1 % too large or too small.
+# Used only with sensing: onboard and imu_scale in sensor_effects.
+imu_scale_std: 0.01
+# Typical angle between the sensors' axes and the drone's. Unit: rad. Used only with
+# sensing: onboard and imu_scale in sensor_effects.
+imu_misalign_std: 0.01
+# Fastest turn the gyro can measure. Anything faster reads as this value. Unit: deg/s.
+# Used only with sensing: onboard and imu_quantisation in sensor_effects.
+imu_gyro_range_dps: 2000.0
+# Largest acceleration the accelerometer can measure, in multiples of gravity. Anything
+# larger reads as this value. Unit: g. Used only with sensing: onboard and
+# imu_quantisation in sensor_effects.
+imu_acc_range_g: 24.0
+# Fineness of the sensor readings. 16 bits give 65,536 steps over the whole range. Used
+# only with sensing: onboard and imu_quantisation in sensor_effects.
+imu_bits: 16
+# Filter on the gyro. Changes faster than this are smoothed out. Lower is calmer and
+# later. Unit: Hz. Used only with sensing: onboard and imu_filters in sensor_effects.
+imu_gyro_lpf_hz: 80.0
+# Filter on the accelerometer. Changes faster than this are smoothed out. Lower is calmer
+# and later. Unit: Hz. Used only with sensing: onboard and imu_filters in sensor_effects.
+imu_acc_lpf_hz: 30.0
+# How the position filter uses the accelerometer. full: all three directions, right for
+# docked modules, which push each other sideways. thrust_axis: only along the rotors,
+# right for a drone flying alone. Used only with sensing: onboard.  [choices: full,
+# thrust_axis]
+ekf_acc_model: full
+# Let the position filter also work out the accelerometer's steady error. The real drone
+# does not, but docked modules need it. Used only with sensing: onboard.
+ekf_acc_bias: true
+# How quickly the filter expects the accelerometer's steady error to drift. Keep it equal
+# to imu_acc_bias_walk. Unit: m/s^3/sqrt(Hz). Used only with sensing: onboard and
+# ekf_acc_bias: true.
+ekf_acc_bias_walk: 0.006
+# How large the filter expects the accelerometer's steady error to be at take-off. Keep it
+# equal to imu_acc_bias0. Unit: m/s^2. Used only with sensing: onboard and ekf_acc_bias:
+# true.
+ekf_init_acc_bias: 0.196
+# How much unexpected sideways push the filter allows for. Higher makes it trust the
+# positioning system more and its own prediction less. Unit: m/s^2. Used only with
+# sensing: onboard.
+ekf_proc_acc_xy: 0.5
+# How much unexpected vertical push the filter allows for. Higher makes it trust the
+# positioning system more and its own prediction less. Unit: m/s^2. Used only with
+# sensing: onboard.
+ekf_proc_acc_z: 1.0
+# How noisy the filter believes the gyro is in roll and pitch. Unit: rad/s. Used only with
+# sensing: onboard.
+ekf_gyro_rp: 0.1
+# How noisy the filter believes the gyro is in yaw. Unit: rad/s. Used only with sensing:
+# onboard.
+ekf_gyro_yaw: 0.1
+# How inaccurate the filter believes mocap and Lighthouse positions are. Lower follows
+# them more closely. Unit: m. Used only with sensing: onboard.
+ekf_pos_std: 0.01
+# How inaccurate the filter believes measured angles are. Lower follows them more closely.
+# Unit: rad. Used only with sensing: onboard.
+ekf_quat_std: 0.0045
+# How unsure the filter is of its horizontal position at the start. Unit: m. Used only
+# with sensing: onboard.
+ekf_init_pos_xy: 100.0
+# How unsure the filter is of its height at the start. Unit: m. Used only with sensing:
+# onboard.
+ekf_init_pos_z: 1.0
+# How unsure the filter is of its speed at the start. Unit: m/s. Used only with sensing:
+# onboard.
+ekf_init_vel: 0.01
+# How unsure the filter is of its angles at the start. Unit: rad. Used only with sensing:
+# onboard.
+ekf_init_att: 0.01
+# Restart the filter's angles when a measured angle differs from them by more than this.
+# Unit: rad. Used only with sensing: onboard.
+ekf_att_reset: 0.5
+
+# ------------------------------------------------------------------------------
+# joints: Materials, joints, bending cages
+# What the cages are made of, and how docked modules are held together, touch and bend.
+# ------------------------------------------------------------------------------
+# Which modules can bump into each other. undocked: all except neighbours, which touch
+# once docked. all: also neighbours. off: modules pass through each other. Used only with
+# task other than hover.  [choices: off, all, undocked]
+module_collisions: undocked
+# Let a docking joint break when it is pulled or twisted too hard. Used only with task
+# other than hover and structure: compliant or elastic.
+bushing_break: true
+# Pull that breaks a docking joint. The default is about the weight of 1 kg. Unit: N. Used
+# only with task other than hover and structure: compliant or elastic and bushing_break:
+# true.
+bushing_pull_off_force: 9.8
+# Twist that breaks a docking joint. Unit: N m. Used only with task other than hover and
+# structure: compliant or elastic and bushing_break: true.
+bushing_pull_off_moment: 0.29
+# Stiffness of a docking joint, given as how fast a docked pair vibrates. Higher is
+# stiffer. Keep it below a tenth of physics_hz. Unit: Hz. Used only with task other than
+# hover and structure: compliant.
+bushing_freq_hz: 80.0
+# How quickly the vibration of a docking joint dies out. 1 stops it without swinging, 0
+# never. Used only with task other than hover and structure: compliant.
+bushing_damping_ratio: 0.3
+# Time a new joint takes to pull its modules exactly into place. 0 pulls at once, with a
+# jerk. Unit: s. Used only with task other than hover and structure: compliant.
+bushing_capture_t: 0.1
+# What the cages are made of: printed plastic (pla, petg) or carbon rods. It sets their
+# weight, stiffness and damping together. custom: your own material, with every property
+# given. Used only with cage other than none.  [choices: pla, petg, carbon, custom]
+cage_material: pla
+# What the struts that hold a drone in its cage are made of. custom: your own material,
+# with every property given. Used only with cage other than none.  [choices: pla, petg,
+# carbon, custom]
+strut_material: carbon
+# How heavy the cage's material is. Only for cage_material: custom. null: from the
+# material. Unit: kg/m^3. Used only with cage other than none and cage_material: custom.
+cage_density: null
+# How stiff the cage's material is (Young's modulus). A stiffer cage bends less. Only for
+# cage_material: custom. null: from the material. Unit: Pa. Used only with cage other than
+# none and cage_material: custom.
+elastic_young: null
+# How much the cage's rods resist twisting (shear modulus). Only for cage_material:
+# custom. null: from the material. Unit: Pa. Used only with cage other than none and
+# cage_material: custom.
+elastic_shear: null
+# How quickly a cage stops ringing. 0 rings forever, 0.05 fades within a few swings. Only
+# for cage_material: custom. null: from the material. Used only with cage other than none
+# and cage_material: custom.
+elastic_damping: null
+# How heavy the struts' material is. Only for strut_material: custom. null: from the
+# material. Unit: kg/m^3. Used only with cage other than none and strut_material: custom.
+strut_density: null
+# How stiff the struts' material is (Young's modulus). Only for strut_material: custom.
+# null: from the material. Unit: Pa. Used only with cage other than none and
+# strut_material: custom.
+strut_young: null
+# How much the struts resist twisting (shear modulus). Only for strut_material: custom.
+# null: from the material. Unit: Pa. Used only with cage other than none and
+# strut_material: custom.
+strut_shear: null
+# Number of shapes a cage can bend into. More is more exact and slower. Raise it to check
+# that a result does not depend on it. Used only with structure: elastic.
+elastic_modes: 24
+# Largest bending the model is valid for, as a share of the cage's size. A flight that
+# bends a cage further has failed: the cage is held at the limit, and the rest is only
+# shown. Used only with structure: elastic.
+elastic_strain_limit: 0.05
+# How hard two touching rods, or a rod and the ground, push back. Lower values let them
+# sink into each other. Unit: N/m. Used only with structure: elastic.
+elastic_contact_stiffness: 2000.0
+# How much a contact brakes an impact. 0 bounces. Unit: N s/m. Used only with structure:
+# elastic.
+elastic_contact_damping: 1.0
+# Friction between rods, and between rods and the ground. 0 slides freely. Used only with
+# structure: elastic.
+elastic_contact_friction: 0.35
+# Time a latch takes to pull two modules into place after they snap. Shorter shakes the
+# cages more. Unit: s. Used only with task other than hover and structure: elastic.
+elastic_capture_t: 0.3
+# How hard a closed latch resists being pulled apart. Lower it for latches with play.
+# Unit: N/m. Used only with task other than hover and structure: elastic.
+elastic_dock_stiffness: 10000.0
+# How hard a closed latch resists being bent or twisted. Unit: N m/rad. Used only with
+# task other than hover and structure: elastic.
+elastic_dock_angular_stiffness: 10.0
+
+# ------------------------------------------------------------------------------
+# flow: Navier–Stokes flow solver
+# Air computed on a 3-D grid, for aero: navier_stokes. Detailed and slow.
+# ------------------------------------------------------------------------------
+# Size of one grid cell. Halving it shows more detail and needs about eight times as many
+# cells. Unit: m. Used only with aero: navier_stokes.
+ns_spacing: 0.025
+# Most grid cells a run may use. A run that needs more stops with an error; raise this or
+# ns_spacing. Used only with aero: navier_stokes.
+ns_max_cells: 300000
+# What computes the flow. native: fast code on the processor. cuda: an NVIDIA graphics
+# card, faster on large grids. opencl: any graphics card, less precise. numpy: slow, for
+# comparison. Used only with aero: navier_stokes.  [choices: native, cuda, opencl, numpy]
+ns_backend: native
+# Processor threads for the flow. More is not always faster, so time it first. Used only
+# with aero: navier_stokes and ns_backend other than cuda.
+ns_threads: 1
+# How far below each rotor the grid reaches. Raise it when the run warns that the wake
+# leaves the grid. Unit: m. Used only with aero: navier_stokes.
+ns_wake_length: 0.6
+# Let the grid grow with the wake. ns_max_cells still limits it. Used only with aero:
+# navier_stokes.
+ns_adaptive_domain: true
+# Use larger cells away from the modules: 2, 4 or 8 times ns_spacing. 1 uses the same
+# cells everywhere. Higher is faster. Used only with aero: navier_stokes.
+ns_farfield_ratio: 1
+# Extra grid above and around the modules. Unit: m. Used only with aero: navier_stokes.
+ns_padding: 0.15
+# Air speed at the edge of the grid that counts as too much. The run then warns that the
+# grid is too small. Unit: m/s. Used only with aero: navier_stokes.
+ns_boundary_speed: 0.5
+# How many cells the air may cross in one time step. Lower is more accurate and slower.
+# Used only with aero: navier_stokes.
+ns_cfl: 1.0
+# Most time steps the flow may take per physics step. A run that needs more stops with an
+# error. Used only with aero: navier_stokes.
+ns_max_substeps: 16
+# How the time step is chosen. checked: plan it, check it and retry if it was too long.
+# conservative: always a safe, shorter one. Used only with aero: navier_stokes.  [choices:
+# checked, conservative]
+ns_timestep: checked
+# Processor threads for the pressure part of the flow, counted apart from ns_threads. Used
+# only with aero: navier_stokes and ns_backend other than cuda.
+ns_fft_threads: 1
+# What computes the outer grid. same: as ns_backend. native: the processor, which helps
+# when a graphics card computes the inner one. Used only with aero: navier_stokes and
+# ns_farfield_ratio other than 1 and ns_backend other than cuda.  [choices: same, native]
+ns_farfield_backend: same
+# Shrink the grid only when it is more than this many times larger than needed. Higher
+# resizes it less often. Used only with aero: navier_stokes.
+ns_regrid_ratio: 2.0
+# Shortest time between two shrinks of the grid. It grows at once when needed. Unit: s.
+# Used only with aero: navier_stokes.
+ns_regrid_interval: 1.0
+# Number of cells the grid grows by at a time. 1 adds only what is needed. Used only with
+# aero: navier_stokes.
+ns_regrid_block: 4
+# How thick the air is (kinematic viscosity). Unit: m^2/s. Used only with aero:
+# navier_stokes.
+air_viscosity: 1.5e-05
+
+# ------------------------------------------------------------------------------
+# recording: What a run saves
+# The replay for the browser and the flight log.
+# ------------------------------------------------------------------------------
+# What the replay of a run keeps. Use all, none (write nothing), a list of names, or a
+# list of -name to leave some out. Names: core, estimate, rotors, forces, smoke, flow,
+# welds, sensors, power. It never changes the flight.
+layers: [all]
+# Save the flight log (positions, speeds, targets) as a NumPy file.
+save_log: false
+# Pictures per second of simulated time in the replay. It must divide freq. Unit: Hz. Used
+# only with layers other than none.
+replay_rate: 30
+# Samples per second of the flight log and of its plots. Unit: Hz. Used only with
+# save_log: true or plot: true.
+log_rate: 48
+# Which air carries the drawn smoke. aero: the air the physics uses. jet: a simple jet
+# under each rotor, for models without an air field. Used only with layers other than none
+# or gui: true.  [choices: aero, jet]
+smoke_flow: aero
+# Amount of smoke each rotor lets out for every newton of thrust. Only for looks. Unit:
+# 1/(N s). Used only with layers other than none or gui: true.
+smoke_rate: 1500.0
+# Time before a puff of smoke disappears. Unit: s. Used only with layers other than none
+# or gui: true.
+smoke_life: 0.8
+# Most smoke particles drawn at once. Fewer makes smaller replays. Used only with layers
+# other than none or gui: true.
+smoke_max: 1500
+# Length of a thrust arrow while hovering. Unit: m. Used only with layers other than none
+# or gui: true.
+arrow_length: 0.06
+# Length of an air-force arrow for a force of 10 % of the module's weight. Unit: m. Used
+# only with layers other than none or gui: true.
+aero_arrow_length: 0.1
+
+# ------------------------------------------------------------------------------
+# viewer: Live window and plots
+# What you see while a run flies on this computer.
+# ------------------------------------------------------------------------------
+# Watch the flight live in the simulator's own window. It then runs in real time.
+gui: false
+# Open a window that plots height, horizontal error and tilt while the run flies.
+live_plot: false
+# Plot the whole flight at the end. The run waits until you close the window.
+plot: false
+# Air drawn in the live window. smoke, forces (arrows) or air (both). dw, gnd and drag
+# draw lines of equal force for the simple air models. auto picks what the air model can
+# show. Used only with gui: true.  [choices: auto, off, air, smoke, forces, dw, gnd, drag,
 # all]
 plume: auto
-# Hz of sim time, redraw rate of the live overlay (isolines, smoke, arrows); the smoke is
-# advected at this rate
+# Save a video with the simulator's own recorder. The replay viewer usually makes better
+# ones.
+record: false
+# Updates of the live plot per second of simulated time. Unit: Hz. Used only with
+# live_plot: true.
+live_plot_rate: 5.0
+# Updates of the drawn air per second of simulated time. Unit: Hz. Used only with gui:
+# true.
 plume_rate: 30.0
-# isoline levels, multiples of one module's weight W, weakest first
+# Forces at which lines are drawn, as shares of a module's weight, weakest first. Used
+# only with gui: true and plume: dw, gnd, drag or all.
 plume_levels: [0.02, 0.1, 0.5]
 
 # ------------------------------------------------------------------------------
-# logging: Flight log and plots
+# replay: Replay viewer and videos
+# task: replay, the pages in the browser and rendered videos.
 # ------------------------------------------------------------------------------
-# plot the flight log at the end (shared Logger, opens a window)
-plot: false
-# open a window that plots the run as it flies: height, horizontal error and tilt of each
-# assembly, against their targets
-live_plot: false
-# Hz of sim time, live plot refresh rate
-live_plot_rate: 5.0
-# save the flight log as .npy into output_folder
-save_log: false
-# Hz, flight log sample rate (used by plot and save_log)
-log_rate: 48
+# Folder to open in the viewer. A folder that holds many runs opens the story and the
+# gallery. Two folders play side by side. Used only with task: replay.
+replay_dir: [results]
+# Port of the viewer on this computer. Change it when the port is already in use. Used
+# only with task: replay.
+replay_port: 8765
+# Folder for the runs started from the Fly page. Used only with task: replay.
+simulate_dir: results/simulate
+# Save the replay as this MP4 video instead of opening the viewer. null: open the viewer.
+# Used only with task: replay.
+replay_video: null
+# Playback speed of the video. 0.5 is half speed. Used only with task: replay and
+# replay_video set.
+replay_video_speed: 1.0
+# Show the plots and the layer list in the video. Off, the 3-D view fills the picture.
+# Used only with task: replay and replay_video set.
+replay_video_panel: true
+# What to draw in the viewer and the video, for example bodies,thrust,smoke. [] draws the
+# usual set. Used only with task: replay.
+replay_show: []
+# Width and height of the video page. Used only with task: replay and replay_video set.
+replay_video_size: [1920, 1080]
+# Sharpness of the video. 2 doubles its width and height in pixels, with sharper text, and
+# takes about four times as long. Used only with task: replay and replay_video set.
+replay_video_scale: 1
+
+# ------------------------------------------------------------------------------
+# experiments: Test bench, gate, ablation
+# Studies made of many flights: does everything still fly, is it realistic, what matters.
+# ------------------------------------------------------------------------------
+# Physics engines every flight of the gate, the scorecard, real_flights and the test of a
+# drone runs on. One that is not installed is reported as not run. Used only with task:
+# gate, scorecard or testbench or task: real_flights or task: drone.  [choices: mujoco,
+# pybullet, isaac]
+engines: [mujoco, pybullet, isaac]
+# Random seeds every flight of the gate, the scorecard and the test of a drone repeats
+# with. More seeds give a surer answer and take longer. Used only with task: gate,
+# scorecard or testbench or task: drone.
+seeds: [0, 1, 2]
+# What task: drone does after it has listed the numbers of a drone. none: nothing.
+# flights: a hover, and two of them dock. all: also dock with one uncertain number changed
+# at a time, to find the one that is worth measuring. Used only with task: drone.
+# [choices: none, flights, all]
+drone_test: all
+# Make this version the accepted one, which later versions are compared with. It needs a
+# complete run on every engine. Used only with task: testbench.
+testbench_accept: false
+# Scenario files the gate flies. * matches any name. Used only with task: gate or
+# testbench.
+gate_scenarios: [scenarios/*/*.yaml]
+# Missions the gate flies for every layout. base: the file as it is. circle: with the
+# circle. fail: with the failure. Used only with task: gate or testbench.  [choices: base,
+# circle, fail]
+gate_variants: [base, circle, fail]
+# Names of the scorecard entries to run. [] runs all of them. Used only with task:
+# scorecard or testbench.
+scorecard_only: []
+# How many flights: the seeds from `seed` on, or as many steps of `batch_vary`. Used only
+# with task: batch.
+batch_flights: 100
+# A setting that changes from flight to flight, such as wind_sigma: how much can it take?
+# null: only chance makes them differ. Used only with task: batch.
+batch_vary: null
+# The values it takes. Two numbers: evenly from the first to the second. Words, or more
+# than two numbers: each of them in as many flights. Used only with task: batch.
+batch_values: []
+# Other noise, other gusts and other small differences between the modules in every
+# flight. false: all flights are alike, except for batch_vary. Used only with task: batch.
+batch_chance: true
+# How many of the flights are recorded, so that the pages can lay them over each other:
+# the first ones, 4 to 1024. 0: none. Used only with task: batch.
+batch_record: 64
+# Where they are computed. auto: on an NVIDIA graphics card if there is one, else on the
+# processor. Used only with task: batch.  [choices: auto, cuda, cpu]
+batch_device: auto
+# Number of random seeds for every case of the ablation. Use 8 or more to rank the
+# effects; fewer is quicker. Used only with task: ablation.
+ablation_seeds: 8
+# Scenario files the ablation flies in every case. `:fail` or `:circle` behind a file adds
+# a failure or a circle to its mission. Used only with task: ablation.
+ablation_scenarios: [scenarios/hover/tetra.yaml, scenarios/realism/stacked_pair.yaml, scenarios/tetra/4.yaml, 'scenarios/box/3x3.yaml:fail', 'scenarios/dodeca/quad.yaml:circle']
+# Physics engine of the ablation. Used only with task: ablation.  [choices: mujoco,
+# pybullet, isaac]
+ablation_backend: mujoco
+# Keep the results of flights whose settings and code have not changed, and fly only the
+# rest. Used only with task: gate, scorecard, testbench or ablation.
+ensemble_reuse: true
+# Most flights to run at the same time. null: as many as the processor and the memory
+# allow. Used only with task: gate, scorecard, testbench or ablation or task:
+# real_flights.
+ensemble_workers: null
+# Longest time a gate, scorecard, test bench or ablation may take on this computer. When
+# the flights still to fly would take longer, it stops before the first one and names the
+# cluster command. null: no limit. Unit: min. Used only with task: gate, scorecard,
+# testbench or ablation.
+ensemble_limit: 10.0
+# Longest real time one flight may take. A flight that takes longer is stopped and counts
+# as failed. Unit: s. Used only with task: gate, scorecard, testbench or ablation.
+ensemble_timeout: 1800.0
+# Memory one flight needs. null: measure it on the first flight. Unit: MB. Used only with
+# task: gate, scorecard, testbench or ablation.
+ensemble_peak_rss_mb: null
+# Memory to leave free for other programs. Raise it if the computer slows down during a
+# study. Unit: MB. Used only with task: gate, scorecard, testbench or ablation.
+ensemble_mem_reserve_mb: 256.0
+# The comparisons with published measurements, one block each. [] uses those in
+# scenarios/realism/scorecard.yaml. Used only with task: scorecard or testbench.
+scorecard_entries: []
+# Folder for the recorded flights. Missing files are downloaded into it once, about 45 MB.
+# Used only with task: real_flights.
+flights_folder: results/real_flights
+# How far ahead the simulator predicts a recorded flight. Unit: s. Used only with task:
+# real_flights.
+flights_horizon: 0.5
+# Start a prediction at every n-th sample of a recorded flight. Larger is faster and a
+# little less exact. 1 is needed to compare with the published table. Used only with task:
+# real_flights.
+flights_stride: 1
+# The variants of the simulator that are compared with the recorded flights, one block
+# each. [] uses those in scenarios/realism/real_flights.yaml. Used only with task:
+# real_flights.
+flights_cases: []
+
+# ------------------------------------------------------------------------------
+# benchmark: Timing benchmark
+# task: physics_benchmark, how fast the simulator computes.
+# ------------------------------------------------------------------------------
+# Simulated time that is measured. Unit: s. Used only with task: physics_benchmark.
+physics_benchmark_duration: 10.0
+# Simulated time flown before the measurement starts. Unit: s. Used only with task:
+# physics_benchmark.
+physics_benchmark_warmup: 2.0
+# Also save which functions take the time, measured over one second. Used only with task:
+# physics_benchmark.
+physics_benchmark_profile: false
+
+# ------------------------------------------------------------------------------
+# ros2: Flying over ROS 2
+# task: ros2, where programs outside the simulator fly the modules (docs/ros2.md).
+# ------------------------------------------------------------------------------
+# How often the simulator sends states and reads commands. freq must be a multiple of it.
+# Unit: Hz. Used only with task: ros2.
+ros2_rate: 48
+# Wait for the outside program at every step, so a run repeats exactly. Off, the simulator
+# keeps real time and uses the latest command, as a real drone does. Used only with task:
+# ros2.
+ros2_lockstep: true
+# Real time without a command for some module before the run stops with an error. Unit: s.
+# Used only with task: ros2.
+ros2_timeout: 30.0

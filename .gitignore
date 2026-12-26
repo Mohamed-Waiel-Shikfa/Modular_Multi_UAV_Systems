@@ -1,7 +1,17 @@
 __pycache__/
 .pytest_cache/
-results/
-/reports/
+.ruff_cache/
+*.egg-info/
+
+# run outputs
+/results/
 MUJOCO_LOG.TXT
 
-.runtime/
+# this computer and its cluster (modular_uav/utils/machine.py)
+/local.env
+
+# drones of your own (docs/drones.md)
+/my_drones/
+
+# experiments of your own (docs/scenarios.md)
+/my_experiments/

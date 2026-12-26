@@ -1,0 +1,11 @@
+# Several structures at once: Five structures, one of each kind of cage, take off, dock, fly a circle and land in the same room. Your drone flies in all of them.
+# Group: Something else
+task: dock
+include:
+  - scenarios/box/3x3.yaml
+  - scenarios/tetra/4.yaml
+  - scenarios/triangle/face6.yaml
+  - scenarios/hex/7.yaml
+  - scenarios/dodeca/hexa6dof.yaml
+circle: true
+lap_t: 14           # s, slow enough for the tilted hexarotor

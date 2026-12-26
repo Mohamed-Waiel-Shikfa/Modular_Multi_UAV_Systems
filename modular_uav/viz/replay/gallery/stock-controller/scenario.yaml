@@ -1,0 +1,5 @@
+# Recorded from run stock-controller from scenarios/showcase/hover-stock-pid.yaml.
+# The fields that its files and command line set.
+
+task: hover
+hover_controller: stock

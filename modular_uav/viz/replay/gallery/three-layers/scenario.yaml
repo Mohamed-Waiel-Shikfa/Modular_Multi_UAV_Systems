@@ -1,0 +1,6 @@
+# Recorded from run three-layers from scenarios/dodeca/tetradeca.yaml.
+# The fields that its files and command line set.
+
+cage: dodeca
+layout: pyramid
+fail_modules: [0, 1, 2]

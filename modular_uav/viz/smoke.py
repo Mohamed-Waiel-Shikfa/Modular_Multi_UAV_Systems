@@ -150,55 +150,15 @@ class Smoke:
         self.pos[slots], self.age[slots] = x, tau
 
 
-def air_state(sim, rpm):
-    """What the overlay and the replay draw, from any backend and either realism mode.
-
-    -> dict: rotor_pos (N, 4, 3) world m; axes (N, 4, 3) unit; thrust (N, 4) N; aero (N, 3) world N, the
-    air's force on each module beyond its isolated rotors' thrust (realism: full; ideal: the simulator's
-    downwash, straight down); velocity_at (callable, or None: no air model); prop_radius (N,); scale (N,);
-    weight (N,) N.
-    realism: full reads sim.realism.viz (the last physics substep; zeros before the first one). The aero
-    force there is aero_force (body and cage), plus, when the layer exposes them, each rotor's thrust
-    change against kf omega^2 (omega, kf) and the rotor loads (rotor_force).
-    realism: ideal: rotor thrust = KF rpm^2 of the command, rotor positions from the true pose."""
-    n = len(sim.kinds)
-    ds = [sim.drone(i) for i in range(n)]
-    out = dict(prop_radius=np.array([d.PROP_RADIUS for d in ds], float),
-               scale=np.array([sim.mtypes[k].scale for k in sim.kinds], float),
-               weight=np.array([d.M * d.G for d in ds], float))
-    realism = getattr(sim, "realism", None)
-    viz = getattr(realism, "viz", None)
-    advanced = getattr(sim, "advanced", None)
-    if viz:
-        thrust, axes = np.asarray(viz["thrust"], float), np.asarray(viz["axes"], float)
-        aero = np.array(viz.get("aero_force", np.zeros((n, 3))), float)
-        if "omega" in viz and "kf" in viz:
-            iso = np.asarray(viz["kf"], float) * np.asarray(viz["omega"], float) ** 2
-            aero = aero + np.einsum("nr,nrk->nk", thrust - iso, axes)
-        if "rotor_force" in viz:
-            aero = aero + np.asarray(viz["rotor_force"], float).sum(axis=1)
-        if getattr(getattr(sim, "cfg", None), "aero", None) in ("upstream", "regularised"):
-            aero += ideal_downwash(sim, realism.kin.pos)
-        out.update(rotor_pos=np.asarray(viz["rotor_pos"], float), axes=axes, thrust=thrust, aero=aero,
-                   velocity_at=viz.get("velocity_at"))
-        return out
-    P, _, R, _ = sim.true_states()
-    rotors = np.array([np.column_stack([d.ROTORS, np.zeros(len(d.ROTORS))]) for d in ds])     # (N, 4, 3) body
-    out.update(rotor_pos=P[:, None, :] + np.einsum("nij,nrj->nri", R, rotors),
-               axes=np.repeat(R[:, None, :, 2], rotors.shape[1], axis=1))
-    if realism is not None:                  # before the first physics substep: nothing has spun up yet
-        out.update(thrust=np.zeros(rotors.shape[:2]), aero=np.zeros((n, 3)),
-                   velocity_at=getattr(getattr(realism, "aero", None), "velocity_at", None))
-        return out
-    rpm = np.minimum(np.asarray(rpm, float).reshape(n, -1), np.array([d.MAX_RPM for d in ds])[:, None])
-    aero = ideal_downwash(sim, P)
-    velocity_at = None
-    if advanced is not None:
-        aero += advanced.aero_force
-        if advanced.flow is not None:
-            velocity_at = advanced.velocity_at
-    out.update(thrust=np.array([d.KF for d in ds])[:, None] * rpm ** 2, aero=aero, velocity_at=velocity_at)
-    return out
+def air_state(sim):
+    """What the overlay and the replay draw of the last physics step (physics/result.py), as a dict: rotor_pos
+    (N, 4, 3) world m; axes (N, 4, 3) unit; thrust (N, 4) N; aero (N, 3) world N, the air's force on each module
+    beyond its isolated rotors' thrust; velocity_at (callable, or None: no air field); prop_radius (N,) m;
+    scale (N,); weight (N,) N."""
+    r = sim.result
+    return dict(rotor_pos=r.rotor_pos, axes=r.axes, thrust=r.thrust, aero=r.air_force, velocity_at=sim.velocity_at,
+                prop_radius=np.array([d.PROP_RADIUS for d in sim.drones]), scale=np.array([d.scale for d in sim.drones]),
+                weight=np.array([d.M * d.G for d in sim.drones]))
 
 
 def choose_flow(mode, air, t):
@@ -210,7 +170,7 @@ def choose_flow(mode, air, t):
         return "none", "no sampled air field (smoke_flow: jet draws the stand-alone jet)"
     on = air["thrust"] > 0.1 * air["thrust"].max()
     if np.allclose(air["velocity_at"]((air["rotor_pos"] - 0.05 * air["axes"])[on], t), 0):
-        return "none", ("the realism layer's velocity_at is zero below every thrusting rotor (no jet model yet); "
+        return "none", ("the realism layer's velocity_at is zero below every thrusting rotor (its jets are switched off); "
                         "smoke_flow: jet draws the stand-alone jet")
     return "aero", ""
 
@@ -229,30 +189,3 @@ def speed_scale(air):
     v = float(np.max(U)) * KIRAN_A / KIRAN_B
     e = 10 ** np.floor(np.log10(v))
     return float(next(m * e for m in (1, 2, 2.5, 4, 5, 8, 10) if m * e >= v))
-
-
-def ideal_downwash(sim, P):
-    """(N, 3) world N: the fitted downwash on each module (physics/downwash.py), straight down; zeros otherwise."""
-    from modular_uav.physics import downwash
-    cfg, e, n = sim.cfg, sim.env, len(P)
-    F = np.zeros((n, 3))
-    if cfg.aero not in ("upstream", "regularised"):
-        return F
-    previous = getattr(e, "_aero_previous_rpm", None)
-    if previous is None:
-        previous = getattr(e, "last_clipped_action", np.zeros((n, 4)))
-    rpm = np.asarray(previous, float).reshape(n, -1)
-    k = np.array([sim.mtypes[kind].scale for kind in sim.kinds], float)
-    same = bool(np.all(k == k[0]))
-    for j in range(n):                                     # upper module j onto every other module i
-        dz, dxy = P[j, 2] - P[:, 2], np.linalg.norm(P[:, :2] - P[j, :2], axis=1)
-        with e._drone(j):
-            thrust = e.KF * np.sum(rpm[j] ** 2)
-            if same:
-                f = downwash.force(dz, dxy, e, thrust, cfg, k_upper=k[j], k_lower=k[0])
-            else:
-                f = np.array([downwash.force(dz[i], dxy[i], e, thrust, cfg, k_upper=k[j], k_lower=k[i])
-                              for i in range(n)], float)
-        f[j] = 0.0
-        F[:, 2] -= f
-    return F

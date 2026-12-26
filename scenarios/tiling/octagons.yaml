@@ -1,10 +1,10 @@
-# tiling/octagons: 4.8.8 tiling, 9 modules: the heaviest tiles, 2.6 kg octagons joined by squares.
-# 4.8.8 (truncated square) tiling: 9 modules, octagons (2.6 kg, drone scale 4.6) and squares
-#   (212 g) docked face to face.
+# tiling/octagons: 4.8.8 tiling, 9 modules: the heaviest tiles, 2.8 kg octagons joined by squares.
+# 4.8.8 (truncated square) tiling: 9 modules, octagons (2.8 kg, drone scale 4.6) and squares
+#   (225 g) docked face to face.
 # Mission: dock in the air, hover, land.
 #   --circle true: after the hover, fly `laps` laps of a horizontal circle of `radius`, then land.
 #   --failure true: climb to fail_z, then fail_modules drop to `outage` x their thrust for outage_t;
-#   the assembly recovers, hovers final_t and lands.
+#   the assembly recovers, hovers and lands.
 #
 #   python simulate.py --scenario scenarios/tiling/octagons.yaml
 #   python simulate.py --scenario scenarios/tiling/octagons.yaml --circle true

@@ -1,0 +1,853 @@
+{
+ "version": "2.0.0",
+ "commit": "ba2d550",
+ "forwarded": {},
+ "measurements": {
+  "motor_step": {"value": 0.07197695640349153, "low": 0.07197695640349153, "high": 0.07197695640349153, "band": [0.07, 0.074], "unit": "s", "pass": true, "source": "Eschmann et al. 2024, arXiv 2404.07837 (Crazyflie motor rise time constant 72 ms)"},
+  "pwm_curve": {"value": 0.027913517823055956, "low": 0.027913517823055956, "high": 0.027913517823055956, "band": [0.0, 0.03], "unit": "max rel err", "pass": true, "source": "Bitcraze, PWM to thrust (thrust[g] = 1.0942e-7 rpm^2 - 2.1059e-4 rpm + 0.154)"},
+  "battery": {"value": 3.6905733431367893, "low": 3.6905733431367898, "high": 3.6905733431367898, "band": [3.62, 3.72], "unit": "V", "pass": true, "source": "Bitcraze bench table (hover about 2.1 A at 3.67 V; full thrust 4.44 A at 3.30 V)"},
+  "imu_static": {"value": 0.000240135755483862, "low": 0.00023999301647677633, "high": 0.00024025293783939104, "band": [0.000216, 0.000264], "unit": "rad/s/sqrt(Hz)", "pass": true, "source": "Bosch BMI088 flyer (gyro noise density 0.014 deg/s/sqrt(Hz))"},
+  "imu_hover": {"value": 1.915651669114988, "low": 1.8142158805661095, "high": 1.9882703492602076, "band": [1.5, 5.0], "unit": "m/s^2", "pass": true, "source": "AirSim (Shah et al. 2017, MPU6000 validation) and one hover dataset; not Crazyflie-specific, unverified"},
+  "estimate_jitter": {"value": 2.393003482665168, "low": 1.972266699198387, "high": 3.1226562200356365, "band": [0.7, 3.9], "unit": "mm", "pass": true, "source": "Taffanel et al. 2021, Lighthouse positioning system (arXiv 2104.11523), EKF position jitter"},
+  "stacked_pair": {"value": 0.6358516093604165, "low": 0.632369508815193, "high": 0.6424263238566786, "band": [0.58, 0.72], "unit": "T/T_hover", "pass": true, "source": "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (lower Crazyflie keeps 65 % of hover thrust 13 cm below another)"},
+  "far_pair": {"value": 0.934102523765275, "low": 0.9300216718909481, "high": 0.9376404692944514, "band": [0.95, 0.98], "unit": "T/T_hover", "pass": false, "source": "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (95-98 % beyond 62 cm)"},
+  "offset_decay": {"value": 0.9650527434225161, "low": 0.9618298270510722, "high": 0.9690921361603084, "band": [0.95, 1.0], "unit": "T/T_hover", "pass": true, "source": "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463 (no measurable effect beyond lateral offset dx/l = 3.7: lower drone keeps > 95 % of hover thrust)"},
+  "fluctuation_ratio": {"value": 18.69696106860408, "low": 16.14752146913225, "high": 23.47796452252484, "band": [8.0, 32.0], "unit": "std ratio", "pass": true, "source": "Kiran, Ayanian, Breuer 2025, arXiv 2507.09463, Figs. 5b and 6b colour bars at dz/l = 4, aligned: std of thrust 2.1e-2 W (lower) and 1.3e-3 W (upper), ratio 16; the text says 'about two orders of magnitude', which the figure does not support; band = factor 2 each way, the precision of a value read from a colour bar"},
+  "ground_effect": {"value": 0.21385022592903535, "low": 0.21385022592903535, "high": 0.21385022592903535, "band": [0.16, 0.24], "unit": "thrust gain", "pass": true, "source": "Carter et al. 2021 (tethered Crazyflie 2.0: up to +20 % thrust near the ground)"},
+  "drag_decel": {"value": 0.04571757293408258, "low": 0.04571757293408258, "high": 0.04571757293408258, "band": [0.0, 0.05], "unit": "rel err", "pass": true, "source": "RotorPy Crazyflie rotor drag (Folk et al. 2023, k_d = 1.025e-6 kg/rad)"},
+  "tracking_rmse": {"value": 33.124951973900856, "low": 31.137511808658584, "high": 36.761873022132455, "band": [10.0, 60.0], "unit": "mm", "pass": true, "source": "Crazyflow 2026, arXiv 2606.01478 (real Crazyflies with mocap: 10-60 mm RMS), unverified; here a 4-module docked assembly, not one drone"},
+  "hover_jitter": {"value": 3.9762753272395264, "low": 3.721796195061929, "high": 4.10989032636079, "band": null, "unit": "mm", "pass": null, "source": "no published Crazyflie true-position hover jitter found yet; reported for comparison with estimate_jitter"}
+ },
+ "flights": {
+  "box/3x3 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.234, "slot cm": 0.01}, "1": {"pass": true, "why": "", "hover cm": 1.08, "slot cm": 0.006}, "2": {"pass": true, "why": "", "hover cm": 1.065, "slot cm": 0.01}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.234, "slot cm": 0.01}, "1": {"pass": true, "why": "", "hover cm": 1.089, "slot cm": 0.006}, "2": {"pass": true, "why": "", "hover cm": 1.068, "slot cm": 0.01}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.236, "slot cm": 0.01}, "1": {"pass": true, "why": "", "hover cm": 1.078, "slot cm": 0.005}, "2": {"pass": true, "why": "", "hover cm": 1.066, "slot cm": 0.01}}
+  },
+  "box/3x3 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.052, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.038, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.038, "slot cm": 0.0}}
+  },
+  "box/3x3 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.234, "slot cm": 0.01, "circle cm": 5.453}, "1": {"pass": true, "why": "", "hover cm": 1.08, "slot cm": 0.006, "circle cm": 4.443}, "2": {"pass": true, "why": "", "hover cm": 1.065, "slot cm": 0.01, "circle cm": 5.413}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.234, "slot cm": 0.01, "circle cm": 5.402}, "1": {"pass": true, "why": "", "hover cm": 1.089, "slot cm": 0.006, "circle cm": 4.416}, "2": {"pass": true, "why": "", "hover cm": 1.068, "slot cm": 0.01, "circle cm": 5.366}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.236, "slot cm": 0.01, "circle cm": 5.454}, "1": {"pass": true, "why": "", "hover cm": 1.078, "slot cm": 0.005, "circle cm": 4.442}, "2": {"pass": true, "why": "", "hover cm": 1.066, "slot cm": 0.01, "circle cm": 5.412}}
+  },
+  "box/3x3 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.052, "slot cm": 0.0, "circle cm": 1.942}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.038, "slot cm": 0.0, "circle cm": 2.038}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.038, "slot cm": 0.0, "circle cm": 1.942}}
+  },
+  "box/3x3 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.234, "slot cm": 0.01, "final cm": 0.262, "tilt deg": 3.855}, "1": {"pass": true, "why": "", "hover cm": 1.08, "slot cm": 0.006, "final cm": 0.391, "tilt deg": 4.319}, "2": {"pass": true, "why": "", "hover cm": 1.065, "slot cm": 0.01, "final cm": 0.591, "tilt deg": 3.709}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.234, "slot cm": 0.01, "final cm": 0.265, "tilt deg": 3.866}, "1": {"pass": true, "why": "", "hover cm": 1.089, "slot cm": 0.006, "final cm": 0.381, "tilt deg": 4.338}, "2": {"pass": true, "why": "", "hover cm": 1.068, "slot cm": 0.01, "final cm": 0.59, "tilt deg": 3.72}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.236, "slot cm": 0.01, "final cm": 0.263, "tilt deg": 3.854}, "1": {"pass": true, "why": "", "hover cm": 1.078, "slot cm": 0.005, "final cm": 0.389, "tilt deg": 4.326}, "2": {"pass": true, "why": "", "hover cm": 1.066, "slot cm": 0.01, "final cm": 0.587, "tilt deg": 3.71}}
+  },
+  "box/3x3 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.052, "slot cm": 0.0, "final cm": 0.266, "tilt deg": 3.379}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.038, "slot cm": 0.0, "final cm": 0.27, "tilt deg": 3.249}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.038, "slot cm": 0.0, "final cm": 0.266, "tilt deg": 3.358}}
+  },
+  "box/brushless base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.868, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 3.585, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 1.039, "slot cm": 0.002}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.865, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 3.58, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 1.037, "slot cm": 0.002}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.865, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 3.585, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 1.041, "slot cm": 0.002}}
+  },
+  "box/brushless base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.03, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.035, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.033, "slot cm": 0.0}}
+  },
+  "box/brushless circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.868, "slot cm": 0.001, "circle cm": 7.842}, "1": {"pass": true, "why": "", "hover cm": 3.585, "slot cm": 0.001, "circle cm": 6.768}, "2": {"pass": true, "why": "", "hover cm": 1.039, "slot cm": 0.002, "circle cm": 7.959}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.865, "slot cm": 0.001, "circle cm": 7.834}, "1": {"pass": true, "why": "", "hover cm": 3.58, "slot cm": 0.001, "circle cm": 6.758}, "2": {"pass": true, "why": "", "hover cm": 1.037, "slot cm": 0.002, "circle cm": 7.954}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.865, "slot cm": 0.001, "circle cm": 7.841}, "1": {"pass": true, "why": "", "hover cm": 3.585, "slot cm": 0.001, "circle cm": 6.767}, "2": {"pass": true, "why": "", "hover cm": 1.041, "slot cm": 0.002, "circle cm": 7.958}}
+  },
+  "box/brushless circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.03, "slot cm": 0.0, "circle cm": 5.902}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.035, "slot cm": 0.0, "circle cm": 5.893}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.033, "slot cm": 0.0, "circle cm": 5.9}}
+  },
+  "box/brushless fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.868, "slot cm": 0.001, "final cm": 0.343, "tilt deg": 7.769}, "1": {"pass": true, "why": "", "hover cm": 3.585, "slot cm": 0.001, "final cm": 0.15, "tilt deg": 7.018}, "2": {"pass": true, "why": "", "hover cm": 1.039, "slot cm": 0.002, "final cm": 1.889, "tilt deg": 6.051}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.865, "slot cm": 0.001, "final cm": 0.338, "tilt deg": 7.784}, "1": {"pass": true, "why": "", "hover cm": 3.58, "slot cm": 0.001, "final cm": 0.149, "tilt deg": 7.019}, "2": {"pass": true, "why": "", "hover cm": 1.037, "slot cm": 0.002, "final cm": 1.891, "tilt deg": 6.075}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.865, "slot cm": 0.001, "final cm": 0.345, "tilt deg": 7.771}, "1": {"pass": true, "why": "", "hover cm": 3.585, "slot cm": 0.001, "final cm": 0.149, "tilt deg": 7.018}, "2": {"pass": true, "why": "", "hover cm": 1.041, "slot cm": 0.002, "final cm": 1.897, "tilt deg": 6.056}}
+  },
+  "box/brushless fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.03, "slot cm": 0.0, "final cm": 0.627, "tilt deg": 6.033}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.035, "slot cm": 0.0, "final cm": 0.63, "tilt deg": 6.116}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.033, "slot cm": 0.0, "final cm": 0.626, "tilt deg": 6.034}}
+  },
+  "box/diamond base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.574, "slot cm": 0.079}, "1": {"pass": true, "why": "", "hover cm": 0.501, "slot cm": 0.073}, "2": {"pass": true, "why": "", "hover cm": 0.952, "slot cm": 0.087}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.567, "slot cm": 0.079}, "1": {"pass": true, "why": "", "hover cm": 0.511, "slot cm": 0.071}, "2": {"pass": true, "why": "", "hover cm": 0.959, "slot cm": 0.088}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.575, "slot cm": 0.079}, "1": {"pass": true, "why": "", "hover cm": 0.5, "slot cm": 0.074}, "2": {"pass": true, "why": "", "hover cm": 0.951, "slot cm": 0.087}}
+  },
+  "box/diamond base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.054, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0}}
+  },
+  "box/diamond circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.574, "slot cm": 0.079, "circle cm": 4.81}, "1": {"pass": true, "why": "", "hover cm": 0.501, "slot cm": 0.073, "circle cm": 4.642}, "2": {"pass": true, "why": "", "hover cm": 0.952, "slot cm": 0.087, "circle cm": 5.215}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.567, "slot cm": 0.079, "circle cm": 4.767}, "1": {"pass": true, "why": "", "hover cm": 0.511, "slot cm": 0.071, "circle cm": 4.603}, "2": {"pass": true, "why": "", "hover cm": 0.959, "slot cm": 0.088, "circle cm": 5.166}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.575, "slot cm": 0.079, "circle cm": 4.81}, "1": {"pass": true, "why": "", "hover cm": 0.5, "slot cm": 0.074, "circle cm": 4.642}, "2": {"pass": true, "why": "", "hover cm": 0.951, "slot cm": 0.087, "circle cm": 5.214}}
+  },
+  "box/diamond circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.054, "slot cm": 0.0, "circle cm": 1.917}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "circle cm": 2.003}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0, "circle cm": 1.917}}
+  },
+  "box/diamond fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.574, "slot cm": 0.079, "final cm": 0.984, "tilt deg": 4.331}, "1": {"pass": true, "why": "", "hover cm": 0.501, "slot cm": 0.073, "final cm": 0.208, "tilt deg": 5.023}, "2": {"pass": true, "why": "", "hover cm": 0.952, "slot cm": 0.087, "final cm": 0.527, "tilt deg": 4.295}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.567, "slot cm": 0.079, "final cm": 0.987, "tilt deg": 4.338}, "1": {"pass": true, "why": "", "hover cm": 0.511, "slot cm": 0.071, "final cm": 0.206, "tilt deg": 5.043}, "2": {"pass": true, "why": "", "hover cm": 0.959, "slot cm": 0.088, "final cm": 0.529, "tilt deg": 4.317}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.575, "slot cm": 0.079, "final cm": 0.983, "tilt deg": 4.333}, "1": {"pass": true, "why": "", "hover cm": 0.5, "slot cm": 0.074, "final cm": 0.207, "tilt deg": 5.022}, "2": {"pass": true, "why": "", "hover cm": 0.951, "slot cm": 0.087, "final cm": 0.526, "tilt deg": 4.299}}
+  },
+  "box/diamond fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.054, "slot cm": 0.0, "final cm": 0.24, "tilt deg": 4.059}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "final cm": 0.245, "tilt deg": 4.094}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0, "final cm": 0.24, "tilt deg": 4.054}}
+  },
+  "box/pair base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.021, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 2.786, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 0.93, "slot cm": 0.002}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 2.778, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 0.936, "slot cm": 0.002}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 2.796, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 0.935, "slot cm": 0.002}}
+  },
+  "box/pair base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.056, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.046, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.045, "slot cm": 0.0}}
+  },
+  "box/pair circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.021, "slot cm": 0.001, "circle cm": 5.101}, "1": {"pass": true, "why": "", "hover cm": 2.786, "slot cm": 0.001, "circle cm": 4.975}, "2": {"pass": true, "why": "", "hover cm": 0.93, "slot cm": 0.002, "circle cm": 4.73}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.001, "circle cm": 5.047}, "1": {"pass": true, "why": "", "hover cm": 2.778, "slot cm": 0.001, "circle cm": 4.925}, "2": {"pass": true, "why": "", "hover cm": 0.936, "slot cm": 0.002, "circle cm": 4.693}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.001, "circle cm": 5.101}, "1": {"pass": true, "why": "", "hover cm": 2.796, "slot cm": 0.001, "circle cm": 4.972}, "2": {"pass": true, "why": "", "hover cm": 0.935, "slot cm": 0.002, "circle cm": 4.734}}
+  },
+  "box/pair circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.056, "slot cm": 0.0, "circle cm": 1.914}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.046, "slot cm": 0.0, "circle cm": 1.986}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.045, "slot cm": 0.0, "circle cm": 1.917}}
+  },
+  "box/pair fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.021, "slot cm": 0.001, "final cm": 0.329, "tilt deg": 7.038}, "1": {"pass": true, "why": "", "hover cm": 2.786, "slot cm": 0.001, "final cm": 0.368, "tilt deg": 7.351}, "2": {"pass": true, "why": "", "hover cm": 0.93, "slot cm": 0.002, "final cm": 1.973, "tilt deg": 7.147}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.001, "final cm": 0.339, "tilt deg": 7.062}, "1": {"pass": true, "why": "", "hover cm": 2.778, "slot cm": 0.001, "final cm": 0.367, "tilt deg": 7.375}, "2": {"pass": true, "why": "", "hover cm": 0.936, "slot cm": 0.002, "final cm": 1.982, "tilt deg": 7.161}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.001, "final cm": 0.33, "tilt deg": 7.035}, "1": {"pass": true, "why": "", "hover cm": 2.796, "slot cm": 0.001, "final cm": 0.365, "tilt deg": 7.36}, "2": {"pass": true, "why": "", "hover cm": 0.935, "slot cm": 0.002, "final cm": 1.974, "tilt deg": 7.149}}
+  },
+  "box/pair fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.056, "slot cm": 0.0, "final cm": 0.525, "tilt deg": 6.318}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.046, "slot cm": 0.0, "final cm": 0.525, "tilt deg": 6.412}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.045, "slot cm": 0.0, "final cm": 0.525, "tilt deg": 6.321}}
+  },
+  "box/rows base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.644, "slot cm": 0.025}, "1": {"pass": true, "why": "", "hover cm": 0.68, "slot cm": 0.009}, "2": {"pass": true, "why": "", "hover cm": 1.02, "slot cm": 0.027}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.643, "slot cm": 0.026}, "1": {"pass": true, "why": "", "hover cm": 0.68, "slot cm": 0.009}, "2": {"pass": true, "why": "", "hover cm": 1.019, "slot cm": 0.029}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.645, "slot cm": 0.025}, "1": {"pass": true, "why": "", "hover cm": 0.677, "slot cm": 0.009}, "2": {"pass": true, "why": "", "hover cm": 1.02, "slot cm": 0.027}}
+  },
+  "box/rows base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.056, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0}}
+  },
+  "box/rows circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.644, "slot cm": 0.025, "circle cm": 4.919}, "1": {"pass": true, "why": "", "hover cm": 0.68, "slot cm": 0.009, "circle cm": 4.651}, "2": {"pass": true, "why": "", "hover cm": 1.02, "slot cm": 0.027, "circle cm": 5.4}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.643, "slot cm": 0.026, "circle cm": 4.869}, "1": {"pass": true, "why": "", "hover cm": 0.68, "slot cm": 0.009, "circle cm": 4.611}, "2": {"pass": true, "why": "", "hover cm": 1.019, "slot cm": 0.029, "circle cm": 5.353}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.645, "slot cm": 0.025, "circle cm": 4.918}, "1": {"pass": true, "why": "", "hover cm": 0.677, "slot cm": 0.009, "circle cm": 4.653}, "2": {"pass": true, "why": "", "hover cm": 1.02, "slot cm": 0.027, "circle cm": 5.396}}
+  },
+  "box/rows circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.056, "slot cm": 0.0, "circle cm": 1.928}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "circle cm": 2.026}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "circle cm": 1.928}}
+  },
+  "box/rows fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.644, "slot cm": 0.025, "final cm": 1.798, "tilt deg": 2.673}, "1": {"pass": true, "why": "", "hover cm": 0.68, "slot cm": 0.009, "final cm": 1.48, "tilt deg": 2.927}, "2": {"pass": true, "why": "", "hover cm": 1.02, "slot cm": 0.027, "final cm": 0.617, "tilt deg": 2.47}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.643, "slot cm": 0.026, "final cm": 1.81, "tilt deg": 2.677}, "1": {"pass": true, "why": "", "hover cm": 0.68, "slot cm": 0.009, "final cm": 1.489, "tilt deg": 2.931}, "2": {"pass": true, "why": "", "hover cm": 1.019, "slot cm": 0.029, "final cm": 0.614, "tilt deg": 2.481}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.645, "slot cm": 0.025, "final cm": 1.799, "tilt deg": 2.672}, "1": {"pass": true, "why": "", "hover cm": 0.677, "slot cm": 0.009, "final cm": 1.48, "tilt deg": 2.925}, "2": {"pass": true, "why": "", "hover cm": 1.02, "slot cm": 0.027, "final cm": 0.618, "tilt deg": 2.47}}
+  },
+  "box/rows fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.056, "slot cm": 0.0, "final cm": 1.043, "tilt deg": 2.301}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "final cm": 1.038, "tilt deg": 2.142}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "final cm": 1.044, "tilt deg": 2.279}}
+  },
+  "dodeca/hexa base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.29, "slot cm": 0.016}, "1": {"pass": true, "why": "", "hover cm": 1.456, "slot cm": 0.019}, "2": {"pass": true, "why": "", "hover cm": 0.425, "slot cm": 0.018}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.295, "slot cm": 0.018}, "1": {"pass": true, "why": "", "hover cm": 1.469, "slot cm": 0.02}, "2": {"pass": true, "why": "", "hover cm": 0.422, "slot cm": 0.018}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.29, "slot cm": 0.016}, "1": {"pass": true, "why": "", "hover cm": 1.45, "slot cm": 0.019}, "2": {"pass": true, "why": "", "hover cm": 0.425, "slot cm": 0.018}}
+  },
+  "dodeca/hexa base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0}}
+  },
+  "dodeca/hexa circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.29, "slot cm": 0.016, "circle cm": 5.594}, "1": {"pass": true, "why": "", "hover cm": 1.456, "slot cm": 0.019, "circle cm": 5.301}, "2": {"pass": true, "why": "", "hover cm": 0.425, "slot cm": 0.018, "circle cm": 5.203}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.295, "slot cm": 0.018, "circle cm": 5.545}, "1": {"pass": true, "why": "", "hover cm": 1.469, "slot cm": 0.02, "circle cm": 5.251}, "2": {"pass": true, "why": "", "hover cm": 0.422, "slot cm": 0.018, "circle cm": 5.162}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.29, "slot cm": 0.016, "circle cm": 5.591}, "1": {"pass": true, "why": "", "hover cm": 1.45, "slot cm": 0.019, "circle cm": 5.303}, "2": {"pass": true, "why": "", "hover cm": 0.425, "slot cm": 0.018, "circle cm": 5.201}}
+  },
+  "dodeca/hexa circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0, "circle cm": 1.834}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0, "circle cm": 1.93}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0, "circle cm": 1.834}}
+  },
+  "dodeca/hexa fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.29, "slot cm": 0.016, "final cm": 1.964, "tilt deg": 1.873}, "1": {"pass": true, "why": "", "hover cm": 1.456, "slot cm": 0.019, "final cm": 0.647, "tilt deg": 2.408}, "2": {"pass": true, "why": "", "hover cm": 0.425, "slot cm": 0.018, "final cm": 0.879, "tilt deg": 2.028}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.295, "slot cm": 0.018, "final cm": 1.961, "tilt deg": 1.88}, "1": {"pass": true, "why": "", "hover cm": 1.469, "slot cm": 0.02, "final cm": 0.641, "tilt deg": 2.412}, "2": {"pass": true, "why": "", "hover cm": 0.422, "slot cm": 0.018, "final cm": 0.876, "tilt deg": 2.034}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.29, "slot cm": 0.016, "final cm": 1.967, "tilt deg": 1.872}, "1": {"pass": true, "why": "", "hover cm": 1.45, "slot cm": 0.019, "final cm": 0.647, "tilt deg": 2.41}, "2": {"pass": true, "why": "", "hover cm": 0.425, "slot cm": 0.018, "final cm": 0.881, "tilt deg": 2.03}}
+  },
+  "dodeca/hexa fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0, "final cm": 0.965, "tilt deg": 1.571}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0, "final cm": 0.962, "tilt deg": 1.414}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0, "final cm": 0.965, "tilt deg": 1.556}}
+  },
+  "dodeca/hexa6dof base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.957, "slot cm": 0.023}, "1": {"pass": true, "why": "", "hover cm": 1.868, "slot cm": 0.023}, "2": {"pass": true, "why": "", "hover cm": 1.849, "slot cm": 0.023}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.917, "slot cm": 0.023}, "1": {"pass": true, "why": "", "hover cm": 1.915, "slot cm": 0.024}, "2": {"pass": true, "why": "", "hover cm": 1.81, "slot cm": 0.024}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.023}, "1": {"pass": true, "why": "", "hover cm": 1.907, "slot cm": 0.023}, "2": {"pass": true, "why": "", "hover cm": 1.81, "slot cm": 0.023}}
+  },
+  "dodeca/hexa6dof base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.08, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.094, "slot cm": 0.062}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.001}}
+  },
+  "dodeca/hexa6dof circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.957, "slot cm": 0.023, "circle cm": 7.051}, "1": {"pass": true, "why": "", "hover cm": 1.868, "slot cm": 0.023, "circle cm": 6.123}, "2": {"pass": true, "why": "", "hover cm": 1.849, "slot cm": 0.023, "circle cm": 7.618}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.917, "slot cm": 0.023, "circle cm": 7.042}, "1": {"pass": true, "why": "", "hover cm": 1.915, "slot cm": 0.024, "circle cm": 6.111}, "2": {"pass": true, "why": "", "hover cm": 1.81, "slot cm": 0.024, "circle cm": 7.592}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.023, "circle cm": 7.05}, "1": {"pass": true, "why": "", "hover cm": 1.907, "slot cm": 0.023, "circle cm": 6.121}, "2": {"pass": true, "why": "", "hover cm": 1.81, "slot cm": 0.023, "circle cm": 7.607}}
+  },
+  "dodeca/hexa6dof circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.08, "slot cm": 0.0, "circle cm": 2.832}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.094, "slot cm": 0.062, "circle cm": 2.838}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.001, "circle cm": 2.832}}
+  },
+  "dodeca/hexa6dof fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.957, "slot cm": 0.023, "final cm": 0.705, "tilt deg": 6.972}, "1": {"pass": true, "why": "", "hover cm": 1.868, "slot cm": 0.023, "final cm": 0.992, "tilt deg": 8.29}, "2": {"pass": true, "why": "", "hover cm": 1.849, "slot cm": 0.023, "final cm": 0.821, "tilt deg": 6.277}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.917, "slot cm": 0.023, "final cm": 0.701, "tilt deg": 6.988}, "1": {"pass": true, "why": "", "hover cm": 1.915, "slot cm": 0.024, "final cm": 0.994, "tilt deg": 8.284}, "2": {"pass": true, "why": "", "hover cm": 1.81, "slot cm": 0.024, "final cm": 0.765, "tilt deg": 6.241}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.023, "final cm": 0.707, "tilt deg": 6.97}, "1": {"pass": true, "why": "", "hover cm": 1.907, "slot cm": 0.023, "final cm": 0.996, "tilt deg": 8.288}, "2": {"pass": true, "why": "", "hover cm": 1.81, "slot cm": 0.023, "final cm": 0.76, "tilt deg": 6.222}}
+  },
+  "dodeca/hexa6dof fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.08, "slot cm": 0.0, "final cm": 0.12, "tilt deg": 6.984}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.094, "slot cm": 0.062, "final cm": 0.125, "tilt deg": 6.877}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.001, "final cm": 0.12, "tilt deg": 6.953}}
+  },
+  "dodeca/quad base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.366, "slot cm": 0.01}, "1": {"pass": true, "why": "", "hover cm": 2.165, "slot cm": 0.011}, "2": {"pass": true, "why": "", "hover cm": 0.721, "slot cm": 0.015}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.371, "slot cm": 0.01}, "1": {"pass": true, "why": "", "hover cm": 2.14, "slot cm": 0.011}, "2": {"pass": true, "why": "", "hover cm": 0.711, "slot cm": 0.016}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.367, "slot cm": 0.01}, "1": {"pass": true, "why": "", "hover cm": 2.162, "slot cm": 0.011}, "2": {"pass": true, "why": "", "hover cm": 0.72, "slot cm": 0.015}}
+  },
+  "dodeca/quad base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.027, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0}}
+  },
+  "dodeca/quad circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.366, "slot cm": 0.01, "circle cm": 5.339}, "1": {"pass": true, "why": "", "hover cm": 2.165, "slot cm": 0.011, "circle cm": 5.698}, "2": {"pass": true, "why": "", "hover cm": 0.721, "slot cm": 0.015, "circle cm": 5.78}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.371, "slot cm": 0.01, "circle cm": 5.298}, "1": {"pass": true, "why": "", "hover cm": 2.14, "slot cm": 0.011, "circle cm": 5.662}, "2": {"pass": true, "why": "", "hover cm": 0.711, "slot cm": 0.016, "circle cm": 5.735}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.367, "slot cm": 0.01, "circle cm": 5.338}, "1": {"pass": true, "why": "", "hover cm": 2.162, "slot cm": 0.011, "circle cm": 5.704}, "2": {"pass": true, "why": "", "hover cm": 0.72, "slot cm": 0.015, "circle cm": 5.781}}
+  },
+  "dodeca/quad circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0, "circle cm": 1.829}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.027, "slot cm": 0.0, "circle cm": 1.915}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0, "circle cm": 1.83}}
+  },
+  "dodeca/quad fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.366, "slot cm": 0.01, "final cm": 1.904, "tilt deg": 4.354}, "1": {"pass": true, "why": "", "hover cm": 2.165, "slot cm": 0.011, "final cm": 1.148, "tilt deg": 5.305}, "2": {"pass": true, "why": "", "hover cm": 0.721, "slot cm": 0.015, "final cm": 0.852, "tilt deg": 4.335}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.371, "slot cm": 0.01, "final cm": 1.899, "tilt deg": 4.364}, "1": {"pass": true, "why": "", "hover cm": 2.14, "slot cm": 0.011, "final cm": 1.148, "tilt deg": 5.317}, "2": {"pass": true, "why": "", "hover cm": 0.711, "slot cm": 0.016, "final cm": 0.859, "tilt deg": 4.345}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.367, "slot cm": 0.01, "final cm": 1.903, "tilt deg": 4.357}, "1": {"pass": true, "why": "", "hover cm": 2.162, "slot cm": 0.011, "final cm": 1.148, "tilt deg": 5.306}, "2": {"pass": true, "why": "", "hover cm": 0.72, "slot cm": 0.015, "final cm": 0.854, "tilt deg": 4.341}}
+  },
+  "dodeca/quad fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0, "final cm": 0.076, "tilt deg": 3.789}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.027, "slot cm": 0.0, "final cm": 0.077, "tilt deg": 3.851}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0, "final cm": 0.076, "tilt deg": 3.79}}
+  },
+  "dodeca/tetradeca base": {
+   "isaac": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "mujoco": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "pybullet": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}}
+  },
+  "dodeca/tetradeca base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.86, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.003}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.92, "slot cm": 0.0}}
+  },
+  "dodeca/tetradeca circle": {
+   "isaac": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "mujoco": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "pybullet": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}}
+  },
+  "dodeca/tetradeca circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.86, "slot cm": 0.0, "circle cm": 7.85}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.003, "circle cm": 8.273}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.92, "slot cm": 0.0, "circle cm": 7.85}}
+  },
+  "dodeca/tetradeca fail": {
+   "isaac": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "mujoco": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "pybullet": {"0": {"pass": false, "why": "model limit: a cage bent"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "model limit: a cage bent"}}
+  },
+  "dodeca/tetradeca fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.86, "slot cm": 0.0, "final cm": 0.573, "tilt deg": 2.226}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.003, "final cm": 0.571, "tilt deg": 2.225}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.92, "slot cm": 0.0, "final cm": 0.573, "tilt deg": 2.225}}
+  },
+  "dodeca/tetrahexadeca base": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "dodeca/tetrahexadeca base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.936, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.787, "slot cm": 0.011}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.077, "slot cm": 0.001}}
+  },
+  "dodeca/tetrahexadeca circle": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "dodeca/tetrahexadeca circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.936, "slot cm": 0.0, "circle cm": 7.38}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.787, "slot cm": 0.011, "circle cm": 7.649}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.077, "slot cm": 0.001, "circle cm": 7.43}}
+  },
+  "dodeca/tetrahexadeca fail": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "model limit: a cage bent"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "dodeca/tetrahexadeca fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.936, "slot cm": 0.0, "final cm": 0.497, "tilt deg": 1.432}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.787, "slot cm": 0.011, "final cm": 0.495, "tilt deg": 1.383}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.077, "slot cm": 0.001, "final cm": 0.493, "tilt deg": 1.408}}
+  },
+  "dodeca/tetraquad base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.016, "slot cm": 0.012}, "1": {"pass": true, "why": "", "hover cm": 1.769, "slot cm": 0.008}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.012, "slot cm": 0.012}, "1": {"pass": true, "why": "", "hover cm": 1.77, "slot cm": 0.008}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.012}, "1": {"pass": true, "why": "", "hover cm": 1.762, "slot cm": 0.008}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "dodeca/tetraquad base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.299, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.302, "slot cm": 0.001}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.299, "slot cm": 0.0}}
+  },
+  "dodeca/tetraquad circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.016, "slot cm": 0.012, "circle cm": 7.177}, "1": {"pass": true, "why": "", "hover cm": 1.769, "slot cm": 0.008, "circle cm": 6.502}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.012, "slot cm": 0.012, "circle cm": 7.167}, "1": {"pass": true, "why": "", "hover cm": 1.77, "slot cm": 0.008, "circle cm": 6.497}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.012, "circle cm": 7.182}, "1": {"pass": true, "why": "", "hover cm": 1.762, "slot cm": 0.008, "circle cm": 6.5}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "dodeca/tetraquad circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.299, "slot cm": 0.0, "circle cm": 1.87}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.302, "slot cm": 0.001, "circle cm": 1.86}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.299, "slot cm": 0.0, "circle cm": 1.871}}
+  },
+  "dodeca/tetraquad fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.016, "slot cm": 0.012, "final cm": 1.346, "tilt deg": 3.686}, "1": {"pass": true, "why": "", "hover cm": 1.769, "slot cm": 0.008, "final cm": 0.901, "tilt deg": 4.225}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.012, "slot cm": 0.012, "final cm": 1.348, "tilt deg": 3.69}, "1": {"pass": true, "why": "", "hover cm": 1.77, "slot cm": 0.008, "final cm": 0.911, "tilt deg": 4.235}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.017, "slot cm": 0.012, "final cm": 1.35, "tilt deg": 3.683}, "1": {"pass": true, "why": "", "hover cm": 1.762, "slot cm": 0.008, "final cm": 0.903, "tilt deg": 4.236}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "dodeca/tetraquad fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.299, "slot cm": 0.0, "final cm": 0.569, "tilt deg": 3.298}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.302, "slot cm": 0.001, "final cm": 0.567, "tilt deg": 3.335}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.299, "slot cm": 0.0, "final cm": 0.57, "tilt deg": 3.297}}
+  },
+  "hex/7 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.132, "slot cm": 0.004}, "1": {"pass": true, "why": "", "hover cm": 0.844, "slot cm": 0.005}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.181, "slot cm": 0.004}, "1": {"pass": true, "why": "", "hover cm": 0.838, "slot cm": 0.005}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.166, "slot cm": 0.004}, "1": {"pass": true, "why": "", "hover cm": 0.843, "slot cm": 0.005}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "hex/7 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.023, "slot cm": 0.0}}
+  },
+  "hex/7 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.132, "slot cm": 0.004, "circle cm": 6.055}, "1": {"pass": true, "why": "", "hover cm": 0.844, "slot cm": 0.005, "circle cm": 5.141}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.181, "slot cm": 0.004, "circle cm": 5.999}, "1": {"pass": true, "why": "", "hover cm": 0.838, "slot cm": 0.005, "circle cm": 5.101}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.166, "slot cm": 0.004, "circle cm": 6.049}, "1": {"pass": true, "why": "", "hover cm": 0.843, "slot cm": 0.005, "circle cm": 5.145}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "hex/7 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0, "circle cm": 1.926}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0, "circle cm": 2.005}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.023, "slot cm": 0.0, "circle cm": 1.926}}
+  },
+  "hex/7 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.132, "slot cm": 0.004, "final cm": 0.944, "tilt deg": 2.278}, "1": {"pass": true, "why": "", "hover cm": 0.844, "slot cm": 0.005, "final cm": 0.852, "tilt deg": 2.277}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.181, "slot cm": 0.004, "final cm": 0.926, "tilt deg": 2.316}, "1": {"pass": true, "why": "", "hover cm": 0.838, "slot cm": 0.005, "final cm": 0.847, "tilt deg": 2.283}, "2": {"pass": false, "why": "model limit: a cage bent"}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.166, "slot cm": 0.004, "final cm": 0.935, "tilt deg": 2.3}, "1": {"pass": true, "why": "", "hover cm": 0.843, "slot cm": 0.005, "final cm": 0.853, "tilt deg": 2.278}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "hex/7 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.024, "slot cm": 0.0, "final cm": 0.939, "tilt deg": 1.753}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.025, "slot cm": 0.0, "final cm": 0.933, "tilt deg": 1.744}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.023, "slot cm": 0.0, "final cm": 0.94, "tilt deg": 1.751}}
+  },
+  "hex/pair base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.065, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 1.824, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 0.893, "slot cm": 0.001}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.063, "slot cm": 0.001}, "1": {"pass": true, "why": "", "hover cm": 1.814, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 0.901, "slot cm": 0.001}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.061, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 1.82, "slot cm": 0.001}, "2": {"pass": true, "why": "", "hover cm": 0.894, "slot cm": 0.001}}
+  },
+  "hex/pair base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.027, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0}}
+  },
+  "hex/pair circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.065, "slot cm": 0.0, "circle cm": 5.093}, "1": {"pass": true, "why": "", "hover cm": 1.824, "slot cm": 0.001, "circle cm": 5.06}, "2": {"pass": true, "why": "", "hover cm": 0.893, "slot cm": 0.001, "circle cm": 4.859}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.063, "slot cm": 0.001, "circle cm": 5.04}, "1": {"pass": true, "why": "", "hover cm": 1.814, "slot cm": 0.001, "circle cm": 5.013}, "2": {"pass": true, "why": "", "hover cm": 0.901, "slot cm": 0.001, "circle cm": 4.816}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.061, "slot cm": 0.0, "circle cm": 5.086}, "1": {"pass": true, "why": "", "hover cm": 1.82, "slot cm": 0.001, "circle cm": 5.062}, "2": {"pass": true, "why": "", "hover cm": 0.894, "slot cm": 0.001, "circle cm": 4.854}}
+  },
+  "hex/pair circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0, "circle cm": 1.905}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.027, "slot cm": 0.0, "circle cm": 1.977}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0, "circle cm": 1.907}}
+  },
+  "hex/pair fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.065, "slot cm": 0.0, "final cm": 0.337, "tilt deg": 7.025}, "1": {"pass": true, "why": "", "hover cm": 1.824, "slot cm": 0.001, "final cm": 0.448, "tilt deg": 7.711}, "2": {"pass": true, "why": "", "hover cm": 0.893, "slot cm": 0.001, "final cm": 1.998, "tilt deg": 7.458}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.063, "slot cm": 0.001, "final cm": 0.337, "tilt deg": 7.044}, "1": {"pass": true, "why": "", "hover cm": 1.814, "slot cm": 0.001, "final cm": 0.441, "tilt deg": 7.73}, "2": {"pass": true, "why": "", "hover cm": 0.901, "slot cm": 0.001, "final cm": 1.989, "tilt deg": 7.473}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.061, "slot cm": 0.0, "final cm": 0.338, "tilt deg": 7.031}, "1": {"pass": true, "why": "", "hover cm": 1.82, "slot cm": 0.001, "final cm": 0.448, "tilt deg": 7.711}, "2": {"pass": true, "why": "", "hover cm": 0.894, "slot cm": 0.001, "final cm": 1.985, "tilt deg": 7.461}}
+  },
+  "hex/pair fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0, "final cm": 0.528, "tilt deg": 6.4}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.027, "slot cm": 0.0, "final cm": 0.527, "tilt deg": 6.494}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.026, "slot cm": 0.0, "final cm": 0.528, "tilt deg": 6.401}}
+  },
+  "hover/box": {
+   "isaac": {"0": {"pass": true, "why": "", "final cm": 0.302}, "1": {"pass": true, "why": "", "final cm": 0.311}, "2": {"pass": true, "why": "", "final cm": 0.27}},
+   "mujoco": {"0": {"pass": true, "why": "", "final cm": 0.308}, "1": {"pass": true, "why": "", "final cm": 0.315}, "2": {"pass": true, "why": "", "final cm": 0.273}},
+   "pybullet": {"0": {"pass": true, "why": "", "final cm": 0.304}, "1": {"pass": true, "why": "", "final cm": 0.31}, "2": {"pass": true, "why": "", "final cm": 0.273}}
+  },
+  "hover/box, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "final cm": 0.45}},
+   "mujoco": {"0": {"pass": true, "why": "", "final cm": 0.45}},
+   "pybullet": {"0": {"pass": true, "why": "", "final cm": 0.45}}
+  },
+  "hover/none": {
+   "isaac": {"0": {"pass": true, "why": "", "final cm": 0.283}, "1": {"pass": true, "why": "", "final cm": 0.306}, "2": {"pass": true, "why": "", "final cm": 0.288}},
+   "mujoco": {"0": {"pass": true, "why": "", "final cm": 0.288}, "1": {"pass": true, "why": "", "final cm": 0.317}, "2": {"pass": true, "why": "", "final cm": 0.286}},
+   "pybullet": {"0": {"pass": true, "why": "", "final cm": 0.283}, "1": {"pass": true, "why": "", "final cm": 0.313}, "2": {"pass": true, "why": "", "final cm": 0.281}}
+  },
+  "hover/none, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "final cm": 0.45}},
+   "mujoco": {"0": {"pass": true, "why": "", "final cm": 0.45}},
+   "pybullet": {"0": {"pass": true, "why": "", "final cm": 0.45}}
+  },
+  "hover/tetra": {
+   "isaac": {"0": {"pass": true, "why": "", "final cm": 0.332}, "1": {"pass": true, "why": "", "final cm": 0.189}, "2": {"pass": true, "why": "", "final cm": 0.227}},
+   "mujoco": {"0": {"pass": true, "why": "", "final cm": 0.325}, "1": {"pass": true, "why": "", "final cm": 0.186}, "2": {"pass": true, "why": "", "final cm": 0.237}},
+   "pybullet": {"0": {"pass": true, "why": "", "final cm": 0.335}, "1": {"pass": true, "why": "", "final cm": 0.187}, "2": {"pass": true, "why": "", "final cm": 0.227}}
+  },
+  "hover/tetra, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "final cm": 0.451}},
+   "mujoco": {"0": {"pass": true, "why": "", "final cm": 0.45}},
+   "pybullet": {"0": {"pass": true, "why": "", "final cm": 0.451}}
+  },
+  "tetra/10 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.835, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.694, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.58, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.836, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.694, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.57, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.835, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.697, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.581, "slot cm": 0.0}}
+  },
+  "tetra/10 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.061, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0}}
+  },
+  "tetra/10 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.835, "slot cm": 0.0, "circle cm": 4.461}, "1": {"pass": true, "why": "", "hover cm": 0.694, "slot cm": 0.0, "circle cm": 3.813}, "2": {"pass": true, "why": "", "hover cm": 0.58, "slot cm": 0.0, "circle cm": 3.976}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.836, "slot cm": 0.0, "circle cm": 4.422}, "1": {"pass": true, "why": "", "hover cm": 0.694, "slot cm": 0.0, "circle cm": 3.786}, "2": {"pass": true, "why": "", "hover cm": 0.57, "slot cm": 0.0, "circle cm": 3.941}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.835, "slot cm": 0.0, "circle cm": 4.462}, "1": {"pass": true, "why": "", "hover cm": 0.697, "slot cm": 0.0, "circle cm": 3.812}, "2": {"pass": true, "why": "", "hover cm": 0.581, "slot cm": 0.0, "circle cm": 3.976}}
+  },
+  "tetra/10 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.061, "slot cm": 0.0, "circle cm": 1.771}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "circle cm": 1.871}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0, "circle cm": 1.771}}
+  },
+  "tetra/10 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.835, "slot cm": 0.0, "final cm": 0.304, "tilt deg": 0.875}, "1": {"pass": true, "why": "", "hover cm": 0.694, "slot cm": 0.0, "final cm": 0.58, "tilt deg": 1.204}, "2": {"pass": true, "why": "", "hover cm": 0.58, "slot cm": 0.0, "final cm": 0.633, "tilt deg": 0.527}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.836, "slot cm": 0.0, "final cm": 0.305, "tilt deg": 0.875}, "1": {"pass": true, "why": "", "hover cm": 0.694, "slot cm": 0.0, "final cm": 0.579, "tilt deg": 1.206}, "2": {"pass": true, "why": "", "hover cm": 0.57, "slot cm": 0.0, "final cm": 0.635, "tilt deg": 0.533}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.835, "slot cm": 0.0, "final cm": 0.306, "tilt deg": 0.874}, "1": {"pass": true, "why": "", "hover cm": 0.697, "slot cm": 0.0, "final cm": 0.582, "tilt deg": 1.204}, "2": {"pass": true, "why": "", "hover cm": 0.581, "slot cm": 0.0, "final cm": 0.634, "tilt deg": 0.527}}
+  },
+  "tetra/10 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.061, "slot cm": 0.0, "final cm": 0.154, "tilt deg": 0.68}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.04, "slot cm": 0.0, "final cm": 0.119, "tilt deg": 0.683}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0, "final cm": 0.154, "tilt deg": 0.68}}
+  },
+  "tetra/4 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.015, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.499, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.541, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.008, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.505, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.545, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.013, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.494, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.547, "slot cm": 0.0}}
+  },
+  "tetra/4 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.05, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.046, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.045, "slot cm": 0.0}}
+  },
+  "tetra/4 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.015, "slot cm": 0.0, "circle cm": 4.426}, "1": {"pass": true, "why": "", "hover cm": 0.499, "slot cm": 0.0, "circle cm": 4.062}, "2": {"pass": true, "why": "", "hover cm": 0.541, "slot cm": 0.0, "circle cm": 4.104}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.008, "slot cm": 0.0, "circle cm": 4.379}, "1": {"pass": true, "why": "", "hover cm": 0.505, "slot cm": 0.0, "circle cm": 4.027}, "2": {"pass": true, "why": "", "hover cm": 0.545, "slot cm": 0.0, "circle cm": 4.064}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.013, "slot cm": 0.0, "circle cm": 4.426}, "1": {"pass": true, "why": "", "hover cm": 0.494, "slot cm": 0.0, "circle cm": 4.061}, "2": {"pass": true, "why": "", "hover cm": 0.547, "slot cm": 0.0, "circle cm": 4.105}}
+  },
+  "tetra/4 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.05, "slot cm": 0.0, "circle cm": 1.761}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.046, "slot cm": 0.0, "circle cm": 1.861}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.045, "slot cm": 0.0, "circle cm": 1.761}}
+  },
+  "tetra/4 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.015, "slot cm": 0.0, "final cm": 0.395, "tilt deg": 1.389}, "1": {"pass": true, "why": "", "hover cm": 0.499, "slot cm": 0.0, "final cm": 0.385, "tilt deg": 2.113}, "2": {"pass": true, "why": "", "hover cm": 0.541, "slot cm": 0.0, "final cm": 1.438, "tilt deg": 1.511}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.008, "slot cm": 0.0, "final cm": 0.399, "tilt deg": 1.394}, "1": {"pass": true, "why": "", "hover cm": 0.505, "slot cm": 0.0, "final cm": 0.393, "tilt deg": 2.123}, "2": {"pass": true, "why": "", "hover cm": 0.545, "slot cm": 0.0, "final cm": 1.433, "tilt deg": 1.517}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.013, "slot cm": 0.0, "final cm": 0.396, "tilt deg": 1.39}, "1": {"pass": true, "why": "", "hover cm": 0.494, "slot cm": 0.0, "final cm": 0.382, "tilt deg": 2.112}, "2": {"pass": true, "why": "", "hover cm": 0.547, "slot cm": 0.0, "final cm": 1.437, "tilt deg": 1.509}}
+  },
+  "tetra/4 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.05, "slot cm": 0.0, "final cm": 0.486, "tilt deg": 1.464}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.046, "slot cm": 0.0, "final cm": 0.488, "tilt deg": 1.485}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.045, "slot cm": 0.0, "final cm": 0.486, "tilt deg": 1.464}}
+  },
+  "tetra/recursive base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.743, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.761, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.825, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.742, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.764, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.822, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.742, "slot cm": 0.0}, "1": {"pass": true, "why": "", "hover cm": 0.761, "slot cm": 0.0}, "2": {"pass": true, "why": "", "hover cm": 0.825, "slot cm": 0.0}}
+  },
+  "tetra/recursive base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.084, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.107, "slot cm": 0.002}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.106, "slot cm": 0.0}}
+  },
+  "tetra/recursive circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.743, "slot cm": 0.0, "circle cm": 4.455}, "1": {"pass": true, "why": "", "hover cm": 0.761, "slot cm": 0.0, "circle cm": 3.878}, "2": {"pass": true, "why": "", "hover cm": 0.825, "slot cm": 0.0, "circle cm": 4.233}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.742, "slot cm": 0.0, "circle cm": 4.415}, "1": {"pass": true, "why": "", "hover cm": 0.764, "slot cm": 0.0, "circle cm": 3.852}, "2": {"pass": true, "why": "", "hover cm": 0.822, "slot cm": 0.0, "circle cm": 4.195}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.742, "slot cm": 0.0, "circle cm": 4.455}, "1": {"pass": true, "why": "", "hover cm": 0.761, "slot cm": 0.0, "circle cm": 3.879}, "2": {"pass": true, "why": "", "hover cm": 0.825, "slot cm": 0.0, "circle cm": 4.233}}
+  },
+  "tetra/recursive circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.084, "slot cm": 0.0, "circle cm": 2.015}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.107, "slot cm": 0.002, "circle cm": 2.102}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.106, "slot cm": 0.0, "circle cm": 2.014}}
+  },
+  "tetra/recursive fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.743, "slot cm": 0.0, "final cm": 1.629, "tilt deg": 0.344}, "1": {"pass": true, "why": "", "hover cm": 0.761, "slot cm": 0.0, "final cm": 0.616, "tilt deg": 0.575}, "2": {"pass": true, "why": "", "hover cm": 0.825, "slot cm": 0.0, "final cm": 0.592, "tilt deg": 0.369}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.742, "slot cm": 0.0, "final cm": 1.629, "tilt deg": 0.344}, "1": {"pass": true, "why": "", "hover cm": 0.764, "slot cm": 0.0, "final cm": 0.621, "tilt deg": 0.576}, "2": {"pass": true, "why": "", "hover cm": 0.822, "slot cm": 0.0, "final cm": 0.597, "tilt deg": 0.37}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.742, "slot cm": 0.0, "final cm": 1.629, "tilt deg": 0.344}, "1": {"pass": true, "why": "", "hover cm": 0.761, "slot cm": 0.0, "final cm": 0.614, "tilt deg": 0.575}, "2": {"pass": true, "why": "", "hover cm": 0.825, "slot cm": 0.0, "final cm": 0.592, "tilt deg": 0.369}}
+  },
+  "tetra/recursive fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.084, "slot cm": 0.0, "final cm": 1.017, "tilt deg": 0.38}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.107, "slot cm": 0.002, "final cm": 1.008, "tilt deg": 0.371}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.106, "slot cm": 0.0, "final cm": 1.018, "tilt deg": 0.379}}
+  },
+  "tiling/dodecagons base": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/dodecagons base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.121, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.106, "slot cm": 0.013}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.116, "slot cm": 0.001}}
+  },
+  "tiling/dodecagons circle": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/dodecagons circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.121, "slot cm": 0.0, "circle cm": 5.147}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.106, "slot cm": 0.013, "circle cm": 5.184}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.116, "slot cm": 0.001, "circle cm": 5.147}}
+  },
+  "tiling/dodecagons fail": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/dodecagons fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.121, "slot cm": 0.0, "final cm": 0.888, "tilt deg": 2.628}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.106, "slot cm": 0.013, "final cm": 0.878, "tilt deg": 2.672}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.116, "slot cm": 0.001, "final cm": 0.888, "tilt deg": 2.637}}
+  },
+  "tiling/elongated base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.151}, "1": {"pass": true, "why": "", "hover cm": 1.211, "slot cm": 0.169}, "2": {"pass": true, "why": "", "hover cm": 0.715, "slot cm": 0.146}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.214, "slot cm": 0.135}, "1": {"pass": true, "why": "", "hover cm": 1.288, "slot cm": 0.198}, "2": {"pass": true, "why": "", "hover cm": 0.758, "slot cm": 0.126}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.184, "slot cm": 0.144}, "1": {"pass": true, "why": "", "hover cm": 1.184, "slot cm": 0.173}, "2": {"pass": true, "why": "", "hover cm": 0.748, "slot cm": 0.142}}
+  },
+  "tiling/elongated base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.261, "slot cm": 0.001}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.398, "slot cm": 0.14}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.286, "slot cm": 0.017}}
+  },
+  "tiling/elongated circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.151, "circle cm": 6.094}, "1": {"pass": true, "why": "", "hover cm": 1.211, "slot cm": 0.169, "circle cm": 5.036}, "2": {"pass": true, "why": "", "hover cm": 0.715, "slot cm": 0.146, "circle cm": 5.29}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.214, "slot cm": 0.135, "circle cm": 6.048}, "1": {"pass": true, "why": "", "hover cm": 1.288, "slot cm": 0.198, "circle cm": 4.986}, "2": {"pass": true, "why": "", "hover cm": 0.758, "slot cm": 0.126, "circle cm": 5.249}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.184, "slot cm": 0.144, "circle cm": 6.085}, "1": {"pass": true, "why": "", "hover cm": 1.184, "slot cm": 0.173, "circle cm": 5.026}, "2": {"pass": true, "why": "", "hover cm": 0.748, "slot cm": 0.142, "circle cm": 5.343}}
+  },
+  "tiling/elongated circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.261, "slot cm": 0.001, "circle cm": 1.364}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.398, "slot cm": 0.14, "circle cm": 1.508}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.286, "slot cm": 0.017, "circle cm": 1.363}}
+  },
+  "tiling/elongated fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.151, "final cm": 0.974, "tilt deg": 2.24}, "1": {"pass": true, "why": "", "hover cm": 1.211, "slot cm": 0.169, "final cm": 0.567, "tilt deg": 2.154}, "2": {"pass": true, "why": "", "hover cm": 0.715, "slot cm": 0.146, "final cm": 1.7, "tilt deg": 1.798}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.214, "slot cm": 0.135, "final cm": 1.03, "tilt deg": 2.179}, "1": {"pass": true, "why": "", "hover cm": 1.288, "slot cm": 0.198, "final cm": 0.602, "tilt deg": 2.063}, "2": {"pass": true, "why": "", "hover cm": 0.758, "slot cm": 0.126, "final cm": 1.23, "tilt deg": 1.831}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.184, "slot cm": 0.144, "final cm": 1.007, "tilt deg": 2.22}, "1": {"pass": true, "why": "", "hover cm": 1.184, "slot cm": 0.173, "final cm": 0.568, "tilt deg": 2.124}, "2": {"pass": true, "why": "", "hover cm": 0.748, "slot cm": 0.142, "final cm": 1.704, "tilt deg": 1.792}}
+  },
+  "tiling/elongated fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.261, "slot cm": 0.001, "final cm": 0.182, "tilt deg": 1.771}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.398, "slot cm": 0.14, "final cm": 0.188, "tilt deg": 1.745}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.286, "slot cm": 0.017, "final cm": 0.188, "tilt deg": 1.78}}
+  },
+  "tiling/kagome base": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/kagome base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.111, "slot cm": 0.001}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.063, "slot cm": 0.061}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.093, "slot cm": 0.011}}
+  },
+  "tiling/kagome circle": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/kagome circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.111, "slot cm": 0.001, "circle cm": 2.994}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.063, "slot cm": 0.061, "circle cm": 3.101}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.093, "slot cm": 0.011, "circle cm": 2.995}}
+  },
+  "tiling/kagome fail": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/kagome fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.111, "slot cm": 0.001, "final cm": 0.11, "tilt deg": 3.184}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.063, "slot cm": 0.061, "final cm": 0.434, "tilt deg": 14.899}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.093, "slot cm": 0.011, "final cm": 0.113, "tilt deg": 3.461}}
+  },
+  "tiling/octagons base": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/octagons base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.091, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.071, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.072, "slot cm": 0.0}}
+  },
+  "tiling/octagons circle": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/octagons circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.091, "slot cm": 0.0, "circle cm": 4.034}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.071, "slot cm": 0.0, "circle cm": 4.103}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.072, "slot cm": 0.0, "circle cm": 4.034}}
+  },
+  "tiling/octagons fail": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/octagons fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.091, "slot cm": 0.0, "final cm": 1.022, "tilt deg": 2.493}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.071, "slot cm": 0.0, "final cm": 1.022, "tilt deg": 2.641}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.072, "slot cm": 0.0, "final cm": 1.026, "tilt deg": 2.532}}
+  },
+  "tiling/rhombitri base": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/rhombitri base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.212, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.098, "slot cm": 0.055}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.053, "slot cm": 0.006}}
+  },
+  "tiling/rhombitri circle": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/rhombitri circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.212, "slot cm": 0.0, "circle cm": 2.716}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.098, "slot cm": 0.055, "circle cm": 2.848}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.053, "slot cm": 0.006, "circle cm": 2.722}}
+  },
+  "tiling/rhombitri fail": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock"}, "1": {"pass": false, "why": "stuck: did not dock"}, "2": {"pass": false, "why": "stuck: did not dock"}}
+  },
+  "tiling/rhombitri fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.212, "slot cm": 0.0, "final cm": 0.25, "tilt deg": 2.701}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.098, "slot cm": 0.055, "final cm": 0.25, "tilt deg": 3.963}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.053, "slot cm": 0.006, "final cm": 0.249, "tilt deg": 2.634}}
+  },
+  "tiling/snub base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.934, "slot cm": 0.136}, "1": {"pass": true, "why": "", "hover cm": 0.623, "slot cm": 0.197}, "2": {"pass": true, "why": "", "hover cm": 0.737, "slot cm": 0.162}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.05, "slot cm": 0.134}, "1": {"pass": true, "why": "", "hover cm": 0.732, "slot cm": 0.18}, "2": {"pass": true, "why": "", "hover cm": 0.757, "slot cm": 0.151}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.983, "slot cm": 0.135}, "1": {"pass": true, "why": "", "hover cm": 0.698, "slot cm": 0.162}, "2": {"pass": true, "why": "", "hover cm": 0.741, "slot cm": 0.154}}
+  },
+  "tiling/snub base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.532, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.25, "slot cm": 0.021}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.263, "slot cm": 0.003}}
+  },
+  "tiling/snub circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.934, "slot cm": 0.136, "circle cm": 6.074}, "1": {"pass": true, "why": "", "hover cm": 0.623, "slot cm": 0.197, "circle cm": 5.093}, "2": {"pass": true, "why": "", "hover cm": 0.737, "slot cm": 0.162, "circle cm": 5.749}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.05, "slot cm": 0.134, "circle cm": 6.062}, "1": {"pass": true, "why": "", "hover cm": 0.732, "slot cm": 0.18, "circle cm": 5.146}, "2": {"pass": true, "why": "", "hover cm": 0.757, "slot cm": 0.151, "circle cm": 5.758}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.983, "slot cm": 0.135, "circle cm": 6.081}, "1": {"pass": true, "why": "", "hover cm": 0.698, "slot cm": 0.162, "circle cm": 5.139}, "2": {"pass": true, "why": "", "hover cm": 0.741, "slot cm": 0.154, "circle cm": 5.78}}
+  },
+  "tiling/snub circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.532, "slot cm": 0.0, "circle cm": 1.351}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.25, "slot cm": 0.021, "circle cm": 1.481}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.263, "slot cm": 0.003, "circle cm": 1.349}}
+  },
+  "tiling/snub fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.934, "slot cm": 0.136, "final cm": 0.678, "tilt deg": 2.852}, "1": {"pass": true, "why": "", "hover cm": 0.623, "slot cm": 0.197, "final cm": 0.591, "tilt deg": 2.549}, "2": {"pass": true, "why": "", "hover cm": 0.737, "slot cm": 0.162, "final cm": 1.32, "tilt deg": 2.885}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.05, "slot cm": 0.134, "final cm": 0.811, "tilt deg": 2.836}, "1": {"pass": true, "why": "", "hover cm": 0.732, "slot cm": 0.18, "final cm": 0.591, "tilt deg": 2.634}, "2": {"pass": true, "why": "", "hover cm": 0.757, "slot cm": 0.151, "final cm": 1.146, "tilt deg": 2.838}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.983, "slot cm": 0.135, "final cm": 0.743, "tilt deg": 2.835}, "1": {"pass": true, "why": "", "hover cm": 0.698, "slot cm": 0.162, "final cm": 0.592, "tilt deg": 2.55}, "2": {"pass": true, "why": "", "hover cm": 0.741, "slot cm": 0.154, "final cm": 1.198, "tilt deg": 2.856}}
+  },
+  "tiling/snub fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.532, "slot cm": 0.0, "final cm": 0.213, "tilt deg": 2.778}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.25, "slot cm": 0.021, "final cm": 0.223, "tilt deg": 2.747}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.263, "slot cm": 0.003, "final cm": 0.213, "tilt deg": 2.623}}
+  },
+  "triangle/edge3 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.278, "slot cm": 0.003}, "1": {"pass": true, "why": "", "hover cm": 0.475, "slot cm": 0.003}, "2": {"pass": true, "why": "", "hover cm": 0.245, "slot cm": 0.007}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.281, "slot cm": 0.003}, "1": {"pass": true, "why": "", "hover cm": 0.481, "slot cm": 0.003}, "2": {"pass": true, "why": "", "hover cm": 0.24, "slot cm": 0.007}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.276, "slot cm": 0.003}, "1": {"pass": true, "why": "", "hover cm": 0.479, "slot cm": 0.003}, "2": {"pass": true, "why": "", "hover cm": 0.242, "slot cm": 0.007}}
+  },
+  "triangle/edge3 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.032, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.037, "slot cm": 0.0}}
+  },
+  "triangle/edge3 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.278, "slot cm": 0.003, "circle cm": 4.27}, "1": {"pass": true, "why": "", "hover cm": 0.475, "slot cm": 0.003, "circle cm": 3.691}, "2": {"pass": true, "why": "", "hover cm": 0.245, "slot cm": 0.007, "circle cm": 4.105}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.281, "slot cm": 0.003, "circle cm": 4.233}, "1": {"pass": true, "why": "", "hover cm": 0.481, "slot cm": 0.003, "circle cm": 3.645}, "2": {"pass": true, "why": "", "hover cm": 0.24, "slot cm": 0.007, "circle cm": 4.08}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.276, "slot cm": 0.003, "circle cm": 4.266}, "1": {"pass": true, "why": "", "hover cm": 0.479, "slot cm": 0.003, "circle cm": 3.691}, "2": {"pass": true, "why": "", "hover cm": 0.242, "slot cm": 0.007, "circle cm": 4.107}}
+  },
+  "triangle/edge3 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.032, "slot cm": 0.0, "circle cm": 1.849}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0, "circle cm": 1.944}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.037, "slot cm": 0.0, "circle cm": 1.848}}
+  },
+  "triangle/edge3 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.278, "slot cm": 0.003, "final cm": 0.464, "tilt deg": 4.1}, "1": {"pass": true, "why": "", "hover cm": 0.475, "slot cm": 0.003, "final cm": 0.585, "tilt deg": 4.521}, "2": {"pass": true, "why": "", "hover cm": 0.245, "slot cm": 0.007, "final cm": 1.436, "tilt deg": 4.503}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.281, "slot cm": 0.003, "final cm": 0.456, "tilt deg": 4.12}, "1": {"pass": true, "why": "", "hover cm": 0.481, "slot cm": 0.003, "final cm": 0.585, "tilt deg": 4.53}, "2": {"pass": true, "why": "", "hover cm": 0.24, "slot cm": 0.007, "final cm": 1.435, "tilt deg": 4.52}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.276, "slot cm": 0.003, "final cm": 0.463, "tilt deg": 4.101}, "1": {"pass": true, "why": "", "hover cm": 0.479, "slot cm": 0.003, "final cm": 0.584, "tilt deg": 4.524}, "2": {"pass": true, "why": "", "hover cm": 0.242, "slot cm": 0.007, "final cm": 1.438, "tilt deg": 4.505}}
+  },
+  "triangle/edge3 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.032, "slot cm": 0.0, "final cm": 0.514, "tilt deg": 4.12}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.039, "slot cm": 0.0, "final cm": 0.516, "tilt deg": 4.183}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.037, "slot cm": 0.0, "final cm": 0.515, "tilt deg": 4.118}}
+  },
+  "triangle/edge6 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.023}, "1": {"pass": true, "why": "", "hover cm": 0.621, "slot cm": 0.015}, "2": {"pass": true, "why": "", "hover cm": 0.487, "slot cm": 0.024}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.028}, "1": {"pass": true, "why": "", "hover cm": 0.623, "slot cm": 0.016}, "2": {"pass": true, "why": "", "hover cm": 0.486, "slot cm": 0.025}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.023}, "1": {"pass": true, "why": "", "hover cm": 0.62, "slot cm": 0.015}, "2": {"pass": true, "why": "", "hover cm": 0.483, "slot cm": 0.024}}
+  },
+  "triangle/edge6 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.03, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.034, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.033, "slot cm": 0.0}}
+  },
+  "triangle/edge6 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.023, "circle cm": 4.628}, "1": {"pass": true, "why": "", "hover cm": 0.621, "slot cm": 0.015, "circle cm": 3.935}, "2": {"pass": true, "why": "", "hover cm": 0.487, "slot cm": 0.024, "circle cm": 3.904}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.028, "circle cm": 4.594}, "1": {"pass": true, "why": "", "hover cm": 0.623, "slot cm": 0.016, "circle cm": 3.894}, "2": {"pass": true, "why": "", "hover cm": 0.486, "slot cm": 0.025, "circle cm": 3.879}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.023, "circle cm": 4.626}, "1": {"pass": true, "why": "", "hover cm": 0.62, "slot cm": 0.015, "circle cm": 3.932}, "2": {"pass": true, "why": "", "hover cm": 0.483, "slot cm": 0.024, "circle cm": 3.904}}
+  },
+  "triangle/edge6 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.03, "slot cm": 0.0, "circle cm": 1.848}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.034, "slot cm": 0.0, "circle cm": 1.943}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.033, "slot cm": 0.0, "circle cm": 1.848}}
+  },
+  "triangle/edge6 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.023, "final cm": 0.491, "tilt deg": 2.49}, "1": {"pass": true, "why": "", "hover cm": 0.621, "slot cm": 0.015, "final cm": 0.367, "tilt deg": 3.066}, "2": {"pass": true, "why": "", "hover cm": 0.487, "slot cm": 0.024, "final cm": 1.467, "tilt deg": 2.47}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.028, "final cm": 0.484, "tilt deg": 2.494}, "1": {"pass": true, "why": "", "hover cm": 0.623, "slot cm": 0.016, "final cm": 0.356, "tilt deg": 3.074}, "2": {"pass": true, "why": "", "hover cm": 0.486, "slot cm": 0.025, "final cm": 1.464, "tilt deg": 2.478}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.163, "slot cm": 0.023, "final cm": 0.488, "tilt deg": 2.488}, "1": {"pass": true, "why": "", "hover cm": 0.62, "slot cm": 0.015, "final cm": 0.365, "tilt deg": 3.064}, "2": {"pass": true, "why": "", "hover cm": 0.483, "slot cm": 0.024, "final cm": 1.463, "tilt deg": 2.471}}
+  },
+  "triangle/edge6 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.03, "slot cm": 0.0, "final cm": 0.502, "tilt deg": 2.529}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.034, "slot cm": 0.0, "final cm": 0.503, "tilt deg": 2.455}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.033, "slot cm": 0.0, "final cm": 0.502, "tilt deg": 2.493}}
+  },
+  "triangle/face4 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.593, "slot cm": 0.006}, "1": {"pass": true, "why": "", "hover cm": 1.593, "slot cm": 0.011}, "2": {"pass": true, "why": "", "hover cm": 0.512, "slot cm": 0.006}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.592, "slot cm": 0.006}, "1": {"pass": true, "why": "", "hover cm": 1.587, "slot cm": 0.012}, "2": {"pass": true, "why": "", "hover cm": 0.503, "slot cm": 0.008}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.592, "slot cm": 0.006}, "1": {"pass": true, "why": "", "hover cm": 1.596, "slot cm": 0.011}, "2": {"pass": true, "why": "", "hover cm": 0.509, "slot cm": 0.006}}
+  },
+  "triangle/face4 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.093, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.049, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.049, "slot cm": 0.0}}
+  },
+  "triangle/face4 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.593, "slot cm": 0.006, "circle cm": 4.491}, "1": {"pass": true, "why": "", "hover cm": 1.593, "slot cm": 0.011, "circle cm": 4.009}, "2": {"pass": true, "why": "", "hover cm": 0.512, "slot cm": 0.006, "circle cm": 4.103}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.592, "slot cm": 0.006, "circle cm": 4.455}, "1": {"pass": true, "why": "", "hover cm": 1.587, "slot cm": 0.012, "circle cm": 3.985}, "2": {"pass": true, "why": "", "hover cm": 0.503, "slot cm": 0.008, "circle cm": 4.065}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.592, "slot cm": 0.006, "circle cm": 4.492}, "1": {"pass": true, "why": "", "hover cm": 1.596, "slot cm": 0.011, "circle cm": 4.011}, "2": {"pass": true, "why": "", "hover cm": 0.509, "slot cm": 0.006, "circle cm": 4.106}}
+  },
+  "triangle/face4 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.093, "slot cm": 0.0, "circle cm": 1.85}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.049, "slot cm": 0.0, "circle cm": 1.944}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.049, "slot cm": 0.0, "circle cm": 1.849}}
+  },
+  "triangle/face4 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.593, "slot cm": 0.006, "final cm": 0.393, "tilt deg": 3.985}, "1": {"pass": true, "why": "", "hover cm": 1.593, "slot cm": 0.011, "final cm": 0.623, "tilt deg": 4.581}, "2": {"pass": true, "why": "", "hover cm": 0.512, "slot cm": 0.006, "final cm": 0.972, "tilt deg": 4.386}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.592, "slot cm": 0.006, "final cm": 0.384, "tilt deg": 3.994}, "1": {"pass": true, "why": "", "hover cm": 1.587, "slot cm": 0.012, "final cm": 0.609, "tilt deg": 4.596}, "2": {"pass": true, "why": "", "hover cm": 0.503, "slot cm": 0.008, "final cm": 0.974, "tilt deg": 4.402}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.592, "slot cm": 0.006, "final cm": 0.392, "tilt deg": 3.982}, "1": {"pass": true, "why": "", "hover cm": 1.596, "slot cm": 0.011, "final cm": 0.623, "tilt deg": 4.583}, "2": {"pass": true, "why": "", "hover cm": 0.509, "slot cm": 0.006, "final cm": 0.977, "tilt deg": 4.387}}
+  },
+  "triangle/face4 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.093, "slot cm": 0.0, "final cm": 0.234, "tilt deg": 3.841}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.049, "slot cm": 0.0, "final cm": 0.237, "tilt deg": 3.816}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.049, "slot cm": 0.0, "final cm": 0.235, "tilt deg": 3.84}}
+  },
+  "triangle/face6 base": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.802, "slot cm": 0.009}, "1": {"pass": true, "why": "", "hover cm": 1.89, "slot cm": 0.02}, "2": {"pass": true, "why": "", "hover cm": 0.75, "slot cm": 0.012}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.799, "slot cm": 0.012}, "1": {"pass": true, "why": "", "hover cm": 1.878, "slot cm": 0.021}, "2": {"pass": true, "why": "", "hover cm": 0.749, "slot cm": 0.013}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.802, "slot cm": 0.009}, "1": {"pass": true, "why": "", "hover cm": 1.887, "slot cm": 0.02}, "2": {"pass": true, "why": "", "hover cm": 0.748, "slot cm": 0.012}}
+  },
+  "triangle/face6 base, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.087, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.047, "slot cm": 0.0}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.047, "slot cm": 0.0}}
+  },
+  "triangle/face6 circle": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.802, "slot cm": 0.009, "circle cm": 4.657}, "1": {"pass": true, "why": "", "hover cm": 1.89, "slot cm": 0.02, "circle cm": 4.096}, "2": {"pass": true, "why": "", "hover cm": 0.75, "slot cm": 0.012, "circle cm": 4.222}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.799, "slot cm": 0.012, "circle cm": 4.62}, "1": {"pass": true, "why": "", "hover cm": 1.878, "slot cm": 0.021, "circle cm": 4.069}, "2": {"pass": true, "why": "", "hover cm": 0.749, "slot cm": 0.013, "circle cm": 4.179}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.802, "slot cm": 0.009, "circle cm": 4.661}, "1": {"pass": true, "why": "", "hover cm": 1.887, "slot cm": 0.02, "circle cm": 4.093}, "2": {"pass": true, "why": "", "hover cm": 0.748, "slot cm": 0.012, "circle cm": 4.221}}
+  },
+  "triangle/face6 circle, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.087, "slot cm": 0.0, "circle cm": 1.85}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.047, "slot cm": 0.0, "circle cm": 1.945}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.047, "slot cm": 0.0, "circle cm": 1.849}}
+  },
+  "triangle/face6 fail": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.802, "slot cm": 0.009, "final cm": 0.721, "tilt deg": 3.303}, "1": {"pass": true, "why": "", "hover cm": 1.89, "slot cm": 0.02, "final cm": 0.895, "tilt deg": 3.526}, "2": {"pass": true, "why": "", "hover cm": 0.75, "slot cm": 0.012, "final cm": 0.93, "tilt deg": 3.338}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.799, "slot cm": 0.012, "final cm": 0.735, "tilt deg": 3.312}, "1": {"pass": true, "why": "", "hover cm": 1.878, "slot cm": 0.021, "final cm": 0.894, "tilt deg": 3.531}, "2": {"pass": true, "why": "", "hover cm": 0.749, "slot cm": 0.013, "final cm": 0.909, "tilt deg": 3.353}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.802, "slot cm": 0.009, "final cm": 0.721, "tilt deg": 3.3}, "1": {"pass": true, "why": "", "hover cm": 1.887, "slot cm": 0.02, "final cm": 0.896, "tilt deg": 3.526}, "2": {"pass": true, "why": "", "hover cm": 0.748, "slot cm": 0.012, "final cm": 0.929, "tilt deg": 3.344}}
+  },
+  "triangle/face6 fail, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.087, "slot cm": 0.0, "final cm": 0.262, "tilt deg": 3.284}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.047, "slot cm": 0.0, "final cm": 0.266, "tilt deg": 3.225}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.047, "slot cm": 0.0, "final cm": 0.262, "tilt deg": 3.274}}
+  },
+  "world/paper": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock", "hover cm": 2.063, "slot cm": 0.024}, "1": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.725, "slot cm": 0.024}, "2": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.254, "slot cm": 0.023}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock", "hover cm": 2.11, "slot cm": 0.024}, "1": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.717, "slot cm": 0.024}, "2": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.291, "slot cm": 0.023}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock", "hover cm": 2.102, "slot cm": 0.024}, "1": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.726, "slot cm": 0.024}, "2": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.294, "slot cm": 0.023}}
+  },
+  "world/paper, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 1.859, "slot cm": 0.0}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 1.923, "slot cm": 0.062}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 1.92, "slot cm": 0.001}}
+  },
+  "world/zoo": {
+   "isaac": {"0": {"pass": false, "why": "stuck: did not dock", "hover cm": 2.25, "slot cm": 0.024, "circle cm": 12.684}, "1": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.427, "slot cm": 0.024, "circle cm": 11.896}, "2": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.418, "slot cm": 0.023, "circle cm": 12.064}},
+   "mujoco": {"0": {"pass": false, "why": "stuck: did not dock", "hover cm": 2.268, "slot cm": 0.024, "circle cm": 12.624}, "1": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.414, "slot cm": 0.024, "circle cm": 11.907}, "2": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.447, "slot cm": 0.023, "circle cm": 12.02}},
+   "pybullet": {"0": {"pass": false, "why": "stuck: did not dock", "hover cm": 2.272, "slot cm": 0.024, "circle cm": 12.671}, "1": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.411, "slot cm": 0.024, "circle cm": 11.954}, "2": {"pass": false, "why": "stuck: did not dock", "hover cm": 1.449, "slot cm": 0.023, "circle cm": 12.066}}
+  },
+  "world/zoo, ideal": {
+   "isaac": {"0": {"pass": true, "why": "", "hover cm": 0.213, "slot cm": 0.0, "circle cm": 5.035}},
+   "mujoco": {"0": {"pass": true, "why": "", "hover cm": 0.098, "slot cm": 0.062, "circle cm": 5.03}},
+   "pybullet": {"0": {"pass": true, "why": "", "hover cm": 0.053, "slot cm": 0.006, "circle cm": 5.036}}
+  }
+ }
+}

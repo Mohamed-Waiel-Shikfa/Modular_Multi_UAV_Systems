@@ -1,0 +1,8 @@
+# Recorded from run no-air from scenarios/showcase/tetradeca-no-aero.yaml.
+# The fields that its files and command line set.
+
+cage: dodeca
+layout: pyramid
+fail_modules: [0, 1, 2]
+circle: true
+aero: none

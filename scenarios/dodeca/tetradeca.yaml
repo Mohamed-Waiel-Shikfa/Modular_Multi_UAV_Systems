@@ -4,7 +4,7 @@
 # Mission: dock in the air, hover, land.
 #   --circle true: after the hover, fly `laps` laps of a horizontal circle of `radius`, then land.
 #   --failure true: climb to fail_z, then fail_modules drop to `outage` x their thrust for outage_t;
-#   the assembly recovers, hovers final_t and lands.
+#   the assembly recovers, hovers and lands.
 #
 #   python simulate.py --scenario scenarios/dodeca/tetradeca.yaml
 #   python simulate.py --scenario scenarios/dodeca/tetradeca.yaml --circle true
@@ -18,7 +18,6 @@ task: dock
 cage: dodeca
 layout: pyramid
 size: 3
-hover_t: 5.0   # stacked dodecahedra sit in each other's downwash: the assembly sags ~12 cm after the snap and the integral needs ~4 s
 circle: false
 radius: 1.0
 laps: 2

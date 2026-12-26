@@ -4,14 +4,14 @@ Each backend draws the segments with Sim.draw_plume() in its own viewer.
 Isolines of equal felt force, one per level in cfg.plume_levels (multiples of one module's weight W):
   dw    under each module, the surface where a module would feel L of downwash from it, drawn as a
         vertical oval (x-z plane) and a ring at its widest point. Uses the configured model
-        (physics/downwash.py, original or regularised) at hover thrust T = W. The model is
+        (batch/stiff.py, original or regularised) at hover thrust T = W. The model is
         axisymmetric, so F = L has the closed form r(dz) = |b| sqrt(2 ln(F0(dz) / L)) where the
         centreline force F0(dz) > L. It depends only on the coefficients: computed once and moved
         with the modules. Each oval is one module's wake; overlapping wakes add up in the sims, not here.
   gnd   a horizontal outline around the modules at the height where ground effect at hover thrust
-        reaches L: h = PROP_RADIUS / 4 sqrt(GND_EFF_COEFF W / L) (upstream _groundEffect). Levels
+        reaches L: h = PROP_RADIUS / 4 sqrt(GND_EFF_COEFF W / L) (batch/stiff.py). Levels
         above the value at the clip height GND_EFF_H_CLIP never occur and are not drawn.
-  drag  an arrow from each module along its drag force (upstream _drag), 5 cm per factor of 10
+  drag  an arrow from each module along its drag force (batch/stiff.py), 5 cm per factor of 10
         above the lowest level, coloured by its size.
   all   all three.
 Colour is viridis on log10(L / W): dark purple = weakest level, bright yellow = strongest.
@@ -20,7 +20,7 @@ heights are taken equal to the CoM height. Units: m, s, N.
 """
 import numpy as np
 
-from modular_uav.physics import downwash
+from modular_uav.batch.stiff import push_below
 
 N_DZ = 12                   # samples down each side of an oval
 N_RING = 16                 # segments per ring
@@ -47,26 +47,18 @@ def ring(r, z):
 
 class Plume:
     def __init__(self, sim, cfg, freq):
-        """Wrap sim.step: every freq / plume_rate steps, call sim.draw_plume with the isolines."""
-        e = sim.env
+        """plume_rate times per second, call sim.draw_plume with the isolines."""
+        e = sim.drone(0)
         self.sim, self.cfg, self.comp = sim, cfg, cfg.plume
         self.levels = np.array(cfg.plume_levels, float)
         self.W, self.R = e.M * e.G, e.PROP_RADIUS
         self.GE, self.HCLIP, self.DRAG = e.GND_EFF_COEFF, e.GND_EFF_H_CLIP, np.asarray(e.DRAG_COEFF, float)
-        self.every, self.k = max(1, int(freq // cfg.plume_rate)), 0
         self.wake = [self.oval(L * self.W, e) for L in self.levels]      # per level, module frame
         self.wake_rgb = [np.repeat(self.colour(L), len(s), 0) for L, s in zip(self.levels, self.wake)]
         print(f"plume: {COMPONENTS[self.comp]} isolines ({cfg.aero} aero). "
               f"Each line joins points of equal force, as a multiple of one module's weight W = {self.W:.3f} N: "
               + ", ".join(f"{L:g} W" for L in self.levels) + ". Dark purple is the weakest, bright yellow the strongest.")
-        step = sim.step
-
-        def step_and_draw(rpm):
-            step(rpm)
-            if self.k % self.every == 0:
-                self.draw(np.asarray(rpm, float).reshape(-1, 4))
-            self.k += 1
-        sim.step = step_and_draw
+        sim.draw_at(cfg.plume_rate, self.draw)
 
     def colour(self, level):
         """Colour of a force level (x W): log scale from the lowest level (purple) to the highest (yellow)."""
@@ -76,15 +68,15 @@ class Plume:
     def oval(self, L, e):
         """Segments (K, 2, 3) of the surface where one hovering module's downwash equals L (N), around (0, 0, 0)."""
         dz = np.geomspace(1e-4, 5.0, 2000)
-        F0 = downwash.force(dz, 0.0, e, self.W, self.cfg)             # centreline force at hover thrust
+        F0 = push_below(self.cfg, e, self.W, dz)             # centreline force at hover thrust
         inside = np.flatnonzero(F0 > L)
         if len(inside) == 0:
             return np.zeros((0, 2, 3))
         dz = np.geomspace(dz[inside[0]], dz[inside[-1]], N_DZ)
-        F0 = downwash.force(dz, 0.0, e, self.W, self.cfg)
+        F0 = push_below(self.cfg, e, self.W, dz)
         b = e.DW_COEFF_2 * dz + e.DW_COEFF_3
         if self.cfg.aero == "regularised":
-            w = e.L if self.cfg.dw_min_width is None else self.cfg.dw_min_width
+            w = e.DW_MIN_WIDTH if self.cfg.dw_min_width is None else self.cfg.dw_min_width
             b = np.maximum(b, w) if w > 0 else b
         r = np.abs(b) * np.sqrt(2 * np.log(np.maximum(F0 / L, 1)))
         side = np.column_stack([r, -dz])                     # right half, top tip to bottom tip
@@ -131,9 +123,9 @@ class Plume:
         labels.append((pos[-1] + [0, 0, 0.12], f"{COMPONENTS[self.comp]}: equal force / module weight W", np.ones(3)))
         return pos, labels
 
-    def draw(self, rpm):
-        st = [self.sim.true_state(i) for i in range(len(rpm))]
-        P, V = np.array([s[0] for s in st]), np.array([s[1] for s in st])
+    def draw(self):
+        rpm = self.sim.result.rpm
+        P, V, _, _ = self.sim.true_states()
         ok = np.isfinite(P).all(1) & np.isfinite(V).all(1)
         if ok.any():
             self.sim.draw_plume(*self.segments(P[ok], V[ok], rpm[ok]), self.legend(P[ok]))

@@ -1,4 +1,4 @@
-# showcase/box3x3-elastic-no-aero: The 3 x 3 box grid with elastic cages and no air model.
+# showcase/box3x3-elastic-no-aero: The 3 × 3 box grid with flexible cages and no air, to see the structure on its own.
 # Run: python simulate.py --scenario scenarios/showcase/box3x3-elastic-no-aero.yaml
 
 task: dock

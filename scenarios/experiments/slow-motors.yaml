@@ -1,0 +1,4 @@
+# Slow motors not allowed for: The controller no longer knows that motors need time to speed up. Does it still catch a failure?
+# Group: Change one thing
+motor_lag_comp: 0
+failure: true

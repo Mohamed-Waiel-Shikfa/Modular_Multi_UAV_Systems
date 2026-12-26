@@ -1,0 +1,7 @@
+# Recorded from run outdoors from scenarios/tetra/10.yaml.
+# The fields that its files and command line set.
+
+drone: holybro_x500_v2
+cage: tetra
+layout: pyramid
+wind: dryden

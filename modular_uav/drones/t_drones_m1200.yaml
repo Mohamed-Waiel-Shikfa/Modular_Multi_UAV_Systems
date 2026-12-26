@@ -1,0 +1,95 @@
+# t_drones_m1200.yaml: the T-Drones M1200, an industrial drone of 13.5 kg with 30-inch propellers, for loads up to 5 kg.
+#
+# What it is: the drone with its four batteries, as a dealer of T-Drones lists it, with its landing gear.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone t_drones_m1200
+# What is approximate: the motor in the maker's pictures is a T-Motor U8XL KV100. The table is that of T-Motor's ready set with this motor, the
+#   XU8XL-X KV100, and a folding propeller of 30 inches. The pictures also show a rigid one, of which we found no test. The drone is sold without
+#   a flight controller, so its software is the owner's choice. The resistance of the batteries, the weights of arms and body and the places of
+#   all parts are assumptions.
+# It hovers for 102 minutes here, without payload and until the battery is empty. T-Drones promises at least 70 minutes with 2 kg and 60
+#   with 5 kg, and with these loads it is 84 and 66 minutes here.
+
+name: T-Drones M1200
+kind: heavy
+firmware: {name: px4, source: "Estimated. T-Drones recommends a Pixhawk, sold apart, and names no software (https://www.3dxr.co.uk/products/t-drones-m1200). PX4 and ArduPilot both fly it."}
+
+drone_mass:
+  value: 13.5
+  unit: kg
+  source: >-
+    Data sheet. Ready to fly without payload: 5.14 kg for the drone and 8.36 kg for its four batteries, https://wurenji.io/product/m1200. With
+    payload it may weigh 18.5 kg.
+drone_arm:
+  value: 0.615
+  unit: m
+  source: >-
+    Data sheet. Half of the wheelbase of 1230 mm, https://wurenji.io/product/m1200
+prop_radius:
+  value: 0.3879
+  unit: m
+  source: >-
+    Data sheet. Half of the 775.8 mm of T-Motor's MF3016 propeller, https://store.tmotor.com/product/mf3016-polymer-folding-prop.html
+battery_cells:
+  value: 12
+  unit: null
+  source: >-
+    Derived. Two of the four batteries of six cells in a row, because T-Motor's drive is made for twelve
+    (https://wurenji.io/product/m1200, https://store.tmotor.com/product/xu8xl-x-modular-integrated-propulsion-system.html)
+battery_capacity_mah:
+  value: 44000.0
+  unit: mAh
+  source: >-
+    Derived. Four batteries of 6S and 22,000 mAh, two in a row and two of those side by side, https://wurenji.io/product/m1200
+battery_r0:
+  value: 0.0067
+  unit: ohm
+  source: >-
+    Estimated. Two thirds of 0.01 ohm for all four batteries. A semi-solid battery of the same six cells and 22,000 mAh has at most 6 mohm at a
+    high frequency (https://genstattu.com/tattu-semi-solid-22000mah-5c-22-2v-6s1p-xt90s-f-g-tech-lipo-battery/), and under a steady load a cell has
+    about 1.6 times that (https://www.molicel.com/wp-content/uploads/INR21700P42A-V4-80092.pdf). Two in a row and two side by side have as much as one.
+battery_r1:
+  value: 0.0033
+  unit: ohm
+  source: >-
+    Estimated. The other third, see battery_r0.
+
+bench:
+  source: >-
+    Derived. T-Motor's test of the XU8XL-X KV100 with the MF3016 propeller at 48 V, speed controller included,
+    https://store.tmotor.com/product/xu8xl-x-modular-integrated-propulsion-system.html. It is the set with the motor that stands on the pictures of
+    this drone, a U8XL KV100 (https://www.3dxr.co.uk/products/t-drones-m1200). Which propeller of T-Motor's the drone comes with is not said.
+  voltage: 48
+  columns: [throttle %, thrust g, torque N m, current A, speed RPM, power W]
+  rows:
+    - [40, 2342, 0.85, 3.76, 1640, 180]
+    - [45, 2904, 1.05, 5.06, 1819, 242]
+    - [50, 3529, 1.26, 6.68, 1998, 320]
+    - [55, 4198, 1.50, 8.56, 2173, 409]
+    - [60, 4919, 1.74, 10.72, 2345, 512]
+    - [65, 5686, 2.00, 13.19, 2512, 629]
+    - [70, 6467, 2.27, 15.98, 2675, 761]
+    - [75, 7277, 2.55, 19.09, 2837, 907]
+    - [80, 8110, 2.84, 22.53, 2992, 1069]
+    - [90, 9747, 3.41, 30.12, 3281, 1423]
+    - [100, 11063, 3.85, 36.78, 3491, 1731]
+
+parts:     # g and mm; z = 0 is the middle of the body
+  - {part: propeller, at: rotors, at_z_mm: 65, mass_g: 184, size_mm: [776, 70, 20], pitch_mm: 277,
+     source: "Data sheet. T-Motor MF3016, https://store.tmotor.com/product/mf3016-polymer-folding-prop.html"}
+  - {part: motor, at: rotors, at_z_mm: 40, mass_g: 287, size_mm: [87.3, 87.3, 29.6], kv: 100,
+     source: "Estimated. T-Motor weighs motor, controller and mount only together. This is the U8II Pro of the same KV,
+      https://store.tmotor.com/goods.php?id=1197"}
+  - {part: speed controller and mount, at: rotors, at_z_mm: 0, mass_g: 328, size_mm: [135, 88, 45],
+     source: "Derived. The rest of the 615 g of the set with its cable, https://store.tmotor.com/product/xu8xl-x-modular-integrated-propulsion-system.html"}
+  - {part: arm, at: arms, mass_g: 200, size_mm: [450, 30, 30], source: "Estimated. A carbon tube of about 30 mm with its joint."}
+  - {part: body and landing gear, at: [0, 0, -60], mass_g: 1144, size_mm: [350, 350, 200],
+     source: "Derived. What the other parts leave of the 5.14 kg without battery, https://wurenji.io/product/m1200. The size is an estimate."}
+  - {part: battery, at: [0, 0, 60], mass_g: 8360, size_mm: [195, 308, 67],
+     source: "Data sheet. Four ARES 6S of 22,000 mAh, https://wurenji.io/product/m1200. The size of one, 195 × 77 × 67 mm, is from
+      https://www.kopterworx.com/t-drones-ares-22000mah-22-2v-6s-li-ion.html. That they lie side by side is an assumption."}
+
+claims:
+  hover_time: {value: 70, unit: min,
+    source: "Data sheet. At least 70 minutes with 2 kg of payload, and 60 with 5 kg, https://wurenji.io/product/m1200. With
+      these loads and to the last drop this description gives 84 and 66 minutes."}
+  payload: {value: 5, unit: kg, source: "Data sheet. https://wurenji.io/product/m1200"}

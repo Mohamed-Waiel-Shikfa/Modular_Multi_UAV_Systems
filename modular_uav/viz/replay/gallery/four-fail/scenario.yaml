@@ -1,0 +1,7 @@
+# Recorded from run four-fail from scenarios/tetra/recursive.yaml.
+# The fields that its files and command line set.
+
+cage: tetra
+layout: pyramid
+size: 4
+failure: true

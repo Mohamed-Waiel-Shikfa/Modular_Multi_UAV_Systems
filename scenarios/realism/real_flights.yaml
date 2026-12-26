@@ -1,0 +1,88 @@
+# realism/real_flights: how far does the simulator drift from recorded flights of a real drone?
+#   Every window starts from the recorded state of a Crazyflie 2.1 Brushless, gets the rotor speeds that were measured in
+#   flight, and is compared with the recording for half a second. Protocol, test flights and baselines: Busetto et al.
+#   2025, arXiv 2512.14450. Results and limits: docs/dev/realism/real-flights.md.
+#
+#   python simulate.py --scenario scenarios/realism/real_flights.yaml                        # about 6 minutes on 3 cores
+#   python simulate.py --scenario scenarios/realism/real_flights.yaml --engines mujoco --flights_stride 20     # a quick look
+# The first run downloads about 50 MB into results/real_flights/. The recordings have no licence: never pass them on.
+# Outputs (output_folder): real_flights.md, real_flights.json, real_flights.png.
+#
+# The drone is the drone file alone. Only the mass is given here: it is the weighed mass of the drone that flew, with its
+# two decks (paper, section 4.1). Nothing was fitted to the test flights; a case with `fit` reads the named settings from
+# the benchmark's training flights.
+# Case keys: name; about; set {setting: value}; fit [settings]; attitude simulated (default) | held | recorded;
+#   commands true: the logged motor commands go in instead of the measured rotor speeds; stride: every n-th window.
+
+task: real_flights
+drone: crazyflie_brushless
+drone_mass: 0.045
+rotor_max_thrust: 0.29        # the data sheet's 30 g instead of the firmware's limit, so that no recorded speed is cut off
+cage: none
+realism: full
+structure: rigid
+sensing: truth
+wind: "off"
+actuator_effects: [rotor_inertia]       # the rotor speeds are measured, so nothing between command and speed is simulated
+aero_effects: [inflow, vrs, rotor_drag, ground, body_drag]
+freq: 100                     # the recordings' rate
+physics_hz: 500               # 1000 changes no error by more than 0.3 %
+hover_ctrl_freq: 50
+log_rate: 50
+jet_max_delay: 0.002
+layers: [none]
+
+flights_cases:
+  # ------------------------------------------------------------ all windows, to compare with the paper
+  - name: as it is
+    about: the whole simulator
+  - name: turn rate held
+    about: "the benchmark's own simplification: the turn rate stays what it was"
+    attitude: held
+  # ------------------------------------------------------------ forces only: the recorded attitude is given
+  - {name: attitude given, about: "only the forces are predicted", attitude: recorded, stride: 10}
+  - name: attitude given, no drag
+    about: "without drag of the rotors and the frame"
+    attitude: recorded
+    set: {aero_effects: [inflow, vrs, ground]}
+    stride: 10
+  - name: attitude given, no inflow
+    about: "thrust does not depend on the airspeed"
+    attitude: recorded
+    set: {aero_effects: [rotor_drag, ground, body_drag]}
+    stride: 10
+  - name: attitude given, thrust fitted
+    about: "thrust per squared rotor speed from the training flights"
+    attitude: recorded
+    fit: [rotor_kf]
+    stride: 10
+  - name: attitude given, from motor commands
+    about: "the simulator's motors turn the logged commands into rotor speeds"
+    attitude: recorded
+    commands: true
+    set: {actuator_effects: [motor_lag, rotor_inertia]}
+    stride: 10
+  - name: attitude given, commands without lag
+    about: "the same with motors that follow at once"
+    attitude: recorded
+    commands: true
+    stride: 10
+  # ------------------------------------------------------------ turning
+  - {name: no rotor inertia, about: "speeding up a rotor does not turn the drone", set: {actuator_effects: [none]}, stride: 10}
+  - name: larger inertia
+    about: "the published inertia of the drone with propeller guards (Gräfe 2026) instead of the bare one"
+    set: {drone_inertia: [3.3e-5, 3.6e-5, 5.9e-5]}
+    stride: 10
+  - {name: inertia fitted, about: "inertia from the training flights", fit: [drone_inertia], stride: 10}
+  - name: tilting moment fitted
+    about: "adds the moment by which air from the front lifts the nose, from the training flights"
+    fit: [aero_flap_k]
+    stride: 10
+  - name: tilting moment and inertia fitted
+    about: "both"
+    fit: [aero_flap_k, drone_inertia]
+    stride: 10
+  - name: everything fitted
+    about: "thrust, drag, inertia and tilting moment from the training flights"
+    fit: [rotor_kf, aero_rotor_drag_kd, drone_inertia, rotor_inertia_jr, aero_flap_k]
+    stride: 10

@@ -1,38 +1,27 @@
 """Help screens of the master script, built from the field registry.
 
-    python simulate.py -h               short: the common flags, then every field name by group
-    python simulate.py --help all       every field: flag, type, default, choices, explanation
-    python simulate.py --help WORD      fields whose name, group, explanation or choices contain WORD
-                                        (a group name such as `layout` shows that whole group)
+    python simulate.py -h               one screen: how to run, the essential settings, the groups
+    python simulate.py --help GROUP     every setting of one group, essential ones first
+    python simulate.py --help WORD      settings whose name, explanation or choices contain WORD
+    python simulate.py --help all       every setting
 
-docs/fields.html is the same reference, organised as the Simulate form, as a searchable page (written by `python -m modular_uav.config.master`).
+The Settings page of `--task replay` is the same reference in the browser.
 """
 import shutil
 import sys
 import textwrap
-from pathlib import Path
 
-from modular_uav.config.fields import FIELDS, GROUPS
+from modular_uav.config import rules
+from modular_uav.config.fields import BY_NAME, FIELDS, GROUPS, LEVELS
+from modular_uav.config.rules import value_text
 
-HTML_PATH = Path(__file__).resolve().parents[2] / "docs" / "fields.html"
-COMMON = ("sim", "gui", "cage", "layout", "size", "rows", "fill", "fractal", "tiling", "drone_scale", "include",
-          "failure", "circle", "live_plot", "plume", "plot")
-USAGE = "python simulate.py [--scenario FILE] [--print_config] [--FIELD VALUE ...]"
+USAGE = "python simulate.py [--scenario FILE] [--SETTING VALUE ...] [--print_config]"
+SCREEN = 100                                          # columns of the -h screen
 
 
 def _style():
     tty = sys.stdout.isatty()
     return (lambda s: f"\033[1m{s}\033[0m" if tty else s), (lambda s: f"\033[2m{s}\033[0m" if tty else s)
-
-
-def _value(v):
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if v is None:
-        return "null"
-    if isinstance(v, (list, tuple)):
-        return ",".join(str(x) for x in v)
-    return str(v)
 
 
 def _kind(f):
@@ -43,54 +32,89 @@ def _kind(f):
     return f.elem_type.__name__.upper() + ("[,...]" if f.kind == "list" else "")
 
 
+def default_text(f):
+    return value_text(f.default) + (f" {f.unit}" if f.unit and f.default is not None else "")
+
+
 def short():
     bold, dim = _style()
-    out = [f"usage: {USAGE}", "",
-           "Every field is a key in a scenario YAML and a flag of the same name: `size: 3` in a file is",
-           "`--size 3`. Precedence: flag > scenario file > default. Lists: --rows 2,1,2 or --rows 2 1 2.",
-           "", bold("Common"),
-           f"  {'--scenario FILE':22} scenario YAML, e.g. scenarios/dodeca/hexa6dof.yaml"]
-    by = {f.name: f for f in FIELDS}
-    for name in COMMON:
-        f = by[name]
-        first = f.help.split(". ")[0].split(": ")[0] if not f.choices else " | ".join(f.choices)
-        out.append(f"  {'--' + name:22} {textwrap.shorten(first, 58, placeholder='...')}  {dim('(' + _value(f.default) + ')')}")
-    out += ["", bold("All fields, by group") + "  (python simulate.py --help GROUP explains one group)"]
-    width = shutil.get_terminal_size((100, 24)).columns
-    for g in GROUPS:
-        names = " ".join(f.name for f in FIELDS if f.group == g)
-        out += textwrap.wrap(names, width - 2, initial_indent=f"  {g:11}", subsequent_indent=" " * 13)
-    out += ["", "More: --help all (every field explained), --help WORD (search), --print_config (merged",
-            "config as YAML), docs/fields.html (searchable page), scenarios/master.yaml (all defaults)."]
-    return "\n".join(out)
+    out = [f"usage: {USAGE}",
+           "  python simulate.py --scenario scenarios/box/3x3.yaml              fly a scenario file",
+           "  python simulate.py --scenario scenarios/box/3x3.yaml --size 4     change a setting of it",
+           "A setting has the same name in a file (size: 4) and as a flag (--size 4). The flag wins.",
+           bold("Essential settings") + "  (default)"]
+    for f in (f for f in FIELDS if f.level == "essential"):
+        default = f"({value_text(f.default)})"
+        first = f.help.split(". ")[0].rstrip(".") + (": " + ", ".join(f.choices) if f.choices else "")
+        first = textwrap.shorten(first, SCREEN - 21 - len(default), placeholder=" ...").removesuffix(": ...")
+        out.append(f"  {'--' + f.name:18}{first} {dim(default)}")
+    out += ["", bold("All settings, by group") + "  (number of settings)"]
+    cells = [f"{g:12}{title} ({sum(f.group == g for f in FIELDS)})" for g, (title, _) in GROUPS.items()]
+    half = (len(cells) + 1) // 2
+    wide = max(map(len, cells[:half])) + 3
+    out += [f"  {a:{wide}}{b}".rstrip() for a, b in zip(cells[:half], cells[half:] + [""])]
+    return "\n".join([*out, "",
+                      f"  {'--help GROUP':18}explain the settings of one group, for example --help mission",
+                      f"  {'--help WORD':18}find settings by word, for example --help battery",
+                      f"  {'--help all':18}explain every setting; --task replay has a page to search them",
+                      f"  {'--print_config':18}show the settings a run would use, without running it"])
+
+
+def _entry(f, width, known=()):
+    """One setting: flag, type and default, then the explanation and when it has an effect. known: conditions already
+    said for the whole group."""
+    bold, dim = _style()
+    out = textwrap.wrap(f"--{f.name} {_kind(f)}  default {default_text(f)}", width - 2, initial_indent="  ",
+                        subsequent_indent="      ", break_long_words=False, break_on_hyphens=False)
+    out[0] = out[0].replace(f"--{f.name}", bold(f"--{f.name}"), 1)
+    out += textwrap.wrap(f.help, width - 6, initial_indent="      ", subsequent_indent="      ")
+    if when := [p for p in rules.parts(f.when) if p not in known]:
+        out += [dim(x) for x in textwrap.wrap(f"Used only with {rules.text({'all': when})}.", width - 6,
+                                              initial_indent="      ", subsequent_indent="      ")]
+    return out
 
 
 def full(fields=None):
-    """Every field (or the given ones), grouped: flag and type, default and cages, then the explanation."""
-    bold, dim = _style()
+    """Every setting (or the given ones) by group, essential ones first."""
+    bold, _ = _style()
     width = min(shutil.get_terminal_size((100, 24)).columns, 110)
     fields = FIELDS if fields is None else fields
     out = []
-    for g, title in GROUPS.items():
+    for g, (title, about) in GROUPS.items():
         fs = [f for f in fields if f.group == g]
         if not fs:
             continue
         out += ["", bold(f"{g}: {title}")]
-        for f in fs:
-            meta = f"default {_value(f.default)}" + (f", {'/'.join(f.cages)} only" if f.cages else "")
-            out.append(f"  {bold('--' + f.name)} {_kind(f)}  {dim(meta)}")
-            out += textwrap.wrap(f.help, width - 6, initial_indent="      ", subsequent_indent="      ")
+        known = []
+        if len(fs) == sum(f.group == g for f in FIELDS):          # the whole group: introduce it
+            first, *rest = (rules.parts(f.when) for f in fs)
+            known = [p for p in first if all(p in r for r in rest)]
+            out += textwrap.wrap(about, width - 2, initial_indent="  ", subsequent_indent="  ")
+            if known:
+                out.append(f"  Used only with {rules.text({'all': known})}.")
+        for level in LEVELS:
+            here = [f for f in fs if f.level == level]
+            if here:
+                out += ["", f" {level.capitalize()}"]
+            for f in here:
+                out += _entry(f, width, known)
     return "\n".join(out[1:])
 
 
 def search(word):
-    w = word.lower()
+    w = word.lower().removeprefix("--")
     if w in GROUPS:
-        return full([f for f in FIELDS if f.group == w])
-    hits = [f for f in FIELDS if w in " ".join([f.name, f.group, f.help, *f.choices, *f.cages]).lower()]
+        extra = [f for f in FIELDS if f.name == w and f.group != w]      # `wind` is a group and a setting
+        return full([f for f in FIELDS if f.group == w or f in extra])
+    hits = [f for f in FIELDS if w in " ".join([f.name, f.help, *f.choices, *f.cages]).lower()]
+    if w in BY_NAME:
+        others = ", ".join(f.name for f in hits if f.name != w)
+        more = textwrap.wrap(f"Also about {w}: {others}.", SCREEN - 2, break_on_hyphens=False) if others else []
+        source = textwrap.wrap("Details: " + BY_NAME[w].source.replace("*", "").replace("`", ""), SCREEN - 2, break_on_hyphens=False) if BY_NAME[w].source else []
+        return "\n".join([full([BY_NAME[w]]), "", *source, *more])
     if not hits:
-        return f"No field matches {word!r}. Try --help all, or a group: {', '.join(GROUPS)}."
-    return f"{len(hits)} field(s) match {word!r}\n\n" + full(hits)
+        return f"No setting matches {word!r}. Try another word, --help all, or a group: {', '.join(GROUPS)}."
+    return f"{len(hits)} setting(s) match {word!r}\n\n" + full(hits)
 
 
 def show(argv):
@@ -102,12 +126,3 @@ def show(argv):
             return True
     return False
 
-
-def html():
-    """docs/fields.html: the Simulate form's sections as a static reference page (config/fields_doc.py)."""
-    from modular_uav.config import fields_doc
-    nav, body = fields_doc.body()
-    return PAGE.replace("<!--NAV-->", nav).replace("<!--BODY-->", body).replace("<!--COUNT-->", str(len(FIELDS)))
-
-
-PAGE = (Path(__file__).with_name("fields_page.html")).read_text()

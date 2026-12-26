@@ -1,0 +1,22 @@
+# box/path: Four modules in a square fly a path of five points: out, around a corner, up, and back over the place where they docked.
+# Mission: dock in the air, hover, fly through `waypoints`, land below the last one. The front follows the way.
+#   Each point is x, y and height in metres; x and y count from the place where the structure docked.
+#   With path_pause: 1.0 it flies straight from point to point and waits a second at each.
+#
+#   python simulate.py --scenario scenarios/box/path.yaml
+#   python simulate.py --scenario scenarios/box/path.yaml --path_pause 1 --path_speed 0.8
+#   python simulate.py --scenario scenarios/box/path.yaml --waypoints 1,0,1.5 1,1,1.5
+# Any field of scenarios/master.yaml can be added here or overridden with a flag of the same name.
+# Exit code 0 means every self-check passed.
+
+task: dock
+cage: box
+layout: square
+size: 2
+waypoints:
+  - [1.0, 0.0, 1.0]
+  - [1.5, 1.0, 1.2]
+  - [0.5, 1.5, 1.6]
+  - [-0.5, 0.8, 1.6]
+  - [0.0, 0.0, 1.2]
+path_heading: along

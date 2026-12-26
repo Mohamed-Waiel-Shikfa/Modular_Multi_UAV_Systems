@@ -1,4 +1,4 @@
-"""task: ablation. Which realism effects make the most difference (spec section 10, goal G6).
+"""task: ablation. Which realism effects make the most difference.
 
     python simulate.py --scenario scenarios/realism/ablation.yaml
     python simulate.py --scenario scenarios/realism/ablation.yaml --ablation_seeds 3 --aero analytic
@@ -13,37 +13,39 @@ seed in every variant, so each named random stream draws the same numbers and de
   -noise     full without the noise sources the scorecard's "physics only" rerun removes (tasks/scorecard.QUIET:
              thrust noise; IMU noise, bias and scale; positioning noise and bias)
 Comparisons (per seed): leave-one-out full - (-e); add-one-in (+e) - none; noise full - (-noise), the
-noise-driven share (spec anti-goal 1); realism (whole layer) full - ideal; realism plumbing none - ideal.
-Metrics: benchmarks/flight_metrics.py, from each run's true-state flight log (240 Hz) and summary JSON.
+noise-driven share; realism (whole layer) full - ideal; realism plumbing none - ideal.
+Metrics: evidence/flight_metrics.py, from each run's true-state flight log (240 Hz) and summary JSON.
 Normalisation: |delta| / scale(scenario, metric), scale = max(|mean full|, |ideal|, FLOORS[metric]): a fraction of
 the metric's own size, comparable across metrics (the floor keeps numerically-zero metrics from inflating). Per effect and metric: mean normalised |delta| over seeds x scenarios with a
 95% t-interval; composite = mean over metrics, per (scenario, seed), then the same statistics. Ranked by the
 mean of the available composites (leave-one-out, add-one-in).
-Runs go through the ensemble (benchmarks/ensemble.py, cpu.json). Each run's log is reduced to metrics as it
+Runs go through the ensemble (evidence/ensemble.py, cpu.json). Each run's log is reduced to metrics as it
 finishes; logs are kept for the first seed only (disk). Outputs (output_folder): ablation.json, ablation.md,
 ablation_ranked.png, ablation_heatmap_loo.png, ablation_heatmap_aoi.png.
 """
 import json
 import math
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
 
-from modular_uav.benchmarks import flight_metrics as fm
+from modular_uav import sims
 from modular_uav.config.fields import EFFECTS, MODEL_DEFAULTS
-from modular_uav.config.loader import scenario_file
+from modular_uav.evidence import flight_metrics as fm
+from modular_uav.tasks.gate import VARIANT_OVERLAYS
 from modular_uav.tasks.scorecard import QUIET
 from modular_uav.utils.run_summary import plain
 
 EFFECT_FIELD = {name: field for field, names in EFFECTS.items() for name in names}
 EXTRA = ("wind", "weld_break")           # physical switches outside the effect lists (wind, bushing_break)
 METRICS = ("tracking_rmse_mm", "hover_jitter_mm", "pos_psd_mm2", "att_psd_deg2", "motor_cmd_cv", "dock_time_s",
-           "snap_success", "peak_downwash_N", "checks_pass", "wall_s")
+           "snap_success", "checks_pass", "wall_s")
 # Resolution floor of each metric's scale: differences of quantities that are numerically zero in both references
 # (e.g. the attitude PSD of a perfectly upright ideal hover, ~1e-29 deg^2) must not read as large relative changes.
 FLOORS = dict(tracking_rmse_mm=0.1, hover_jitter_mm=0.01, pos_psd_mm2=1e-4, att_psd_deg2=1e-4, motor_cmd_cv=1e-4,
-              dock_time_s=0.01, snap_success=1.0, peak_downwash_N=1e-3, checks_pass=1.0, wall_s=0.01)
+              dock_time_s=0.01, snap_success=1.0, checks_pass=1.0, wall_s=0.01)
 
 
 def switches(effs):
@@ -52,6 +54,14 @@ def switches(effs):
     out = {e: ({EFFECT_FIELD[e]: [e]}, {EFFECT_FIELD[e]: ["-" + e]}) for e in effs if e in EFFECT_FIELD}
     out.update(wind=({"wind": "ou"}, {"wind": "off"}), weld_break=({"bushing_break": True}, {"bushing_break": False}))
     return {e: out[e] for e in effs if e in out}
+
+
+def flown(name):
+    """(file, what its mission adds) of an entry of ablation_scenarios: scenarios/box/3x3.yaml:fail"""
+    path, _, variant = name.partition(":")
+    if variant and variant not in VARIANT_OVERLAYS:
+        sys.exit(f"config error: ablation_scenarios: {name}: behind the colon stands one of {', '.join(VARIANT_OVERLAYS)}")
+    return Path(path), VARIANT_OVERLAYS[variant or "base"]
 
 
 def design(effs, seeds, scenarios):
@@ -166,7 +176,7 @@ def markdown(agg, cfg, skipped, ens, values):
            "`realism` compares full with `realism: ideal`; `realism plumbing` compares every effect off with "
            "ideal (rates, estimator path and engine hygiene alone); `noise` drops the noise sources of the "
            "scorecard's physics-only rerun, so its row is the noise-driven share and the others are the "
-           "physics (spec anti-goal 1).\n\n",
+           "physics.\n\n",
            "## Ranking\n\n| Rank | Effect | Field | Score | LOO composite | AOI composite |\n|---|---|---|---|---|---|\n"]
     for i, r in enumerate(agg["ranking"], 1):
         out.append(f"| {i} | {r['label']} | `{r['effect']}` | {r['score']:.3f} | {_cell(r['composite'].get('loo'))} | "
@@ -187,18 +197,19 @@ def markdown(agg, cfg, skipped, ens, values):
                f"(sum of run times {ens['serial_sum_s']:.0f} s), mean CPU busy {ens['mean_busy_pct']:.0f}% of "
                f"{ens['hardware_threads']} threads (`runs/cpu.json`). {ens['failed']} runs exited non-zero (failed "
                "checks count as data: `checks_pass`).\n\nFigures: `ablation_ranked.png`, `ablation_heatmap_loo.png`, "
-               "`ablation_heatmap_aoi.png`. Metric definitions: `modular_uav/benchmarks/flight_metrics.py`.\n")
+               "`ablation_heatmap_aoi.png`. Metric definitions: `modular_uav/evidence/flight_metrics.py`.\n")
     return "".join(out)
 
 
 def run(cfg):
-    from modular_uav.benchmarks import evidence_plots as plots
-    from modular_uav.benchmarks.ensemble import forwarded, run_many
+    from modular_uav.evidence import plots
+    from modular_uav.evidence.ensemble import forwarded, run_many
+    sims.require(cfg.ablation_backend)
     out = Path(cfg.output_folder)
     out.mkdir(parents=True, exist_ok=True)
     effs = [*EFFECT_FIELD, *EXTRA]
     labels = {name: name.replace("_", " ") for name in [*effs, "noise"]}
-    scen = [s for s in cfg.ablation_scenarios if scenario_file(s).is_file()]
+    scen = [s for s in cfg.ablation_scenarios if flown(s)[0].is_file()]
     skipped = [s for s in cfg.ablation_scenarios if s not in scen]
     seeds = [(cfg.seed or 0) + i for i in range(cfg.ablation_seeds)]
     runs = design(effs, seeds, scen)
@@ -207,10 +218,11 @@ def run(cfg):
     base = forwarded(cfg)
     specs = []
     for r in runs:
-        stem = Path(r["scenario"]).with_suffix("").as_posix().removeprefix("scenarios/").replace("/", "_")
+        path, mission = flown(r["scenario"])
+        stem = r["scenario"].removeprefix("scenarios/").replace(".yaml", "").translate(str.maketrans("/:", "__"))
         tag = r["variant"] if r["seed"] is None else f"{r['variant']}_s{r['seed']}"
-        specs.append(dict(name=f"{stem}/{tag}", scenario=r["scenario"], sim=cfg.ablation_backend,
-                          overrides={**base, **r["overrides"], **({} if r["seed"] is None else {"seed": r["seed"]}),
+        specs.append(dict(name=f"{stem}/{tag}", scenario=path.as_posix(), sim=cfg.ablation_backend,
+                          overrides={**base, **mission, **r["overrides"], **({} if r["seed"] is None else {"seed": r["seed"]}),
                                      "save_log": True, "log_rate": 240},
                           out=str(out / "runs" / stem / tag), timeout=cfg.ensemble_timeout))
 
@@ -224,7 +236,7 @@ def run(cfg):
         return m
 
     res = run_many(specs, cfg.ensemble_workers, out / "runs", cfg.ensemble_peak_rss_mb,
-                   cfg.ensemble_mem_reserve_mb, on_done=reduce)
+                   cfg.ensemble_mem_reserve_mb, on_done=reduce, reuse=cfg.ensemble_reuse, limit_min=cfg.ensemble_limit)
     rows = [dict(scenario=r["scenario"], variant=r["variant"], seed=r["seed"],
                  metrics=s["derived"] if "error" not in s["derived"] else {}, exit_code=s["exit_code"],
                  wall_s=s["wall_s"], out=s["out"]) for r, s in zip(runs, res)]

@@ -1,0 +1,343 @@
+# crazyflie.yaml: the Crazyflie 2.x with brushed motors, the drone every module carries unless `drone` says otherwise.
+#
+# What it is: every number that describes this drone, each with its unit and its source. The names are settings, so any
+#   of them can also be set in a scenario file or with a flag of the same name. A flag beats the scenario, the scenario
+#   beats this file. `python simulate.py --help drone` explains what each one does.
+# How to use it: do not edit it to describe another drone. Copy it, change the numbers, and fly it with
+#   `python simulate.py --drone path/to/yours.yaml`. docs/drones.md explains how to measure each value.
+# The first word of a source says how far to trust it:
+#   Measured, Data sheet, Firmware (the drone's own code), Derived (computed from one of these), Estimated (nobody
+#   measured it), Copied (taken from another drone).
+# Units are SI, but rotor speeds in rotor_kf and rotor_km are in RPM (turns per minute), as on a thrust stand.
+# Body frame: x forward, y left, z up, origin at the centre of mass.
+
+name: Crazyflie 2.x
+kind: palm
+
+# ------------------------------------------------------------------------------ frame, mass, inertia
+drone_mass:
+  value: 0.027
+  unit: kg
+  source: >-
+    Data sheet. Take-off weight of the Crazyflie 2.1 with its battery (Bitcraze), without cage or decks.
+drone_inertia:
+  value: [1.4e-5, 1.4e-5, 2.17e-5]
+  unit: kg m^2
+  source: >-
+    Measured. Luis and Le Ny 2016 (arXiv 1608.05786, Table 2.3.1: 1.395e-5, 1.436e-5, 2.173e-5, taken from an earlier
+    study), rounded by gym-pybullet-drones (Panerati 2021). Other published values span 1.2e-5 to 2.4e-5 for x and y and
+    2.2e-5 to 3.2e-5 for z (Eschmann 2024, Table II).
+drone_arm:
+  value: 0.046
+  unit: m
+  source: >-
+    Data sheet. Half of the 92 mm from motor to motor, and ARM_LENGTH in crazyflie-firmware platform_defaults_cf2.h.
+    gym-pybullet-drones uses 0.0397.
+body_radius:
+  value: 0.06
+  unit: m
+  source: >-
+    Estimated. Collision cylinder of gym-pybullet-drones' cf2x.urdf.
+body_height:
+  value: 0.029
+  unit: m
+  source: >-
+    Data sheet. Height of the Crazyflie 2.1 (Bitcraze).
+
+# ------------------------------------------------------------------------------ propellers
+prop_radius:
+  value: 0.0231348
+  unit: m
+  source: >-
+    Measured. Luis and Le Ny 2016, Table 2.3.1. fitted_ground and fitted_downwash were fitted with this value; the mesh
+    has 0.0230.
+rotor_kf:
+  value: 3.16e-10
+  unit: N/RPM^2
+  source: >-
+    Measured. Luis and Le Ny 2016 (3.1582e-10, from a thrust coefficient of 0.2025 measured on the propeller of the
+    Crazyflie 1.0), as shipped by gym-pybullet-drones.
+rotor_km:
+  value: 7.94e-12
+  unit: N m/RPM^2
+  source: >-
+    Measured. Luis and Le Ny 2016 (7.9379e-12), as shipped by gym-pybullet-drones. *Unverified* and probably too
+    large: it makes the torque 0.025 m times the thrust, where the firmware has 0.0070 to 0.0074 m and Crazyflow 2026
+    measured 0.0059 to 0.0074 m on a load cell (docs/dev/realism/actuators.md, open items).
+rotor_max_thrust:
+  value: 0.148989375
+  unit: N
+  source: >-
+    Derived. A quarter of 2.25 times the weight of the bare drone, the thrust to weight of gym-pybullet-drones. The
+    firmware limits a motor to 0.12 N.
+rotor_inertia_jr:
+  value: 3.452e-8
+  unit: kg m^2
+  source: >-
+    Measured. Propeller and motor rotor at k = 1, x k^5 (Crazyflow 2026, cf2x_L250 prop_inertia). derived check: 0.3 g
+    propeller (Bitcraze 47-17 page) as a tapered blade m R^2 / 6 at R = 23.1 mm, 2.7e-8, plus a 0.9 g coreless rotor at
+    3 mm, 0.8e-8 (*unverified*).
+imbalance_mue:
+  value: 2.25e-8
+  unit: kg m
+  source: >-
+    Estimated. Imbalance mass x eccentricity per rotor at k = 1, x k^4. identified: in-hover accelerometer std about
+    3 m/s^2 per horizontal axis for a 30 g module (AirSim MPU6000 model, one hover dataset; not Crazyflie-specific,
+    *unverified*).
+
+# ------------------------------------------------------------------------------ motors and their driver
+motor_thrust_coeffs:
+  value: [-5.4467e-3, 3.7476e-2, -7.4398e-3, 3.3053e-3]
+  unit: N
+  source: >-
+    Measured. Steady thrust per motor c0 + c1 V + c2 V^2 + c3 V^3 of its voltage V = duty x v_bat at k = 1 (x k^3), the
+    firmware's form (platform_defaults_cf2.h). derived: fit to the PWM-to-thrust bench of Bitcraze 2015 (thrust from
+    its whole-vehicle thrust(rpm) fit / 4, V = PWM x supply voltage), within 2.8 % over 12.5-93.75 % PWM. The firmware's
+    own legacy-propeller fit (2021 stand) is about 20 % lower at hover.
+motor_power_coeffs:
+  value: [0.0500, 23.51, 4.589]
+  unit: W
+  source: >-
+    Measured. Electrical power per motor p0 + p1 T + p2 T^2 of its thrust T (N) at k = 1 (x k^3.5). derived: fit to the
+    Bitcraze 2015 bench (supply V x (current - idle) / 4), residual < 0.03 W.
+motor_tau_rise:
+  value: 0.072
+  unit: s
+  source: >-
+    Measured. Spin-up time constant at k = 1, x sqrt(k) when Froude-scaled (Eschmann 2024, arXiv 2404.07837, MAP
+    estimate for the Crazyflie; 0.073 s from Bitcraze's step response).
+motor_fall_coeff:
+  value: 5.0e-3
+  unit: 1/(rad/s)/s
+  source: >-
+    Derived. Spin-down d omega/dt = -c (omega^2 - omega_ss^2): the brushed driver cannot brake, rotor drag slows it;
+    about 63 ms linearised near hover; scale-free. derived: the Crazyflow 2026 (arXiv 2606.01478, cf2x_L250)
+    spin-down/spin-up ratio applied to Eschmann 2024's 72 ms spin-up (the earlier 2.646e-3, Crazyflow's rotor_dyn_coef
+    mapped at equal thrust, gave about 0.12 s and blocked docking); *unverified*.
+motor_slew_max:
+  value: 1.0e+5
+  unit: rad/s^2
+  source: >-
+    Estimated. Rotor acceleration limit at k = 1 (x 1/k). derived: stall torque about 3.5 mN m (full-thrust drag torque
+    1.04 mN m, firmware THRUST2TORQUE x 0.142 N, at an assumed 70 % of no-load speed) / rotor_inertia_jr; *unverified*.
+motor_noise_std:
+  value: 0.015
+  unit: null
+  source: >-
+    Estimated. Stationary 1-sigma relative thrust noise (*unverified*; the form's papers use 1-2 %).
+motor_noise_tau:
+  value: 0.03
+  unit: s
+  source: >-
+    Estimated. Correlation time of the thrust noise at k = 1, x sqrt(k) (*unverified*).
+pwm_bits:
+  value: 8
+  unit: null
+  source: >-
+    Firmware. Bits of the motor PWM (pulse-width modulation) timer (crazyflie-firmware motors.h, MOTORS_PWM_BITS 8).
+pwm_battery_compensation:
+  value: true
+  unit: null
+  source: >-
+    Firmware. Battery compensation: duty = V_needed / v_bat (crazyflie-firmware Kconfig ENABLE_THRUST_BAT_COMPENSATED,
+    default y). false: duty = V_needed / pwm_v_nominal.
+pwm_v_nominal:
+  value: 3.7
+  unit: V
+  source: >-
+    Data sheet. Nominal voltage of a one-cell LiPo battery: the supply the thrust-to-duty map assumes without battery
+    compensation, and the constant supply when the battery effect is off.
+
+# ------------------------------------------------------------------------------ battery
+battery_cells:
+  value: 1
+  unit: null
+  source: >-
+    Data sheet. Crazyflie 2.1 stock battery, 1S (Bitcraze). The open-circuit voltage of each cell is crazyflie-firmware
+    pm_stm32f4.c LiPoTypicalChargeCurve.
+battery_capacity_mah:
+  value: 250.0
+  unit: mAh
+  source: >-
+    Data sheet. At k = 1, x k^4 (derived) (Crazyflie 2.1 stock 1S LiPo, Bitcraze data sheet).
+battery_r0:
+  value: 0.11
+  unit: ohm
+  source: >-
+    Measured. Series resistance at k = 1, x k^-3.5. derived: battery_r0 + battery_r1 = 0.163 ohm, the slope of the
+    Bitcraze 2015 bench (4.03 V at no load, 3.30 V at 4.44 A); the split is *unverified*.
+battery_r1:
+  value: 0.053
+  unit: ohm
+  source: >-
+    Measured. RC-branch (resistor-capacitor) resistance at k = 1, x k^-3.5 (see battery_r0; split *unverified*).
+battery_tau1:
+  value: 1.0
+  unit: s
+  source: >-
+    Estimated. RC-branch time constant at k = 1, x sqrt(k); short of the bench's 4 s holds, so the bench sees r0 + r1
+    (*unverified*).
+battery_idle_current:
+  value: 0.24
+  unit: A
+  source: >-
+    Measured. Electronics current at k = 1, x k^3.5 (Bitcraze 2015 bench, 0 % PWM row).
+
+# ------------------------------------------------------------------------------ differences between units
+spread_mass:
+  value: 0.02
+  unit: null
+  source: >-
+    Estimated. Relative 1-sigma module mass spread, emulated as a force (the engine mass stays nominal) (*unverified*).
+spread_com_mm:
+  value: 1.0
+  unit: mm
+  source: >-
+    Estimated. At k = 1 (x k), 1-sigma centre-of-mass offset per horizontal axis, emulated as a torque (*unverified*).
+spread_kf:
+  value: 0.05
+  unit: null
+  source: >-
+    Estimated. Relative 1-sigma spread of each motor's thrust coefficient (*unverified*).
+spread_km:
+  value: 0.05
+  unit: null
+  source: >-
+    Estimated. Relative 1-sigma spread of each motor's torque coefficient (*unverified*).
+spread_tilt_deg:
+  value: 1.0
+  unit: deg
+  source: >-
+    Estimated. 1-sigma tilt of each rotor axis about each body horizontal axis (*unverified*).
+
+# ------------------------------------------------------------------------------ air
+aero_blade_slope:
+  value: 0.156
+  unit: null
+  source: >-
+    Measured. b = sigma a / 4 of the blade-element thrust model (one parameter; theta follows from hover). identified:
+    Kiran 2025 stacked pair, lower module at dz = 13 cm keeps 65% (docs/dev/realism/aero.md); physically plausible for
+    the CF 2.x prop (sigma ~ 0.12-0.15, a ~ 4.5-5 per rad at Re ~ 1e4, derived, *unverified*).
+aero_rotor_drag_kd:
+  value: 1.025e-6
+  unit: kg/rad
+  source: >-
+    Estimated. Rotor drag coefficient k_d at k = 1, x k^3 (RotorPy crazyflie_params.py, Folk 2023; *unverified*: RotorPy
+    calls its drag values partly made up).
+aero_flap_k:
+  value: 0.0
+  unit: kg m/rad
+  source: >-
+    Estimated. Flapping-moment coefficient k_flap at k = 1, x k^4 (RotorPy crazyflie_params.py, Folk 2023: 0 for the
+    Crazyflie).
+drag_frame_cd:
+  value: 1.18
+  unit: null
+  source: >-
+    Estimated. Frame drag coefficient (flat plate; Jain 2019).
+drag_frame_area:
+  value: [4.0e-4, 4.0e-4, 1.2e-3]
+  unit: m^2
+  source: >-
+    Estimated. Frame projected areas along body x, y, z at k = 1, x k^2 (derived: ~35 × 12 mm side, ~35 × 35 mm top of a
+    CF 2.x body; *unverified*).
+ground_spacing:
+  value: 3.9
+  unit: null
+  source: >-
+    Measured. Rotor distance / rotor radius in the Sanchez-Cuevas model (Carter 2021: l = 90 mm, r = 23 mm).
+jet_length:
+  value: 0.0325
+  unit: m
+  source: >-
+    Measured. Jet length scale l at k = 1, x k: Crazyflie body centre to motor (Kiran 2025).
+fitted_ground:
+  value: 11.36859
+  unit: null
+  source: >-
+    Measured. Ground effect coefficient after Shi et al. 2019, as shipped by gym-pybullet-drones.
+fitted_drag:
+  value: [9.1785e-7, 9.1785e-7, 10.311e-7]
+  unit: kg/rad
+  source: >-
+    Measured. Drag per rotor speed and airspeed along body x, y, z (Förster 2015, as shipped by gym-pybullet-drones).
+fitted_downwash:
+  value: [2267.18, 0.16, -0.11, 0.0397]
+  unit: null
+  source: >-
+    Measured. The first three were fitted by S. Zhou at the Dynamic Systems Lab, as shipped by gym-pybullet-drones. The
+    narrowest width, in m, is our choice and not a fit: a jet is at least as wide as the rotors that make it.
+
+# ------------------------------------------------------------------------------ motion sensor (IMU): Bosch BMI088
+imu_gyro_noise_density:
+  value: 2.4e-4
+  unit: rad/s/sqrt(Hz)
+  source: >-
+    Data sheet. Gyro white noise; discretised sigma_d = density sqrt(physics_hz) (Bosch BMI088 flyer 2018, 0.014
+    deg/s/sqrt(Hz)).
+imu_acc_noise_density:
+  value: 2.3e-3
+  unit: m/s^2/sqrt(Hz)
+  source: >-
+    Data sheet. Accelerometer white noise (Bosch BMI088 flyer 2018). The data sheet, BST-BMI088-DS000 revision 1.9, gives
+    1.6e-3 for x and y and 1.9e-3 for z in the range of 3 g, and the firmware uses 24 g.
+imu_gyro_bias_walk:
+  value: 3.8785e-5
+  unit: rad/s^2/sqrt(Hz)
+  source: >-
+    Estimated. Gyro bias random walk (RotorS ADIS16448 default, Furrer 2016; conservative reference, no BMI088 figure).
+imu_acc_bias_walk:
+  value: 6.0e-3
+  unit: m/s^3/sqrt(Hz)
+  source: >-
+    Estimated. Accelerometer bias random walk (RotorS ADIS16448 default, Furrer 2016; conservative reference).
+imu_gyro_bias0:
+  value: 3.4e-4
+  unit: rad/s
+  source: >-
+    Derived. 1-sigma residual gyro bias after the firmware's start-up calibration (derived: the firmware averages 512
+    samples at 1 kHz, sensors_bmi088_bmp3xx.c, so the residual is 2.4e-4 sqrt(1000/512)).
+imu_acc_bias0:
+  value: 0.196
+  unit: m/s^2
+  source: >-
+    Data sheet. 1-sigma accelerometer turn-on bias per axis, before the firmware's 1 g magnitude calibration: the zero-g
+    offset of the BMI088, 20 mg (Bosch BST-BMI088-DS000, revision 1.9).
+imu_scale_std:
+  value: 0.01
+  unit: null
+  source: >-
+    Data sheet. 1-sigma scale-factor error per axis: the sensitivity tolerance of the BMI088's gyro, 1 % (Bosch
+    BST-BMI088-DS000, revision 1.9).
+imu_misalign_std:
+  value: 0.01
+  unit: rad
+  source: >-
+    Data sheet. 1-sigma axis misalignment: the cross-axis sensitivity of the BMI088, 1 % for its gyro and 0.5 % for its
+    accelerometer (Bosch BST-BMI088-DS000, revision 1.9).
+imu_gyro_range_dps:
+  value: 2000.0
+  unit: deg/s
+  source: >-
+    Firmware. Gyro full scale (sensors_bmi088_bmp3xx.c: BMI088_GYRO_RANGE_2000_DPS).
+imu_acc_range_g:
+  value: 24.0
+  unit: g
+  source: >-
+    Firmware. Accelerometer full scale (sensors_bmi088_bmp3xx.c: BMI088_ACCEL_RANGE_24G).
+imu_bits:
+  value: 16
+  unit: null
+  source: >-
+    Firmware. ADC (analogue-to-digital converter) word length; LSB = 2 range / 2^bits (int16 registers,
+    sensors_bmi088_bmp3xx.c).
+imu_gyro_lpf_hz:
+  value: 80.0
+  unit: Hz
+  source: >-
+    Firmware. Gyro low-pass cut-off (GYRO_LPF_CUTOFF_FREQ, sensors_bmi088_bmp3xx.c).
+imu_acc_lpf_hz:
+  value: 30.0
+  unit: Hz
+  source: >-
+    Firmware. Accelerometer low-pass cut-off (ACCEL_LPF_CUTOFF_FREQ, sensors_bmi088_bmp3xx.c).

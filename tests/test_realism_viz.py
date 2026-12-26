@@ -1,4 +1,5 @@
 """Visualisation (Task 6): wake smoke, replay export round trip, the replay server."""
+import base64
 import json
 import subprocess
 import sys
@@ -199,11 +200,12 @@ def test_layers_none_writes_nothing_and_physics_is_unchanged(tmp_path, default_r
     (a,), (b,) = tmp_path.glob("save-flight-*.npy"), default_run.glob("save-flight-*.npy")
     with np.load(a) as x, np.load(b) as y:
         assert np.array_equal(x["states"], y["states"]) and np.array_equal(x["controls"], y["controls"])
-    from modular_uav.config.loader import load, recorded_layers
+    from modular_uav.config.loader import load
+    from modular_uav.config.resolve import recorded_layers
     assert recorded_layers(load(["--layers", "rotors"])) == ("core", "rotors")
-    assert recorded_layers(load(["--task", "benchmark"])) == ()
-    assert recorded_layers(load(["--task", "scalability", "--layers", "welds"])) == ("core", "welds")
-    from modular_uav.benchmarks.ensemble import cli_args
+    assert recorded_layers(load(["--task", "physics_benchmark"])) == ()
+    assert recorded_layers(load(["--task", "physics_benchmark", "--layers", "welds"])) == ("core", "welds")
+    from modular_uav.evidence.ensemble import cli_args
     assert " --layers none" in " ".join(cli_args(dict(out="o")))
     assert "--layers none" not in " ".join(cli_args(dict(out="o", overrides={"layers": ["-smoke"]})))
 
@@ -248,19 +250,33 @@ def test_replay_serves_index_and_runs(tmp_path):
         server.server_close()
 
 
-def test_air_state_adds_thrust_change_and_rotor_loads():
-    """Under realism the aero arrow = aero_force + sum_r (thrust - kf omega^2) axis_r + sum_r rotor_force."""
-    from modular_uav.viz.smoke import air_state
+def test_air_force_is_what_the_air_adds_to_isolated_rotors():
+    """body air + sum_r (thrust - still thrust) axis_r + sum_r rotor drag."""
+    from modular_uav.physics.result import StepResult
     rotors, axes, _ = hover_module()
-    kf, omega = np.full((1, 4), 2e-8), np.full((1, 4), 2000.0)            # isolated thrust 0.08 N per rotor
-    viz = {"thrust": np.full((1, 4), 0.07), "axes": axes, "rotor_pos": rotors, "aero_force": np.array([[0.01, 0, 0]]),
-           "velocity_at": None, "omega": omega, "kf": kf, "rotor_force": np.tile([0.0, 0.001, 0.0], (1, 4, 1))}
-    drone = SimpleNamespace(PROP_RADIUS=CF_R, M=0.04, G=9.8, ROTORS=rotors[0, :, :2], KF=0, MAX_RPM=0)
-    sim = SimpleNamespace(kinds=[0], mtypes={0: SimpleNamespace(scale=1.0)}, drone=lambda i: drone,
-                          realism=SimpleNamespace(viz=viz))
-    assert np.allclose(air_state(sim, np.zeros((1, 4)))["aero"], [[0.01, 0.004, 4 * (0.07 - 0.08)]])
-    del viz["omega"], viz["kf"], viz["rotor_force"]                       # older layer: aero_force only
-    assert np.allclose(air_state(sim, np.zeros((1, 4)))["aero"], [[0.01, 0, 0]])
+    blank = np.zeros((1, 4))
+    r = StepResult(command=blank, rpm=blank, rotor_pos=rotors, axes=axes, thrust=np.full((1, 4), 0.07),
+                   still_thrust=np.full((1, 4), 0.08), yaw=blank, rotor_force=axes, body_air=np.array([[0.01, 0, 0]]),
+                   wrench=np.zeros((1, 6)), rotor_drag=np.tile([0.0, 0.001, 0.0], (1, 4, 1)))
+    assert np.allclose(r.air_force, [[0.01, 0.004, 4 * (0.07 - 0.08)]])
+    r.rotor_drag = None
+    assert np.allclose(r.air_force, [[0.01, 0, -0.04]])
+    r.add(np.ones((1, 6)), np.array([[0, 0, 0.04]]))
+    assert np.allclose(r.air_force, [[0.01, 0, 0]]) and (r.wrench == 1).all()
+
+
+@pytest.mark.parametrize("air", [["--aero", "analytic"], ["--aero", "navier_stokes"],
+                                 ["--aero", "regularised", "--wind", "mean"]])
+@pytest.mark.parametrize("realism", ["ideal", "full"])
+def test_every_air_field_is_recorded_from_the_first_frame(air, realism, tmp_path):
+    """Before the first physics step the recorder already samples the air (it used to crash with wind or
+    Navier-Stokes beside a measured model)."""
+    from modular_uav.config.loader import load
+    from modular_uav.tasks import run
+    run(load(["--task", "hover", "--realism", realism, *air, "--hover_duration", "0.05", "--layers", "flow",
+              "--output_folder", str(tmp_path)]))
+    man = json.loads((tmp_path / "replay.json").read_text())
+    assert "flow" in man["layers"] and man["frames"] >= 2
 
 
 def fake_run(folder, scenario, n=2, frames=3, sim="mujoco", realism="full", summary=None, layers=("core", "rotors")):
@@ -283,12 +299,11 @@ def fake_run(folder, scenario, n=2, frames=3, sim="mujoco", realism="full", summ
 
 
 def test_gallery_index_lists_nested_runs(tmp_path):
-    """Runs at any depth, with family, backend, realism, size, layers, pass/fail from summary.json and the
-    top-view schematic from the last frame's poses; non-run folders are ignored."""
+    """Runs at any depth, with their structure, engine, realism, size and result; other folders are ignored."""
     from modular_uav.viz import gallery
-    fake_run(tmp_path / "a" / "b" / "full", "scenarios/tetra/4/base.yaml",
+    fake_run(tmp_path / "a" / "b" / "full", "scenarios/tetra/4.yaml",
              summary={"exit_code": 0, "checks": {"snap": True, "hover": True}})
-    fake_run(tmp_path / "a" / "ideal", "scenarios/tetra/4/base.yaml", sim="pybullet", realism="ideal",
+    fake_run(tmp_path / "a" / "ideal", "scenarios/tetra/4.yaml", sim="pybullet", realism="ideal",
              summary={"exit_code": 1, "checks": {"snap": True, "hover": False}}, layers=("core",))
     fake_run(tmp_path / "c", "scenarios/hover/tetra.yaml", n=1)
     (tmp_path / "empty" / "x").mkdir(parents=True)
@@ -298,42 +313,52 @@ def test_gallery_index_lists_nested_runs(tmp_path):
     by = {r["id"]: r for r in runs}
     assert sorted(by) == ["a/b/full", "a/ideal", "c"] and where["a/ideal"] == tmp_path / "a" / "ideal"
     full, ideal, hover = by["a/b/full"], by["a/ideal"], by["c"]
-    assert (full["family"], full["name"], full["sim"], full["realism"], full["n"]) == ("tetra/4", "base", "mujoco", "full", 2)
+    assert (full["layout"], full["variant"], full["sim"], full["realism"], full["n"]) == ("tetra/4", "base", "mujoco", "full", 2)
     assert full["passed"] is True and ideal["passed"] is False and ideal["failed"] == ["hover"] and hover["passed"] is None
-    assert [x["name"] for x in full["layers"]] == ["core", "rotors"] and full["skipped"] == {"welds": "no welds in this run"}
     assert full["size_bytes"] == sum((tmp_path / "a/b/full" / f).stat().st_size for f in ("replay.bin", "replay.json"))
     assert abs(full["duration_s"] - 2 / 30) < 1e-9 and full["frames"] == 3 and full["url"] == "g/a/b/full/"
-    sk = full["schematic"]
-    assert sk["centres"] == [[0, 0], [1, 0]]
-    assert np.allclose(sk["rods"][0], [0, 0.1, 0, -0.1], atol=1e-3)     # the x rod, yawed 90 deg, lies along y
-    assert hover["family"] == "hover" and hover["name"] == "tetra"
-    assert not full["retired"] and not hover["retired"]                 # their scenario files exist
-    fake_run(tmp_path / "d", "scenarios/hover/hex.yaml", n=1)            # deleted from the library: hidden card
-    assert {r["id"]: r for r in gallery.index([tmp_path])[0]}["d"]["retired"] is True
+    assert (hover["group"], hover["layout"]) == ("hover", "hover/tetra")
     two, _ = gallery.index([tmp_path / "a", tmp_path / "c"])           # several roots: ids prefixed by the root
     assert sorted(r["id"] for r in two) == ["0/b/full", "0/ideal", "1"]
 
 
+def test_an_exposure_is_the_flight_at_equal_steps_in_time(tmp_path):
+    """At most 121 poses of every module, the first and the last frame included, and which rods each module draws."""
+    from modular_uav.viz import exposures
+    fake_run(tmp_path / "long", "scenarios/box/pair.yaml", frames=400)
+    out = exposures.of(tmp_path / "long")
+    poses = np.frombuffer(base64.b64decode(out["poses"]), "<f4").reshape(out["count"], out["n"], 7)
+    assert (out["n"], out["count"], len(out["kinds"]), out["of"]) == (2, 121, 1, [0, 0]) and abs(out["T"] - 399 / 30) < 1e-9
+    assert np.allclose(poses[:, 1, :3], [1, 0, 1]) and np.allclose(poses[0], poses[-1])
+    fake_run(tmp_path / "short", "scenarios/box/pair.yaml", frames=3)
+    assert exposures.of(tmp_path / "short")["count"] == 3
+
+
 def test_gallery_server(tmp_path):
-    """A replay_dir that is not a run serves the gallery: /gallery.json, /runs.json?r=..., the run files by id,
-    and nothing outside the runs; the viewer and gallery pages and scripts are served."""
+    """A replay_dir that is not a run serves the story and the gallery: /gallery.json, /runs.json?r=..., the run files by
+    id, and nothing outside the runs; the pages with their scripts, fonts and sounds are served."""
     from modular_uav.config.loader import load
     from modular_uav.tasks.replay import serve
     fake_run(tmp_path / "x" / "one", "scenarios/box/3x3.yaml")
     fake_run(tmp_path / "y" / "two", "scenarios/box/3x3.yaml", realism="ideal")
     (tmp_path / "x" / "one" / "secret.txt").write_text("no")
+    fake_run(tmp_path / "many" / "one", "scenarios/box/3x3.yaml")         # one flight of a batch: it can be opened, but it is no row of the gallery
+    (tmp_path / "many" / "flights.json").write_text("{}")
     server, url = serve(load(["--task", "replay", "--replay_dir", str(tmp_path), "--simulate_dir", str(tmp_path / ".sim")]), port=0)
     try:
         get = lambda path: urllib.request.urlopen(url + path, timeout=10).read()
-        assert b"gallery.js" in get("") and b"app.js" in get("index.html")
-        for page in ("gallery.js", "app.js", "style.css", "gallery.css", "vendor/three.module.js"):
+        assert b"story.js" in get("") and b"gallery.js" in get("gallery.html") and b"app.js" in get("index.html")
+        window = lambda path: urllib.request.urlopen(urllib.request.Request(url + path, headers={"Sec-Fetch-Dest": "document"}), timeout=10).read()
+        assert b"replayShell" in window("gallery.html") and b"<title>Gallery</title>" in window("gallery.html") and b"app.js" in window("index.html?video=1")      # shell.html
+        for page in ("story.js", "app.js", "shared.js", "theme.css", "icon.svg", "vendor/three.module.js", "vendor/fonts/archivo.woff2", "sounds/dock.mp3"):
             assert len(get(page)) > 100, page
         g = json.loads(get("gallery.json"))
-        assert g["gallery"] and sorted(r["id"] for r in g["runs"]) == ["x/one", "y/two"]
-        runs = json.loads(get("runs.json?r=y/two&r=x/one&r=nope"))
-        assert [r["id"] for r in runs] == ["y/two", "x/one"] and runs[0]["url"] == "g/y/two/"
+        assert g["gallery"] and sorted(r["id"] for r in g["runs"] if not r.get("shipped")) == ["x/one", "y/two"] and g["story"]["chapters"]
+        runs = json.loads(get("runs.json?r=y/two&r=x/one&r=nope&r=many/one"))
+        assert [r["id"] for r in runs] == ["y/two", "x/one", "many/one"] and runs[0]["url"] == "g/y/two/"
         assert json.loads(get("g/y/two/replay.json"))["realism"] == "ideal"
         assert len(get("g/x/one/replay.bin")) == 3 * 15 * 4
+        assert json.loads(get("g/x/one/exposures.json"))["n"] == 2
         for bad in ("g/x/one/secret.txt", "g/x/replay.json", "g/x/one/../../y/two/replay.json"):
             with pytest.raises(urllib.error.HTTPError):
                 get(bad)

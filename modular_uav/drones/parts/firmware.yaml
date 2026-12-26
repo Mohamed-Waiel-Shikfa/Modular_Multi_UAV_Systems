@@ -1,0 +1,79 @@
+# firmware.yaml: what the software on a flight controller does with its sensors and motors when nobody changes a setting. config/describe.py reads it.
+#
+# What it is: `values` are settings of a drone (docs/drones.md), each with its source. A drone file names the software it flies with, as
+#   `firmware: {name: px4, source: ...}`. A value that the drone file gives itself beats the one here. `crazyflie` is a name too: its numbers are in
+#   crazyflie.yaml.
+# Where from: the source code of the version that each source names.
+# How to add one: copy a record and look the four settings up in the code or in the list of parameters.
+
+- id: px4
+  name: PX4
+  values:
+    pwm_battery_compensation:
+      value: false
+      source: >-
+        Firmware. PX4 v1.16.0 does not raise the motor command as the battery drains unless MC_BAT_SCALE_EN is set, and its default is 0,
+        https://github.com/PX4/PX4-Autopilot/blob/v1.16.0/src/modules/mc_rate_control/mc_rate_control_params.c
+    pwm_bits:
+      value: 10
+      source: >-
+        Firmware. PX4 v1.16.0 sends pulses of 1000 to 2000 microseconds in steps of one, about 10 bits,
+        https://github.com/PX4/PX4-Autopilot/blob/v1.16.0/src/drivers/pwm_out/module.yaml
+    imu_gyro_lpf_hz:
+      value: 40.0
+      source: >-
+        Firmware. IMU_GYRO_CUTOFF of PX4 v1.16.0, a second-order filter like this one,
+        https://github.com/PX4/PX4-Autopilot/blob/v1.16.0/src/modules/sensors/vehicle_angular_velocity/imu_gyro_parameters.c
+    imu_acc_lpf_hz:
+      value: 30.0
+      source: >-
+        Firmware. IMU_ACCEL_CUTOFF of PX4 v1.16.0, a second-order filter like this one,
+        https://github.com/PX4/PX4-Autopilot/blob/v1.16.0/src/modules/sensors/vehicle_acceleration/imu_accel_parameters.c
+
+- id: betaflight
+  name: Betaflight
+  values:
+    pwm_battery_compensation:
+      value: false
+      source: >-
+        Firmware. vbat_sag_compensation is 0 in Betaflight 4.5.1, so the motor command does not rise as the battery drains,
+        https://github.com/betaflight/betaflight/blob/4.5.1/src/main/flight/pid.c
+    pwm_bits:
+      value: 11
+      source: >-
+        Firmware. A digital command (DShot) has 2000 steps, 48 to 2047, in Betaflight 4.5.1,
+        https://github.com/betaflight/betaflight/blob/4.5.1/src/main/drivers/dshot.h
+    imu_gyro_lpf_hz:
+      value: 209.0
+      source: >-
+        Firmware. Betaflight 4.5.1 has two first-order filters in a row, at 250 and 500 Hz. Together they let half of the power through at 209 Hz.
+        With more throttle the first one rises to 500 Hz, https://github.com/betaflight/betaflight/blob/4.5.1/src/main/sensors/gyro.h
+    imu_acc_lpf_hz:
+      value: 25.0
+      source: >-
+        Firmware. acc_lpf_hz of Betaflight 4.5.1, a second-order filter,
+        https://github.com/betaflight/betaflight/blob/4.5.1/src/main/sensors/acceleration_init.c
+
+- id: ardupilot
+  name: ArduPilot
+  values:
+    pwm_battery_compensation:
+      value: false
+      source: >-
+        Firmware. ArduPilot Copter 4.6.0 does not raise the motor command as the battery drains unless MOT_BAT_VOLT_MAX is set, and its default is 0,
+        https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.0/libraries/AP_Motors/AP_MotorsMulticopter.h
+    pwm_bits:
+      value: 10
+      source: >-
+        Firmware. ArduPilot Copter 4.6.0 sends pulses of 1000 to 2000 microseconds in steps of one, about 10 bits,
+        https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.0/libraries/AP_Motors/AP_MotorsMulticopter.cpp
+    imu_gyro_lpf_hz:
+      value: 20.0
+      source: >-
+        Firmware. INS_GYRO_FILTER of ArduPilot Copter 4.6.0,
+        https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.0/libraries/AP_InertialSensor/AP_InertialSensor.cpp
+    imu_acc_lpf_hz:
+      value: 20.0
+      source: >-
+        Firmware. INS_ACCEL_FILTER of ArduPilot Copter 4.6.0,
+        https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.0/libraries/AP_InertialSensor/AP_InertialSensor.cpp

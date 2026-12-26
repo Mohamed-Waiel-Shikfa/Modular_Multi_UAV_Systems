@@ -68,7 +68,7 @@ def lattice_kind(cfg):
         return "box"
     if cfg.cage == "triangle":
         return "face" if cfg.triangle_connect == "face" else "tri"
-    if cfg.cage == "tetra" or (cfg.cage == "dodeca" and cfg.layout in ("pyramid", "sierpinski")):
+    if cfg.cage == "tetra" or (cfg.cage == "dodeca" and cfg.layout == "pyramid"):
         return "fcc"
     return "tri"
 

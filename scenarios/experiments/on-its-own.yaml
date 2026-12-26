@@ -1,0 +1,4 @@
+# Every module on its own: Each module steers by its own estimate and sends no messages. Can they still fly a circle together?
+# Group: Change one thing
+controller: decentralised
+circle: true

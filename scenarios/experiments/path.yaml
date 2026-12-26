@@ -1,0 +1,3 @@
+# Follow a path: A square with sides of a metre and a climb. How closely does the structure keep to a way with corners?
+# Group: Fly it
+waypoints: [[1, 0, 1], [1, 1, 1.5], [0, 1, 1.5], [0, 0, 1]]

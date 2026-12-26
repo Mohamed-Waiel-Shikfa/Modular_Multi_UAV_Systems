@@ -1,4 +1,4 @@
-# showcase/box3x3-distributed: The 3 x 3 box grid flying the circle with distributed control: module PIDs that exchange tracking errors with neighbours.
+# showcase/box3x3-distributed: The 3 × 3 box grid flying the circle with distributed control: each module flies its share of the control, and neighbours exchange their tracking errors.
 # Run: python simulate.py --scenario scenarios/showcase/box3x3-distributed.yaml
 
 task: dock

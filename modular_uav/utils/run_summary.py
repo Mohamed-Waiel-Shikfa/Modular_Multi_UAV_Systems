@@ -3,14 +3,18 @@
 Written once at the end of the run, only when summary_json is set (null = nothing written, nothing changes).
 Keys: task, scenario, sim, seed (the one actually drawn under realism: full), exit_code, wall_s (s, whole run),
 checks {description: passed}, missions [{name, log (mission.py phase values: snap t/gap_cm, hover err_cm/slot_cm,
-failure max_tilt/drop, recover time/z_min, final err_cm, circle err_cm, land z/tilt/speed), phases
-{PHASE: [t_start, t_end] s, sim time}, checks}], realism_fields (every realism-group field but the
-evidence-harness ones) and diagnostics (sim.realism.diagnostics at the last substep, {} under realism: ideal).
+failure max_tilt/drop, recover time/z_min, final err_cm, circle err_cm, path err_cm, land z/tilt/speed, stopped t/phase/reason of a flight that
+was given up, home t/landed/of/reason of its way back), phases
+{PHASE: [t_start, t_end] s, sim time}, checks}], realism_fields (every field one simulation
+shares, the evidence-harness ones aside), diagnostics (of the last substep) and
+provenance (utils/results.py: the settings, code and versions that produced the run).
 """
 import json
 from pathlib import Path
 
 import numpy as np
+
+from modular_uav.utils import results
 
 
 def plain(x):
@@ -51,14 +55,14 @@ def write_world(cfg, ms, wall_s, sim, code):
 def write(cfg, checks, missions, wall_s, sim, code):
     """checks: {description: passed}; missions: [{name, log, phases, checks}]; sim: the (closed) Sim."""
     from modular_uav.config.fields import FIELDS
-    realism = getattr(sim, "realism", None)
     out = dict(task=cfg.task, scenario=cfg.scenario, sim=cfg.sim,
-               seed=realism.rng.seed if realism is not None else cfg.seed, exit_code=int(code),
+               seed=sim.seed, exit_code=int(code),
                wall_s=wall_s, checks=checks, missions=missions,
                realism_fields={f.name: getattr(cfg, f.name) for f in FIELDS
-                               if f.group == "realism" and not f.extra.get("evidence")},
-               diagnostics=dict(getattr(realism, "diagnostics", {}) or {}),
-               hover_duration=cfg.hover_duration if cfg.task == "hover" else None)
+                               if not f.per_mission and not f.extra.get("evidence")},
+               diagnostics=sim.diagnostics,
+               hover_duration=cfg.hover_duration if cfg.task == "hover" else None,
+               provenance=results.stamp(cfg))
     path = Path(cfg.summary_json)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(plain(out), indent=1) + "\n")

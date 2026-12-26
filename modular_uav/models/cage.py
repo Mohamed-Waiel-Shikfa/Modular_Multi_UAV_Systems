@@ -1,35 +1,34 @@
-"""Caged CF2X module: a stock CF2X with thin rods along the edges of a box, a regular
-tetrahedron, a triangular or hexagonal prism, or a regular dodecahedron, rigidly fixed
-to the frame. Level: L0 rigid frame.
+"""The cages: thin rods along the edges of a box, a regular tetrahedron, a triangular or hexagonal prism, or a
+regular dodecahedron, and the struts that hold the drone at the centre. Level: L0 rigid frame (structure: elastic
+bends them, physics/structure/).
 
-Only mass and inertia change; every other coefficient (kf, km, drag, downwash,
-...) and the stock PID gains are the CF2X's. The cage is centred on the CoM, so
-the CoM does not move. Inertia = CF2X (Forster 2015) + the rods as uniform thin
-rods, mass split by length, I = sum of integral(|r|^2 E - r r^T) dm about the CoM.
-Joints/connectors at the vertices are not modelled. Every cage vertex and edge
-midpoint is a future connection point.
+Only mass and inertia change; every other coefficient (kf, km, drag, downwash, ...) is the drone's.
+Inertia = the drone's (models/drone.py) + rods and struts as uniform thin rods, mass split by length,
+I = sum of integral(|r|^2 E - r r^T) dm about the drone's centre, which is taken as the module's CoM. The struts run to
+the lowest vertices, so the real CoM lies 1.9 mm (box) to 6.6 mm (tetra) lower. It stays on the vertical axis, so
+hovering does not feel it. Every cage vertex and edge midpoint is a future connection point.
 
 Body frame: x forward, z up, origin at the CoM. Units: m, kg.
-Defaults (fields.py), each the smallest such size that clears the CF2 mesh by >= 5 mm:
-  box       120 x 120 x 50 mm
+Defaults (fields.py), each the smallest such size that clears the Crazyflie 2.x by >= 5 mm:
+  box       120 × 120 × 50 mm
   tetra     310 mm edges, apex up, horizontal base below, one base vertex on +x
   triangle  230 mm edges x 50 mm prism, one vertex on +y (an edge along x, so rows run along x)
   hex       70 mm edges x 50 mm prism, flat faces on +-x (neighbours along x)
   dodeca    60 mm edges, two opposite vertices on z (Garanger et al., T-RO 2026,
             "The Dodecacopter": the rotor axis runs through two opposite vertices, and those
             vertices belong to the cube inscribed in the dodecahedron); one neighbour on +x
-3 g cage, 1 mm rods.
+Rods of 1 mm radius, struts of 2 mm radius, weighed in their materials (models/materials.py).
 """
 import functools
 import itertools
-from importlib.resources import files
 
 import numpy as np
 from scipy.spatial import ConvexHull
 
+from modular_uav.models.drone import MESH_DIR, constants
+
 # CF2 mesh bounding box, body frame, m (x -0.055..0.051, y -0.051..0.047, z -0.013..0.019)
 CF2_MESH_BOX = np.array([[-0.055, -0.051, -0.013], [0.051, 0.047, 0.019]])
-CF2X = dict(mass=0.027, ixx=1.4e-5, iyy=1.4e-5, izz=2.17e-5)   # kg, kg m^2 (Forster 2015; both sims)
 
 
 def tetra_vertices(a):
@@ -144,18 +143,22 @@ def prism_edges(v):
             + [(v[k], v[n + k]) for k in range(n)])
 
 
+def struts(vertices, plate, ends=()):
+    """Struts that hold the drone, as (end on the centre plate, cage vertex), m. Each points at the module's centre and
+    ends on the plate of radius `plate`. ends: the vertices they start from; none: the lowest level that has at least
+    three, which keeps the struts below the rotors (box 4, tetra 3, triangle 3, hex 6, dodeca 3)."""
+    if not len(ends):
+        level = np.round(vertices[:, 2], 6)
+        lowest = min(z for z in level if np.count_nonzero(level == z) >= 3)
+        ends = np.flatnonzero(level == lowest)
+    return [(v * plate / np.linalg.norm(v), v) for v in np.asarray(vertices)[list(ends)]]
+
+
 def hull_margin(vertices, points):
     """m, smallest distance from the points to the faces of the convex hull of vertices (negative: outside)."""
     hull = ConvexHull(vertices)
     # hull.equations: n . x + d <= 0 inside, |n| = 1, so -(n . x + d) is the distance to that face
     return -(points @ hull.equations[:, :3].T + hull.equations[:, 3]).max()
-
-
-def bottom(cfg):
-    """m, lowest cage point below the CoM (the CoM height when resting on the ground)."""
-    if cfg.cage == "none":
-        return -CF2_MESH_BOX[0, 2]
-    return -vertices(cfg)[:, 2].min()
 
 
 def rods_inertia(rods, mass):
@@ -170,30 +173,20 @@ def rods_inertia(rods, mass):
     return np.trace(S) * np.eye(3) - S
 
 
-def mass_properties(cfg):
-    """Caged module: mass (kg) and principal inertia (ixx, iyy, izz), kg m^2."""
-    if cfg.cage == "none":
-        return CF2X["mass"], (CF2X["ixx"], CF2X["iyy"], CF2X["izz"])
-    J = rods_inertia(edges(cfg), cfg.cage_mass)
-    assert np.allclose(J, np.diag(np.diag(J)), atol=1e-12)   # symmetric cage, no products of inertia
-    return CF2X["mass"] + cfg.cage_mass, tuple(np.array([CF2X["ixx"], CF2X["iyy"], CF2X["izz"]]) + np.diag(J))
-
-
 @functools.lru_cache(1)
 def mesh_vertices():
-    """CF2 visual mesh vertices, body frame, m (the cf2_*.obj files shipped with MuJoCo-drones-gym)."""
-    folder = files("multi_drone_mujoco") / "assets" / "cf2"
-    return np.vstack([[[float(x) for x in line.split()[1:4]] for line in (folder / f"cf2_{i}.obj").read_text().splitlines()
+    """CF2 visual mesh vertices, body frame, m."""
+    return np.vstack([[[float(x) for x in line.split()[1:4]] for line in (MESH_DIR / f"cf2_{i}.obj").read_text().splitlines()
                        if line.startswith("v ")] for i in range(7)])
 
 
 def check_clearance(cfg):
-    """Error message if the cage does not clear every CF2 mesh vertex by cfg.cage_clearance, else None.
+    """Error message if the cage does not clear the drone's picture by cfg.cage_clearance, else None.
     Defaults: box clears by 5.3 mm, tetra by 7.5 mm, triangle by 6.5 mm, hex by 5.9 mm, dodeca by 11.6 mm."""
     if cfg.cage == "none":
         return None
-    margin = hull_margin(vertices(cfg), mesh_vertices())
+    margin = hull_margin(vertices(cfg), mesh_vertices() * constants(cfg).MESH_SCALE)
     if margin < cfg.cage_clearance:
-        return (f"{cfg.cage} cage clears the CF2 mesh by {1000 * margin:.1f} mm, "
+        return (f"{cfg.cage} cage clears the drone by {1000 * margin:.1f} mm, "
                 f"less than cage_clearance = {1000 * cfg.cage_clearance:.1f} mm: make the cage bigger")
     return None

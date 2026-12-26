@@ -1,0 +1,86 @@
+# geprc_mark4_lr8.yaml: the GEPRC Mark4 LR8, a long-range camera drone of 1.1 kg with 8-inch propellers, for loads up to 2 kg.
+#
+# What it is: the ready-made drone with six cells, with a battery of 4000 mAh of the size that its shop recommends.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone geprc_mark4_lr8
+# What is approximate: GEPRC's test table of the motor has no rotor speed, so the speeds follow from the thrust. The battery is our
+#   choice. The weight of the electronics and the places of all parts are estimates, and so is the current of the electronics, because
+#   the power at which its video sender is set is not known. No hover time is published to compare with.
+
+name: GEPRC Mark4 LR8
+kind: racer
+firmware: {name: betaflight,
+  source: "Data sheet. The flight controller is a GEP-F405-HD V2 (https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp), and GEPRC names Betaflight
+    for it, https://geprc.com/product/gep-f405-hd-v2-flight-controller/"}
+imu: {name: icm-42688-p, source: "Data sheet. https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp"}
+
+drone_mass:
+  value: 1.09
+  unit: kg
+  source: >-
+    Derived. Ready to fly without payload: about 529 g without battery (https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp) and
+    561 g for a battery of 4000 mAh (https://genstattu.com/gens-ace-g-tech-6s-4000mah-60c-xt90/).
+drone_arm:
+  value: 0.169
+  unit: m
+  source: >-
+    Data sheet. Half of the 338 mm from motor to motor, https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp
+prop_radius:
+  value: 0.102
+  unit: m
+  source: >-
+    Data sheet. Half of the 204 mm of the Gemfan 8040-3 propeller, https://www.myfpvstore.com/ftir
+battery_cells:
+  value: 6
+  unit: null
+  source: >-
+    Data sheet. 6S, https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp
+battery_capacity_mah:
+  value: 4000.0
+  unit: mAh
+  source: >-
+    Data sheet. The shop recommends lithium-polymer batteries of 3000 to 6000 mAh, https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp
+battery_idle_current:
+  value: 0.27
+  unit: A
+  source: >-
+    Estimated. 6 W at 22.2 V. Video senders of 2.5 W like this one take between 1.4 and 10.3 W, whatever power they are set to
+    (https://www.rotorama.cz/cms/assets/docs/ee3a259b55ab32657906e222ba81497e/18140-0/totem-5.8g-2.5w-vtx-product-description.pdf).
+    Flight controller and receiver take about 1 W (https://aerocogito.github.io/h7-digital-docs/docs/hardware/power/).
+
+bench:
+  source: >-
+    Derived. GEPRC's test of the EM2810 1280KV with the Gemfan 8040-3 propeller at about 24 V, the motor and propeller of this drone
+    (https://www.rotorama.com/assets/docs/f193d7696406dabc05b8ceca9c9c7d3f/48040-1/manual-geprc-em2810-1280kv-en.pdf).
+    The last row is left out, because the thrust falls in it. The table has no rotor speed. Here stands the speed at which HQProp's
+    three-blade propeller of the same 8 × 4 inches gives this thrust in Hobbywing's test of the RTF 2810
+    (https://www.hobbywing.com/en/uploads/file/20251208/fe8513794679ffb456772f663a863fb3.pdf), and for the first row, below that test,
+    the speed that follows from its lowest row.
+  columns: [throttle %, voltage V, thrust g, speed RPM, current A, power W]
+  rows:
+    - [20, 24.12, 140, 4510, 1.02, 24.59]
+    - [30, 24.1, 460, 8100, 3.46, 83.96]
+    - [40, 23.99, 890, 10890, 7.64, 184.77]
+    - [50, 23.88, 1335, 13080, 13.89, 334.43]
+    - [60, 23.91, 1959, 15730, 24.4, 588.26]
+    - [70, 23.66, 2530, 17680, 37.11, 885.46]
+    - [80, 23.47, 3126, 19360, 53.18, 1258.66]
+    - [90, 23.36, 3158, 19460, 55.26, 1301.9]
+
+parts:     # g and mm; z = 0 is the middle of the arms
+  - {part: propeller, at: rotors, at_z_mm: 27, mass_g: 10.5, size_mm: [204, 20, 9], pitch_mm: 102,
+     source: "Data sheet. Gemfan 8040-3, three blades, https://www.myfpvstore.com/ftir"}
+  - {part: motor, at: rotors, at_z_mm: 14, mass_g: 69.5, size_mm: [33, 33, 23.1], kv: 1280, resistance_ohm: 0.046,
+     source: "Data sheet. EM2810 with its cable,
+      https://www.rotorama.com/assets/docs/f193d7696406dabc05b8ceca9c9c7d3f/48040-1/manual-geprc-em2810-1280kv-en.pdf"}
+  - {part: arm, at: arms, mass_g: 24, size_mm: [150, 16, 6],
+     source: "Estimated. A share of the 163 g of the frame, https://www.rotorama.com/product/geprc-mark4-lr8"}
+  - {part: body, at: [0, 0, 15], mass_g: 67, size_mm: [160, 45, 35],
+     source: "Derived. The rest of the 163 g of the frame, https://www.rotorama.com/product/geprc-mark4-lr8. Its size is an estimate."}
+  - {part: electronics, at: [0, 0, 15], mass_g: 46, size_mm: [60, 40, 25],
+     source: "Derived. What motors, propellers and frame leave of the 529 g: flight controller, speed controllers, camera, video sender
+      and receiver."}
+  - {part: battery, at: [0, 0, 55], mass_g: 561, size_mm: [138, 42.5, 44], c_rating: 60,
+     source: "Data sheet. Gens ace 6S of 4000 mAh, rated for 60 times its capacity, https://genstattu.com/gens-ace-g-tech-6s-4000mah-60c-xt90/"}
+
+claims:
+  payload: {value: 2, unit: kg, source: "Data sheet. https://www.rotorama.com/product/geprc-mark4-lr8-6s-pnp"}

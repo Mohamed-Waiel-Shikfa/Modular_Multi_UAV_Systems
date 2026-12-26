@@ -1,0 +1,4 @@
+# Neighbours that talk: Each module steers for itself and tells its neighbours how far off it is. Is that better than silence?
+# Group: Change one thing
+controller: distributed
+circle: true

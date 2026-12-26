@@ -1,4 +1,4 @@
-# Elastic polymer cage on the stock PID. Material/mount defaults are illustrative.
+# One module in a flexible cage, on the stock PID and ideal rotors. The cage assumes printed PLA.
 # python simulate.py --scenario scenarios/physics/elastic-hover.yaml
 # Add --gui to see deforming beam segments. See docs/dev/physics.md for validity limits.
 realism: ideal            # keep this reference run on the ideal timing and control defaults

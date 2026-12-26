@@ -1,4 +1,4 @@
-# showcase/octagons-no-froude: The octagon tiling (2.6 kg modules) with the position bandwidth not scaled to the big modules (pos_froude: false).
+# showcase/octagons-no-froude: The octagon tiling (2.8 kg modules) with the position bandwidth not scaled to the big modules (pos_froude: false).
 # Run: python simulate.py --scenario scenarios/showcase/octagons-no-froude.yaml
 
 task: dock

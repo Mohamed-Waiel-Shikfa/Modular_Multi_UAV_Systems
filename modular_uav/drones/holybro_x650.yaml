@@ -1,0 +1,96 @@
+# holybro_x650.yaml: the Holybro X650, a development kit of 3 kg with 15-inch propellers, for research that needs a payload.
+#
+# What it is: what Holybro publishes about the kit, with a flight controller, GPS and radio, and a battery of 10,000 mAh. The landing
+#   gear is left out, because the cage takes its place.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone holybro_x650
+# What is approximate: the test table is Holybro's own for this motor, but with a propeller of 15 × 5 inches, and the kit has one of
+#   15 × 5.5. The table starts at 830 g, a little above the 750 g that each motor carries in hover. The weights of arms, plates and
+#   landing gear are estimates, and so are the places of all parts.
+# It hovers for 48 minutes here and for 30 on Holybro's page. We fly without landing gear and until the battery is empty. With the gear
+#   and a fifth of the battery left it would be 35 minutes.
+
+name: Holybro X650
+kind: workhorse
+firmware: {name: px4, source: "Data sheet. The kit is a PX4 development kit, https://docs.holybro.com/drone-development-kit/x650-development-kit/overview"}
+imu: {name: icm-42688-p,
+  source: "Data sheet. The first of the two sensors on the Pixhawk 6C, https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification"}
+
+drone_mass:
+  value: 3.0
+  unit: kg
+  source: >-
+    Derived. Ready to fly without payload: 2000 g for the whole kit without battery, and 1200 g for a battery of 10,000 mAh, both from
+    https://docs.holybro.com/drone-development-kit/x650-development-kit/overview, less a landing gear of about 200 g, which is an
+    estimate.
+drone_arm:
+  value: 0.325
+  unit: m
+  source: >-
+    Data sheet. Half of the wheelbase of 650 mm, https://docs.holybro.com/drone-development-kit/x650-development-kit/overview
+prop_radius:
+  value: 0.1905
+  unit: m
+  source: >-
+    Data sheet. Half of 15 inches: the kit has Gemfan 1555 carbon propellers,
+    https://docs.holybro.com/drone-development-kit/x650-development-kit/overview
+battery_cells:
+  value: 6
+  unit: null
+  source: >-
+    Data sheet. 6S, which Holybro recommends. The kit comes without a battery,
+    https://docs.holybro.com/drone-development-kit/x650-development-kit/overview
+battery_capacity_mah:
+  value: 10000.0
+  unit: mAh
+  source: >-
+    Data sheet. The battery with which Holybro measured the flight time,
+    https://docs.holybro.com/drone-development-kit/x650-development-kit/overview
+
+bench:
+  source: >-
+    Data sheet. T-Motor report MN.00026, MN4014 KV330 with a carbon propeller of 15 × 5 inches at 22.2 V, as Holybro shows it for this
+    kit, https://docs.holybro.com/drone-development-kit/x650-development-kit/motor-specifications
+  voltage: 22.2
+  columns: [throttle %, current A, power W, thrust g, speed RPM]
+  rows:
+    - [50, 3.6, 79.92, 830, 3900]
+    - [65, 5.9, 130.98, 1150, 4600]
+    - [75, 7.8, 173.16, 1430, 5100]
+    - [85, 10.1, 224.22, 1690, 5600]
+    - [100, 11.9, 264.18, 1920, 6000]
+
+parts:     # g and mm; z = 0 is the middle between the two plates
+  - {part: propeller, at: rotors, at_z_mm: 52, mass_g: 20, size_mm: [381, 38, 10], pitch_mm: 140,
+     source: "Data sheet. A 1555 carbon propeller, as a shop weighs it,
+      https://hobbyking.com/en_us/multirotor-carbon-fiber-t-style-propeller-15x5-5-black-cw-ccw-2pcs-2.html"}
+  - {part: motor, at: rotors, at_z_mm: 30, mass_g: 150, size_mm: [44.7, 44.7, 34.5], kv: 330, idle_current_a: 1.1,
+     source: "Data sheet. MN4014 without its long cable,
+      https://docs.holybro.com/drone-development-kit/x650-development-kit/motor-specifications"}
+  - {part: arm, at: arms, mass_g: 80, size_mm: [240, 20, 20],
+     source: "Estimated. A carbon tube of 20 mm with the motor mount, half of the folding joint, speed controller and cables."}
+  - {part: plates and rails, at: [0, 0, -10], mass_g: 590, size_mm: [160, 160, 60],
+     source: "Derived. What motors, propellers, arms, electronics and the landing gear leave of the 2000 g of the kit."}
+  - {part: flight controller, at: [0, 0, 25], mass_g: 34.6, size_mm: [84.8, 44, 12.4], power_w: 0.75,
+     source: "Data sheet. Pixhawk 6C, plastic case, https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification. Another board with the same
+      processor and sensor takes 0.75 W, https://aerocogito.github.io/h7-digital-docs/docs/hardware/power/"}
+  - {part: power module, at: [-40, 0, 0], mass_g: 20, size_mm: [25, 25, 10],
+     source: "Data sheet. PM02 V3, https://docs.holybro.com/power-module-and-pdb/power-module-comparison"}
+  - {part: GPS, at: [-60, 0, 100], mass_g: 32, size_mm: [50, 50, 14], power_w: 1,
+     source: "Data sheet. M10, below 200 mA at 5 V, https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/overview"}
+  - {part: radio, at: [50, 0, 25], mass_g: 23.5, size_mm: [53, 28, 10.7], power_w: 0.5,
+     source: "Data sheet. SiK Telemetry Radio V3 with its antenna, 100 mA at 5 V while it sends, https://docs.holybro.com/radio/sik-telemetry-radio-v3"}
+  - {part: power board, at: [0, 0, 0], mass_g: 100, size_mm: [120, 120, 15],
+     source: "Estimated. Power board, lights and cables. Nothing is published."}
+  - {part: battery, at: [0, 0, -68], mass_g: 1200, size_mm: [175, 65, 58], c_rating: 30,
+     source: "Data sheet. The 1200 g that Holybro counts for 10,000 mAh,
+      https://docs.holybro.com/drone-development-kit/x650-development-kit/overview. Size and rating are those of a Tattu 6S of 10,000 mAh,
+      https://www.grepow.com/battery-news/tattu-6s-30c-drone-battery.html"}
+
+claims:
+  hover_time: {value: 30, unit: min,
+    source: "Data sheet. Hover with a battery of 6S 10,000 mAh and no payload. Holybro flew with the landing gear and surely not to the
+      last drop: with 3.2 kg and a fifth of the battery left, this description gives 35 minutes,
+      https://docs.holybro.com/drone-development-kit/x650-development-kit/overview"}
+  payload: {value: 3.1, unit: kg,
+    source: "Data sheet. With this battery, up to a take-off weight of 6.3 kg at 70 % throttle,
+      https://docs.holybro.com/drone-development-kit/x650-development-kit/overview"}

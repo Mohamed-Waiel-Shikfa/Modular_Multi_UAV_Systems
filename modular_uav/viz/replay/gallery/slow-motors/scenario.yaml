@@ -1,0 +1,6 @@
+# Recorded from run slow-motors from scenarios/showcase/box3x3-no-lag-comp.yaml.
+# The fields that its files and command line set.
+
+failure: true
+fail_modules: [0, 3, 6]
+motor_lag_comp: 0.0

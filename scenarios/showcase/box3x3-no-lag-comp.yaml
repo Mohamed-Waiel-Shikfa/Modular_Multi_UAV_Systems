@@ -1,4 +1,4 @@
-# showcase/box3x3-no-lag-comp: The 3 x 3 box failure mission with the rotor-lag compensation turned off (motor_lag_comp: 0).
+# showcase/box3x3-no-lag-comp: The 3 × 3 box failure mission with the rotor-lag compensation turned off (motor_lag_comp: 0).
 # Run: python simulate.py --scenario scenarios/showcase/box3x3-no-lag-comp.yaml
 
 task: dock

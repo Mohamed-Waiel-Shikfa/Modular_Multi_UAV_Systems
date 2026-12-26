@@ -17,19 +17,16 @@ are Taffanel's metric (RMS of successive 3-D differences); per-axis sigma = jitt
 Noise and bias are selected independently. Randomness only from the "positioning" stream.
 Frames: world z up, m; quaternions x, y, z, w, body -> world.
 """
-from collections import deque
-
 import numpy as np
-from scipy.spatial.transform import Rotation
-from modular_uav.config.loader import effects
+
+from modular_uav.config.resolve import effects
 
 N_BIAS_MODES = 16           # Fourier modes of the Lighthouse bias field (enough for a near-Gaussian field)
 
 
 class Positioning:
     def __init__(self, cfg, vehicle, rng):
-        """vehicle: physics.vehicle.Vehicle. rng: stream "positioning"."""
-        self.cfg, self.v, self.rng = cfg, vehicle, rng
+        """rng: stream "positioning". batch/sensors.py has the step."""
         self.kind = kind = cfg.positioning
         n = vehicle.n
         enabled = effects(cfg, "sensor_effects")
@@ -59,33 +56,7 @@ class Positioning:
         rms = np.sqrt(np.sum(a * a) / 2)                                        # E|b|^2 = sum |a_j|^2 / 2
         on = kind == "lighthouse" and ("pos_bias" in enabled)
         self._a = a * (cfg.lighthouse_bias / rms if on else 0.0)
-        self._queue = deque()                    # (release_t, t_measured, idx (k,), pos (k, 3), quat (k, 4) | None)
 
     def bias_at(self, p):
         """Lighthouse bias (P, 3) m at world points p (P, 3) m (zero for the other systems)."""
         return np.sin(np.asarray(p, float) @ self._k.T + self._phi) @ self._a
-
-    def poll(self, kin):
-        """-> list of (i, t_measured, pos (3,), quat_xyzw (4,) or None) delivered during this substep."""
-        t = kin.t
-        if self.kind != "none":
-            due = np.flatnonzero(self.next_t <= t + 1e-9)
-            if due.size:
-                z = self.rng.standard_normal((due.size, 6))
-                keep = self.rng.uniform(size=due.size) >= self.dropout
-                self.next_t[due] += self.period
-                late = self.next_t[due] <= t                 # far behind (should not happen): resync
-                self.next_t[due[late]] = t + self.period
-                idx = due[keep]
-                if idx.size:
-                    p = kin.pos[idx] + self.sigma_pos * z[keep, :3] + self.bias_at(kin.pos[idx])
-                    q = None
-                    if self.sigma_att is not None:
-                        R = kin.R[idx] @ Rotation.from_rotvec(self.sigma_att * z[keep, 3:]).as_matrix()
-                        q = Rotation.from_matrix(R).as_quat()
-                    self._queue.append((t + self.latency, t, idx, p, q))
-        out = []
-        while self._queue and self._queue[0][0] <= t + 1e-9:
-            _, tm, idx, p, q = self._queue.popleft()
-            out += [(int(i), tm, p[k], None if q is None else q[k]) for k, i in enumerate(idx)]
-        return out

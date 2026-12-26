@@ -1,0 +1,5 @@
+# The published controller: One module hovers on the Crazyflie's usual controller, which is made for that drone alone. Does it cope with real motors?
+# Group: Something else
+# Only for: box, tetra, triangle, hex, dodeca, none
+task: hover
+hover_controller: stock

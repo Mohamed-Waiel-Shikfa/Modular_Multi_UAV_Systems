@@ -1,0 +1,44 @@
+/* The Videos page fits the window, so nothing scrolls: on the left the chosen video with its chapters, and the list of all of them below;
+   the screen takes what is left of the width and of the height. */
+.videos { --side: 28rem; --head: 13.75rem; --row: max(24px, 1.8rem); padding-bottom: 0; }
+.videos .lead { max-width: none; }
+.programme { display: grid; grid-template-columns: minmax(0, 1fr) min(100vw - 7.5rem - var(--side), (100dvh - var(--head) - 1rem) * 16 / 9); gap: 3rem; padding: 1.25rem 2.25rem 1rem; }
+.side { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; max-width: 38rem; }
+#says h2 { font-size: 2.25rem; }
+#says .sub { font-size: 1.125rem; font-weight: 560; line-height: 1.3; margin-top: .375rem; }
+.about, .works { margin-top: .5rem; color: var(--ink-2); font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
+.works { margin-top: .25rem; font-size: .875rem; color: var(--ink-3); }
+.chapters { list-style: none; padding: 0; margin: .75rem -.625rem 0; }
+.chapters button, .chapters span { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; width: 100%; min-height: var(--row); padding: 0 .625rem; border: 0; border-radius: .5rem; background: none; text-align: start; line-height: 1.3; }
+.chapters button:hover { background: var(--soft); }
+.chapters time { color: var(--ink-3); }
+#list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+#list h2 { font-size: .9375rem; font-stretch: 100%; letter-spacing: 0; line-height: var(--row); }
+#list a { display: grid; grid-template-columns: 1.625rem minmax(0, 1fr) auto; align-items: center; min-height: var(--row); padding: 0 .625rem; margin-inline: -.625rem; border-radius: .5rem; text-decoration: none; font-weight: 520; line-height: 1.2; color: var(--ink-2); }
+#list a:hover { background: var(--soft); color: var(--ink); }
+#list a[aria-current] { background: var(--ink); color: var(--inv); font-weight: 640; font-stretch: 96.5%; }
+#list i { font-style: normal; font-size: .8125rem; font-weight: 450; opacity: .72; }
+#list small { font-size: .875rem; font-weight: 450; opacity: .8; }
+/* the drawing and the video fill the same screen */
+.screen { position: relative; align-self: start; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.screen[data-from] { cursor: pointer; }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+:root[data-theme="dark"] .screen img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+.screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.screen .btn { position: absolute; left: 1.25rem; bottom: 1.25rem; }
+.screen .btn small { color: inherit; opacity: .75; }
+
+/* a low window: the title and its sentence on one line */
+@media (max-height: 780px) and (min-width: 861px) {
+  .videos { --head: 7.75rem; --row: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; padding-top: .25rem; }
+  .videos h1 { font-size: 2.25rem; }
+  #says h2 { font-size: 1.75rem; }
+  .videos .lead { padding: 0 2.25rem 0 0; font-size: 1rem; }
+  .programme { grid-column: 1 / -1; padding-top: 1rem; }
+}
+@media (max-width: 1080px) { .videos { --side: 24rem; } .programme { gap: 2rem; } }
+@media (max-width: 860px) {
+  .programme { grid-template-columns: minmax(0, 1fr); padding: 1.25rem 1rem 2rem; gap: 1.5rem; }
+  .screen { order: -1; }
+  #list { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+}

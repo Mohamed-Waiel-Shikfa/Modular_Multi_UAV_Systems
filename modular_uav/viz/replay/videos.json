@@ -1,0 +1,117 @@
+{
+ "playlist": "PLcHBy053XOzo",
+ "videos": [
+  {
+   "file": "using-the-simulator",
+   "name": "First steps",
+   "sub": "Fly drones that dock in the air",
+   "about": "One command opens the simulator in your browser. Pick a structure, let one drone fail, and watch the others hold it up.",
+   "seconds": 115,
+   "chapters": [[0, "Seven drones, one flight"], [13, "Open the simulator in your browser"], [35, "Set up a flight"], [64, "The flight, and a failure"], [81, "The same from the command line"]],
+   "sources": [],
+   "youtube": "9e57DwwuIIs"
+  },
+  {
+   "file": "finding-fields",
+   "name": "Settings",
+   "sub": "Find and change any of 328",
+   "about": "Everything in the simulator is a setting with a name. How to find the right one, change it for one flight, or keep it in a file.",
+   "seconds": 87,
+   "chapters": [[0, "328 settings"], [12, "The ones you need most"], [35, "On the command line, or in a file"], [51, "Search with help"], [67, "The full reference"]],
+   "sources": [],
+   "youtube": "4iN0BYLAhqs"
+  },
+  {
+   "file": "running-experiments",
+   "name": "Experiments",
+   "sub": "How often does a flight work?",
+   "about": "One flight shows what can happen. 256 flights show how often: 216 of them held. How to run many flights, find a cause, and check a result on three physics engines.",
+   "seconds": 105,
+   "chapters": [[0, "One flight is not enough"], [22, "256 flights with one command"], [43, "What the numbers say"], [66, "Change one thing"], [83, "Longer studies on a cluster"]],
+   "sources": [],
+   "youtube": "CnCsbp2OKHQ"
+  },
+  {
+   "file": "visualising-results",
+   "name": "Looking at flights",
+   "sub": "The gallery and the replay",
+   "about": "A whole flight in one picture, and how to look inside it: search the gallery, slice through the air, and move through time.",
+   "seconds": 94,
+   "chapters": [[0, "A flight in one picture"], [18, "The gallery"], [35, "Inside a flight"], [57, "The result, and how to repeat it"], [72, "Keys worth knowing"]],
+   "sources": [],
+   "youtube": "Z5_hCkGId7g"
+  },
+  {
+   "file": "plots-explained",
+   "name": "Plots",
+   "sub": "How to read a flight",
+   "about": "How far did the drones drop, how hard do the rotors work, and what does a flight look like just before it fails?",
+   "seconds": 139,
+   "chapters": [[0, "How far did they drop?"], [18, "Events and targets"], [38, "A scale in steps of ten"], [54, "Bands: from the slowest rotor to the fastest"], [69, "The push of the air, and a collision"], [96, "The charts on the page"], [119, "What to remember"]],
+   "sources": [],
+   "youtube": "_Vt3pBC1Tow"
+  },
+  {
+   "file": "self-checks",
+   "name": "Self-checks",
+   "sub": "How a flight says whether it worked",
+   "about": "Nobody can watch a thousand flights, so every flight checks itself: did it dock, does it hold still, did it land? What 996 of them say.",
+   "seconds": 89,
+   "chapters": [[0, "One question, a thousand flights"], [11, "Three checks"], [43, "A flight that fails"], [57, "996 flights at once"]],
+   "sources": [],
+   "youtube": "jGhPigFO9ZE"
+  },
+  {
+   "file": "realism-pipeline",
+   "name": "Realism",
+   "sub": "What stands between a command and a flight",
+   "about": "A perfect drone does what it is told. A real one has slow motors, a battery that sags, small flaws, moving air and an old idea of where it is. The simulator has all of that.",
+   "seconds": 143,
+   "chapters": [[0, "A perfect flight, and this one"], [20, "Slow motors"], [46, "The battery"], [63, "No two drones are alike"], [82, "Air, and where it thinks it is"], [112, "The same flight twice"], [125, "What to remember"]],
+   "sources": ["Motor delay: Eschmann, Albani and Loianno, \"Data-driven system identification of quadrotors subject to motor delays\", IROS 2024, https://arxiv.org/abs/2404.07837", "Battery: thrust stand measurements by Bitcraze, the maker of the Crazyflie."],
+   "works": [["Eschmann, Albani and Loianno 2024", "eschmann2024"], ["Bitcraze 2015", "bitcraze2015"]],
+   "youtube": "SkDagG6ZasM"
+  },
+  {
+   "file": "downwash",
+   "name": "Downwash",
+   "sub": "What the air of one drone does to the next",
+   "about": "Fly under another drone, and its air takes away a third of your thrust. Follow that air from the rotors down: four jets that become one, slow down, and come in gusts.",
+   "seconds": 182,
+   "chapters": [[0, "What comes from above?"], [24, "One rotor"], [48, "Four jets become one"], [85, "How long the air takes"], [115, "The drone below"], [140, "Two flights, with and without jets"], [160, "What to remember"]],
+   "sources": ["Measured on two real drones: Kiran, Ayanian and Breuer, \"Influence of static and dynamic downwash interactions on multi-quadrotor systems\", RSS 2025, https://arxiv.org/abs/2507.09463"],
+   "works": [["Kiran, Ayanian and Breuer 2025", "kiran2025"]],
+   "youtube": "TpzPkl3GD14"
+  },
+  {
+   "file": "position-estimate",
+   "name": "Position",
+   "sub": "How a drone finds out where it is",
+   "about": "A drone has only a guess of where it is. How it makes that guess, why it drifts by metres in seconds, and how cameras pull it back.",
+   "seconds": 133,
+   "chapters": [[0, "A guess"], [18, "The motion sensor"], [32, "Small errors add up"], [48, "Cameras"], [69, "Pictures that arrive late"], [103, "Two drones without cameras"], [115, "What to remember"]],
+   "sources": [],
+   "youtube": "Amk6ykmmUCI"
+  },
+  {
+   "file": "docking-and-welds",
+   "name": "Docking",
+   "sub": "How nine drones become one",
+   "about": "Nine drones meet, twelve joints lock at once, and one controller takes over 36 rotors. Then three of the drones lose half their thrust.",
+   "seconds": 137,
+   "chapters": [[0, "Nine drones and a plan"], [26, "Coming together"], [49, "One joint, up close"], [84, "One controller, 36 rotors"], [100, "A flight with a failure"], [120, "What to remember"]],
+   "sources": [],
+   "youtube": "VaKRnoK9-A8"
+  },
+  {
+   "file": "mixed-sizes",
+   "name": "Mixed sizes",
+   "sub": "Why small and large drones do not dock yet",
+   "about": "Triangles, squares and hexagons fit together like tiles. The drones inside weigh from 37 grams to 1.3 kilograms, and the big ones blow the small ones away. An open question.",
+   "seconds": 112,
+   "chapters": [[0, "Tiles of three sizes"], [22, "From 37 grams to 1.3 kilograms"], [40, "The big one moves in slow motion"], [53, "And its air is faster"], [74, "27 of 27, and 0 of 27"], [98, "What to remember"]],
+   "sources": [],
+   "youtube": "_bZN3j97oxk"
+  }
+ ]
+}

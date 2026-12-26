@@ -1,0 +1,11 @@
+# Air on a grid: One module hovers for two seconds in air that is computed cell by cell. Does it agree with the quick formulas? This is slow.
+# Group: Something else
+# Only for: box, tetra, triangle, hex, dodeca, none
+task: hover
+aero: navier_stokes
+z0: 1.0
+hover_target: [0.0, 0.0, 1.0]
+hover_duration: 2.0
+ns_spacing: 0.06
+ns_adaptive_domain: true
+ns_max_cells: 300000

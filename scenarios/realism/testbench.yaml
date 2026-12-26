@@ -1,0 +1,12 @@
+# realism/testbench: the same tests for every version of the simulator, compared with the last accepted one
+#   (docs/dev/realism/accepted.json). Runs the scorecard (published measurements) and the gate (every structure, every
+#   engine, three seeds), then writes testbench.md: what got better, what got worse, what moved. Fails if anything got worse.
+#
+#   python simulate.py --scenario scenarios/realism/testbench.yaml
+#   python simulate.py --scenario scenarios/realism/testbench.yaml --gate_scenarios "scenarios/tetra/*.yaml"   # a part
+#   python simulate.py --scenario scenarios/realism/testbench.yaml --testbench_accept true                     # accept this version
+# It takes longer than ten minutes on a laptop. With --cluster true it runs on a cluster (docs/cluster.md).
+
+task: testbench
+engines: [mujoco, pybullet, isaac]
+seeds: [0, 1, 2]

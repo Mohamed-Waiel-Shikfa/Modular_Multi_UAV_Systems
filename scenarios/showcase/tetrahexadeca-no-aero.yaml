@@ -6,7 +6,6 @@ cage: dodeca
 layout: pyramid
 size: 2
 fractal: 2
-hover_t: 5.0   # stacked dodecahedra sit in each other's downwash: the assembly sags ~12 cm after the snap and the integral needs ~4 s
 circle: false
 radius: 1.0
 laps: 2

@@ -1,0 +1,6 @@
+# Recorded from run nineteen from scenarios/hex/7.yaml.
+# The fields that its files and command line set.
+
+seed: 1
+cage: hex
+layout: hexagon

@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -46,7 +47,8 @@ class Page:
 
     async def __aenter__(self):
         import websockets
-        self.tmp = tempfile.TemporaryDirectory()
+        # the browser's helper processes can still write here for a moment after it has ended
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.proc = subprocess.Popen(
             [chromium(), "--headless", "--remote-debugging-port=0", f"--user-data-dir={self.tmp.name}",
              f"--window-size={self.w},{self.h}", "--hide-scrollbars", f"--force-device-scale-factor={self.scale}",
@@ -54,9 +56,11 @@ class Page:
              "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(self.tmp.name) / "DevToolsActivePort"
-        for _ in range(200):
-            if port_file.exists() and port_file.read_text().strip():
-                break
+        end = time.monotonic() + 60                           # a busy computer needs its time
+        while not (port_file.exists() and port_file.read_text().strip()):
+            if self.proc.poll() is not None or time.monotonic() > end:
+                self.proc.kill()
+                raise RuntimeError(f"{chromium()} did not start. Set REPLAY_CHROMIUM to another Chromium or Chrome")
             await asyncio.sleep(0.05)
         port = port_file.read_text().split()[0]
         targets = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10).read())
@@ -76,6 +80,8 @@ class Page:
         await self.ws.send(json.dumps({"id": self.n, "method": method, "params": params}))
         while True:
             msg = json.loads(await self.ws.recv())
+            if msg.get("method") == "Page.javascriptDialogOpening":                 # it waits for an answer, and nothing else goes on
+                raise RuntimeError(f"the page asks: {msg['params']['message']}")
             if msg.get("id") == self.n:
                 if "error" in msg:
                     raise RuntimeError(f"{method}: {msg['error']}")

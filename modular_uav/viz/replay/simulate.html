@@ -3,148 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Simulate</title>
-  <!-- compose a scenario, preview it, run it (task: replay serves it; JSON API in viz/api.py). Works offline. -->
+  <title>Fly</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="simulate.css">
-  <script type="importmap">
-    {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}
-  </script>
-  <script src="vendor/katex.min.js"></script>
-  <script type="module" src="simulate.js"></script>
+  <script type="importmap">{"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}</script>
+  <script src="vendor/katex.min.js" defer></script>
+  <script type="application/json" id="data" data-from="api/fields api/scenarios api/experiments api/drones api/start"></script>
+  <script type="module" src="simulate.js" blocking="render"></script>
 </head>
 <body>
-  <div class="sim" id="sim" data-state="loading">
-    <header class="top sim-top">
-      <a class="back" id="back" href="./" title="All runs">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
-        <span>All runs</span>
-      </a>
-      <div class="title-block">
-        <h1>Simulate</h1>
-        <p class="meta" id="headline">Reading the fields</p>
-      </div>
-      <div class="actions">
-        <div class="menu-wrap">
-          <button type="button" class="btn" id="import" aria-haspopup="menu" aria-expanded="false">
-            Import<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
-          </button>
-          <div class="menu" id="import-menu" role="menu" hidden>
-            <button type="button" role="menuitem" id="import-library">From the scenario library<kbd>L</kbd></button>
-            <button type="button" role="menuitem" id="import-file">From a file…</button>
-          </div>
-          <input type="file" id="file" accept=".yaml,.yml,text/yaml" hidden>
-        </div>
-        <button type="button" class="btn" id="fields-btn" aria-expanded="false" aria-controls="drawer" title="Every field explained (opens a side panel)">Fields reference</button>
-        <button type="button" class="btn" id="export" title="Download this scenario as YAML">Export</button>
-        <button type="button" class="btn" id="run-again" hidden disabled title="Simulate again even though an identical run exists">Run again</button>
-        <button type="button" class="btn primary" id="run" disabled title="Run this scenario (Ctrl+Enter)">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.2v9.6L14.6 10z"/></svg><span id="run-label">Run</span>
-        </button>
-        <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme" title="Light or dark">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.25"/><path d="M10 3.75a6.25 6.25 0 0 1 0 12.5z" class="fill"/></svg>
-        </button>
-      </div>
-    </header>
+  <div class="fly" id="sim" data-state="loading">
+    <header class="top" data-page="fly"><h1 class="sr">Fly</h1></header>
 
-    <main class="sim-main">
-      <section class="form" id="form" aria-label="Fields">
-        <div class="form-bar">
-          <label class="search">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/></svg>
-            <input id="q" type="search" placeholder="Search fields" aria-label="Search fields by name, label or help (/)" autocomplete="off" spellcheck="false">
-          </label>
-          <button type="button" class="toggle" id="changed-only" aria-pressed="false">Changed only</button>
-          <span class="count" id="changed-count"></span>
-        </div>
-        <div class="runname">
-          <label class="about runname-box">
-            <span>Run name</span>
-            <input id="run-name" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="box 3x3 circle">
-          </label>
-          <p class="run-exists" id="run-exists" role="status" aria-live="polite" hidden></p>
-        </div>
-        <label class="about">
-          <span>Explainer</span>
-          <textarea id="about" rows="2" spellcheck="true" placeholder="box/3x3: what this scenario flies, in one line"></textarea>
-        </label>
-        <div id="sections"></div>
-        <section class="yaml-box" id="yaml-box" data-open="false">
-          <button type="button" class="sec-head" id="yaml-head" aria-expanded="false" aria-controls="yaml-body">
-            <span class="sec-title">YAML</span>
-            <span class="sec-about">The scenario file: only fields that differ from the defaults. Edit it directly.</span>
-            <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
-          </button>
-          <div class="yaml-body" id="yaml-body" hidden>
-            <div class="yaml-edit">
-              <pre class="yaml-lines" id="yaml-lines" aria-hidden="true"></pre>
-              <textarea id="yaml" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Scenario YAML" wrap="off"></textarea>
-            </div>
-            <p class="yaml-error" id="yaml-error" role="alert" hidden></p>
-            <p class="yaml-extra" id="yaml-extra" hidden></p>
-          </div>
-        </section>
-      </section>
-      <section class="pv" id="pv" aria-label="Scenario preview" data-pv="loading">
-        <div class="pv-view" id="pv-view">
-          <canvas id="pv-canvas" aria-label="3-D preview of the scenario; drag to orbit"></canvas>
-          <div class="pv-facts" id="pv-facts"></div>
-          <div class="pv-pick" id="pv-pick" hidden>
-            <p id="pv-pick-note" aria-live="polite"></p>
-            <button type="button" class="btn" id="pv-pick-done">Done</button>
-          </div>
-          <span id="pv-module" class="pv-module" hidden></span>
-          <p class="pv-note" id="pv-note" aria-live="polite"></p>
-          <span class="pv-busy" id="pv-busy" aria-live="polite">Updating</span>
-          <div class="pv-error" id="pv-error" role="alert" hidden>
-            <b>This scenario does not build</b>
-            <p id="pv-error-text"></p>
-            <span id="pv-error-hint">Fields named in the message are marked in the form.</span>
-          </div>
-        </div>
-        <div class="kf" id="kf">
-          <button type="button" class="kf-play" id="kf-play" aria-label="Pause" title="Play or pause (Space)">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6.5 4.5v11l9-5.5z"/><g class="i-pause"><rect x="5" y="4.5" width="3.4" height="11" rx="1"/><rect x="11.6" y="4.5" width="3.4" height="11" rx="1"/></g></svg>
-          </button>
-          <ol class="kf-chips" id="kf-chips" aria-label="Keyframes"></ol>
-        </div>
-      </section>
+    <!-- 1. the path from a drone to a flight: the only navigation of the page -->
+    <div class="panel steps" id="steps" role="tablist" aria-label="Make a run">
+      <button type="button" class="step" role="tab" id="step-drone" data-step="drone" aria-controls="pick" aria-selected="false" tabindex="-1"><i aria-hidden="true">1</i><b>Drone<em class="sr"></em></b><span></span></button>
+      <button type="button" class="step" role="tab" id="step-structure" data-step="structure" aria-controls="pick" aria-selected="false" tabindex="-1"><i aria-hidden="true">2</i><b>Structure<em class="sr"></em></b><span></span></button>
+      <button type="button" class="step" role="tab" id="step-experiment" data-step="experiment" aria-controls="pick" aria-selected="false" tabindex="-1"><i aria-hidden="true">3</i><b>Experiment<em class="sr"></em></b><span></span></button>
+      <button type="button" class="step" role="tab" id="step-mission" data-step="mission" aria-controls="pick" aria-selected="false" tabindex="-1"><i aria-hidden="true">4</i><b>Mission<em class="sr"></em></b><span></span></button>
+      <button type="button" class="step" role="tab" id="step-physics" data-step="physics" aria-controls="pick" aria-selected="false" tabindex="-1"><i aria-hidden="true">5</i><b>Physics<em class="sr"></em></b><span></span></button>
+      <button type="button" class="step" role="tab" id="step-all" data-step="all" aria-controls="pick" aria-selected="false" tabindex="-1"><i aria-hidden="true">6</i><b>All settings<em class="sr"></em></b><span></span></button>
+    </div>
+
+    <!-- 2. where one picks -->
+    <section class="panel board" id="pick" role="tabpanel">
+      <input type="file" id="drone-file" accept=".yaml,.yml,text/yaml" aria-label="A drone file" hidden>
+      <header class="phead"><h2 id="pick-title"></h2><p id="pick-says"></p></header>
+      <input class="field" id="find" type="search" autocomplete="off" spellcheck="false">
+      <div class="scroll" id="board"></div>
+    </section>
+
+    <!-- 3. how it looks -->
+    <main class="stage" id="pv" aria-label="The planned flight" data-pv="loading">
+      <div class="pv-view" id="pv-view">
+        <canvas id="pv-canvas" role="img" aria-label="The planned flight in 3-D. Drag to turn it."></canvas>
+        <div class="pv-title"><h2 id="pv-what"></h2><p id="pv-facts"></p></div>
+        <p class="pv-note" id="pv-note"></p>
+        <div class="pv-pick panel" id="pv-pick" hidden><p id="pv-pick-note" aria-live="polite"></p><button type="button" class="btn main" id="pv-pick-done">Done</button></div>
+        <span id="pv-module" class="pv-module" hidden></span>
+        <span class="pv-busy" id="pv-busy">Updating</span>
+        <div class="pv-error" id="pv-error" role="alert" hidden><b>This cannot fly</b><p id="pv-error-text"></p><div class="acts" id="pv-error-acts"></div></div>
+      </div>
     </main>
 
-    <aside class="drawer" id="drawer" role="dialog" aria-label="Fields reference" aria-modal="false" hidden>
-      <div class="drawer-head">
-        <b>Fields reference</b>
-        <button class="icon-btn" id="drawer-close" type="button" aria-label="Close the fields reference" title="Close (Esc)">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg>
-        </button>
-      </div>
-      <iframe id="drawer-frame" title="Fields reference"></iframe>
-    </aside>
-
-    <aside class="jobs" id="jobs" hidden aria-label="Runs from this page">
-      <button type="button" class="jobs-head" id="jobs-head" aria-expanded="true">
-        <span id="jobs-title">Runs</span>
-        <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 12 4-4 4 4"/></svg>
-      </button>
-      <ol class="jobs-list" id="jobs-list"></ol>
-    </aside>
-
-    <dialog class="lib" id="lib" aria-label="Scenario library">
-      <form method="dialog" class="lib-inner">
-        <div class="lib-head">
-          <label class="search">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/></svg>
-            <input id="lib-q" type="search" placeholder="Search the library" aria-label="Search the scenario library" autocomplete="off" spellcheck="false">
-          </label>
-          <button class="icon-btn" value="close" aria-label="Close" title="Close (Esc)">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg>
-          </button>
+    <!-- 4. what fine-tunes exactly the thing that was picked -->
+    <section class="panel inspect" id="tune" aria-label="Fine-tune it">
+      <div class="scroll" id="simple"></div>
+      <div class="scroll" id="all" hidden>
+        <div id="sections"></div>
+        <div class="yaml-body" id="yaml-body" hidden>
+          <h3>Settings file</h3>
+          <p>Only what differs from the usual values. Edit it here if you like.</p>
+          <div class="yaml-edit"><pre class="yaml-lines" id="yaml-lines" aria-hidden="true"></pre><textarea id="yaml" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Settings file, YAML" aria-describedby="yaml-error" wrap="off"></textarea></div>
+          <p class="fld-err" id="yaml-error" role="alert" hidden></p>
+          <p class="yaml-extra" id="yaml-extra" hidden></p>
         </div>
-        <div class="lib-list" id="lib-list"></div>
-      </form>
-    </dialog>
+      </div>
+      <footer class="foot" id="foot"></footer>
+    </section>
+
+    <!-- 5. the run: its files, its time axis, and the button that flies it -->
+    <section class="panel plan" aria-label="This run">
+      <div class="plan-side"><h2>This run</h2><div class="files-acts"><button type="button" class="btn quiet" id="import-file">Open a file</button><button type="button" class="btn quiet" id="export">Save as a file</button><button type="button" class="btn quiet" id="start-over">Start over</button></div><input type="file" id="file" accept=".yaml,.yml,text/yaml" aria-label="A settings file" hidden></div>
+      <div class="plan-axis"><div class="blocks" id="blocks"></div><div class="plan-picture" id="plan-picture"></div><i class="fill" id="fill" hidden></i></div>
+      <div class="launch"><div id="launch"></div>
+        <div class="ghosts" id="ghosts" role="group" aria-label="How many flights"><button type="button" data-step="-1" aria-label="Fewer flights">−</button><input type="text" inputmode="numeric" id="ghosts-n" value="1" autocomplete="off" aria-label="How many flights"><button type="button" data-step="1" aria-label="More flights">+</button><button type="button" id="ghosts-what"></button></div>
+        <input class="field" id="run-name" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Name it, if you like" aria-label="Name of the run"></div>
+      <p class="note" id="note" role="status"></p>
+    </section>
   </div>
 </body>
 </html>

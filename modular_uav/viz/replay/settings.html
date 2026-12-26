@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings: every field of a scenario</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="lists.css">
+  <link rel="stylesheet" href="lookup.css">
+  <script src="vendor/katex.min.js" defer></script>
+  <script type="application/json" id="data" data-from="api/fields api/drones"></script>
+  <script type="module" src="fields.js" blocking="render"></script>
+</head>
+<body>
+  <header class="top" data-page="settings"></header>
+  <main class="gallery reference" id="reference" data-state="loading">
+    <h1>Settings</h1>
+    <p class="what">Every field of a scenario<span id="count"></span></p>
+    <p class="lead">What each field does, its default, and where that value comes from. A field has the same name in a scenario file, <code>size: 4</code>, and as a flag, <code>--size 4</code>. The flag wins over the file, and the file over the default. <em>Unverified</em> marks an estimate that no measurement backs. The numbers of a drone, and the sizes that follow from it, can be those of another one: choose it under <em>Numbers of</em>.</p>
+    <div class="find">
+      <input type="search" id="search" placeholder="Search a field: downwash, rows, tilt" aria-label="Search the settings" autocomplete="off" spellcheck="false">
+      <div class="opts" role="group" aria-label="Show" id="levels"></div>
+      <label for="numbers-of">Numbers of <select class="field" id="numbers-of"></select></label>
+    </div>
+    <div class="columns">
+      <nav class="groups" id="groups" aria-label="Groups of settings"></nav>
+      <div id="list"><p class="status" role="status">Reading the settings</p></div>
+    </div>
+  </main>
+</body>
+</html>

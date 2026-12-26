@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modular-uav"
+dynamic = ["version"]
+description = "Simulator for modular multi-UAV systems: small caged drones that dock in the air and fly as one vehicle"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "modular_uav/assets/cf2/LICENSE", "modular_uav/physics/cfd/vendor/LICENSE.OpenCL-Headers",
+                 "modular_uav/viz/replay/vendor/LICENSES.txt"]
+authors = [{ name = "Mohamed Waiel Shikfa" }]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib",
+    "mujoco>=3.17",         # the default engine: small, with wheels for every platform. The others are optional
+    "numpy>=2",
+    "pyyaml",
+    "scipy",
+    "warp-lang>=1.20",      # compiles physics and controllers, for the processor or an NVIDIA card
+]
+
+[project.optional-dependencies]
+pybullet = ["pybullet>=3.2.7"]      # the second engine; pip compiles it. The third, Isaac Sim, has its own Python: docs/dev/engines.md
+batch = ["mujoco-warp>=3.17,<4"]    # task: batch for structures without flexible cages: docs/dev/batch.md
+cuda = ["cupy-cuda13x[ctk]>=14"]    # ns_backend: cuda, the flow solver on an NVIDIA card: docs/dev/performance.md
+dev = ["pytest", "pytest-xdist", "ruff"]
+video = ["websockets"]              # replay_video; also needs Chromium and ffmpeg
+profiling = ["pyinstrument>=5,<6", "py-spy>=0.4,<0.5"]
+
+[tool.setuptools.dynamic]
+version = { attr = "modular_uav.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["modular_uav*"]
+
+[tool.setuptools.package-data]
+modular_uav = ["**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["timing: measures time, so it runs alone and not beside other tests"]
+
+[tool.ruff]
+line-length = 120
+format.skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = ["E731", "E741"]           # short lambdas and l, I, O as symbols are fine in physics code

@@ -1,0 +1,4 @@
+# Recorded from run drafts from scenarios/box/3x3.yaml.
+# The fields that its files and command line set.
+
+fail_modules: [0, 3, 6]

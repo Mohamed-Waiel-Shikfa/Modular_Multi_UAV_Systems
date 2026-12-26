@@ -1,0 +1,9 @@
+# Recorded from run mixed-no-air from scenarios/showcase/rhombitri-no-aero.yaml.
+# The fields that its files and command line set.
+
+cage: tiling
+layout: rings
+size: 2
+drone_scale: fit
+fail_modules: [0, 7, 17]
+aero: none

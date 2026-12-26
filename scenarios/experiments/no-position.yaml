@@ -1,0 +1,4 @@
+# No position system: Every module has only its own motion sensor to know where it is. Do they still find each other?
+# Group: Change one thing
+sensing: onboard
+positioning: none

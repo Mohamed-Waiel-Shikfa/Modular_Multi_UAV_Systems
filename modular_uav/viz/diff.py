@@ -1,11 +1,11 @@
-"""sim: both. How far the PyBullet and MuJoCo runs of the same scenario drift apart over time.
+"""How far the flights of the same scenario drift apart over time when several engines fly it (sim: [mujoco, pybullet]).
 
-Both runs record each mission's trace at log_rate from t = 0 (same freq, same start), so samples
-line up by index. For each mission, against sim time:
-  CoM distance, cm          |CoM_pybullet - CoM_mujoco| (assembly CoM; approach centroid before the snap)
-  attitude difference, deg  angle of R_pybullet^T R_mujoco
-  worst module distance, cm max over modules of |P_i,pybullet - P_i,mujoco|
-Shaded bands: the PyBullet phases; a red tick wherever the two runs are in different phases.
+Every engine is compared with the first one named. The runs record each mission's trace at log_rate from t = 0 (same freq,
+same start), so samples line up by index. For each mission and engine, against sim time:
+  CoM distance, cm          |CoM - CoM of the first engine| (assembly CoM; approach centroid before the snap)
+  attitude difference, deg  angle between the two assemblies
+  worst module distance, cm max over the modules
+Shaded bands: the phases of the first engine; a red tick wherever two runs are in different phases.
 Saved as output_folder/diff_<scenario>.png; shown in a window too with plot: true.
 """
 from pathlib import Path
@@ -36,12 +36,12 @@ def plot(cfg, runs):
     if not cfg.plot:
         matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    pb, mj = runs["pybullet"], runs["mujoco"]
+    first, *others = runs
     fig, ax = plt.subplots(3, 1, sharex=True, figsize=(9, 7))
-    print("\nPyBullet vs MuJoCo:")
-    for n, (a, b) in enumerate(zip(pb, mj)):
+    print(f"\nCompared with {first}:")
+    for n, (engine, a, b) in enumerate((e, a, b) for e in others for a, b in zip(runs[first], runs[e])):
         t, d_com, d_att, d_mod, same, phases = series(a.trace, b.trace)
-        name = a.name or _name(cfg)
+        name = f"{engine}, {a.name or _name(cfg)}"
         for axis, y in zip(ax, (d_com, d_att, d_mod)):
             axis.plot(t, y, f"C{n}", label=name)
         if n == 0:                                         # phase bands of the first mission
@@ -62,9 +62,9 @@ def plot(cfg, runs):
         axis.set_ylabel(lab)
         axis.grid(alpha=0.3)
     ax[2].set_xlabel("sim time, s")
-    if len(pb) > 1:
+    if len(others) * len(runs[first]) > 1:
         ax[0].legend(fontsize=8)
-    fig.suptitle("PyBullet vs MuJoCo: disagreement over time", fontsize=11)
+    fig.suptitle(f"How far the flights drift from {first}", fontsize=11)
     fig.tight_layout()
     out = Path(cfg.output_folder)
     out.mkdir(parents=True, exist_ok=True)

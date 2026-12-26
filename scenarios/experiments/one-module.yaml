@@ -1,0 +1,4 @@
+# One module alone: A single module of this cage hovers on its own. Does it fly at all?
+# Group: Something else
+# Only for: box, tetra, triangle, hex, dodeca, none
+task: hover

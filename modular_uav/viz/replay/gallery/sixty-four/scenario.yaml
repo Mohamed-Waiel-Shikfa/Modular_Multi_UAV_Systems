@@ -1,0 +1,5 @@
+# Recorded from run sixty-four from scenarios/box/3x3.yaml.
+# The fields that its files and command line set.
+
+size: 8
+fail_modules: [0, 3, 6]

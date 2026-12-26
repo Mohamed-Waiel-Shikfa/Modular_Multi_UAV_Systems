@@ -15,4 +15,3 @@ include:
   - scenarios/dodeca/tetraquad.yaml
   - scenarios/dodeca/tetradeca.yaml
   - scenarios/dodeca/tetrahexadeca.yaml
-hover_t: 5.0   # the stacked ones need it (downwash sag); harmless for the flat ones

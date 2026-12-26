@@ -1,0 +1,124 @@
+# batteries.yaml: the batteries one can choose for a drone, 1 to 6 cells in series. config/parts.py reads it.
+#
+# What it is: lithium-polymer packs with their weight in g and their length, width and height in mm.
+# Where from: the maker's own page or data sheet, whose address is in each source. genstattu.com is the shop of Gens ace and Tattu, grepow.com their
+#   maker. It states weights to 20 g and lengths to 5 mm, which is a lot for the smallest packs.
+# How to add one: copy a record. A pack with several rows in parallel counts its cells in series, and the capacity of all rows.
+
+- id: bitcraze-1s-250
+  name: Bitcraze 1S 250 mAh
+  cells: 1
+  capacity_mah: 250
+  mass_g: 7.1
+  size_mm: [30, 20, 7]
+  source: >-
+    Data sheet. https://www.bitcraze.io/documentation/hardware/250mah_battery/250mah_battery-datasheet.pdf
+
+- id: bitcraze-1s-350
+  name: Bitcraze 1S 350 mAh
+  cells: 1
+  capacity_mah: 350
+  mass_g: 8.6
+  size_mm: [33, 20, 8]
+  source: >-
+    Derived. 1.5 g heavier and 1 mm thicker than the 250 mAh pack: https://www.bitcraze.io/2023/06/new-350ma-li-po-on-the-way/. Length as resellers
+    give it; they have 9.1 g.
+
+- id: tattu-2s-650
+  name: Tattu 2S 650 mAh
+  cells: 2
+  capacity_mah: 650
+  mass_g: 33
+  size_mm: [73.8, 16.8, 13.3]
+  source: >-
+    Data sheet. https://genstattu.com/tattu-650mah-2s-95c-7-6v-hv-lipo-battery-long-pack-with-xt30-plug/
+
+- id: tattu-3s-450
+  name: Tattu 3S 450 mAh
+  cells: 3
+  capacity_mah: 450
+  mass_g: 38
+  size_mm: [61, 15.9, 21.1]
+  source: >-
+    Data sheet. https://genstattu.com/tattu-450mah-3s-95c-11-4v-hv-lipo-battery-pack-with-xt30-plug-long-pack/
+
+- id: gens-ace-3s-2200
+  name: Gens ace 3S 2200 mAh
+  cells: 3
+  capacity_mah: 2200
+  mass_g: 180
+  size_mm: [106, 34, 23]
+  source: >-
+    Data sheet. https://genstattu.com/gens-ace-2200mah-3s-45c-11-1v-g-tech-lipo-battery-pack-with-deans-plug/
+
+- id: tattu-4s-850
+  name: Tattu 4S 850 mAh
+  cells: 4
+  capacity_mah: 850
+  mass_g: 74
+  size_mm: [73, 17, 31.5]
+  source: >-
+    Data sheet. https://genstattu.com/tattu-850mah-4s-95c-15-2v-hv-lipo-battery-long-pack-with-xt30-plug/
+
+- id: tattu-4s-1550
+  name: Tattu R-Line 4S 1550 mAh
+  cells: 4
+  capacity_mah: 1550
+  mass_g: 174
+  size_mm: [75.6, 39.2, 32]
+  source: >-
+    Data sheet. https://genstattu.com/tattu-r-line-version-5-0-1550mah-4s-150c-14-8v-lipo-battery-pack-with-xt60-plug/
+
+- id: gens-ace-4s-3300
+  name: Gens ace 4S 3300 mAh
+  cells: 4
+  capacity_mah: 3300
+  mass_g: 335
+  size_mm: [136, 42, 27]
+  source: >-
+    Data sheet. https://genstattu.com/gens-ace-3300mah-4s-45c-14-8v-g-tech-lipo-battery-pack-with-deans-plug/
+
+- id: tattu-4s-5200
+  name: Tattu 4S 5200 mAh
+  cells: 4
+  capacity_mah: 5200
+  mass_g: 436.5
+  size_mm: [133, 45, 33.5]
+  source: >-
+    Data sheet. The size that Holybro recommends for the X500 V2. https://www.grepow.com/uav-battery/tattu-g-tech-4s-5200mah-14-8v-35c-lipo-drone-battery.html
+
+- id: tattu-6s-1300
+  name: Tattu R-Line 6S 1300 mAh
+  cells: 6
+  capacity_mah: 1300
+  mass_g: 203
+  size_mm: [78, 39.5, 33]
+  source: >-
+    Data sheet. https://genstattu.com/tattu-r-line-v6-1300mah-6s-160c-22-2v-st-lipo-battery-with-xt60-plug/
+
+- id: gens-ace-6s-4000
+  name: Gens ace 6S 4000 mAh
+  cells: 6
+  capacity_mah: 4000
+  mass_g: 561
+  size_mm: [138, 42.5, 44]
+  source: >-
+    Data sheet. https://genstattu.com/gens-ace-g-tech-6s-4000mah-60c-xt90/
+
+- id: tattu-6s-10000
+  name: Tattu 6S 10000 mAh
+  cells: 6
+  capacity_mah: 10000
+  mass_g: 1357
+  size_mm: [175, 65, 58]
+  source: >-
+    Data sheet. https://www.grepow.com/battery-news/tattu-6s-30c-drone-battery.html
+
+- id: t-drones-ares-6s-22000
+  name: T-Drones ARES 6S 22000 mAh
+  cells: 6
+  capacity_mah: 22000
+  mass_g: 1980
+  size_mm: [195, 77, 67]
+  source: >-
+    Data sheet. A semi-solid lithium-ion pack. https://www.kopterworx.com/t-drones-ares-22000mah-22-2v-6s-li-ion.html

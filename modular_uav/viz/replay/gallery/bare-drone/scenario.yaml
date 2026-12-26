@@ -1,0 +1,8 @@
+# Recorded from run bare-drone from scenarios/showcase/upstream-hover.yaml.
+# The fields that its files and command line set.
+
+task: hover
+cage: none
+hover_controller: stock
+realism: ideal
+aero: upstream

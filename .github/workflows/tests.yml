@@ -1,0 +1,33 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # pip keeps the PyBullet it compiled (5 minutes) in this cache. When requirements.txt changes,
+      # restore-keys still finds the last one, so only the changed packages are fetched.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-py3.12-${{ hashFiles('requirements.txt') }}
+          restore-keys: pip-py3.12-
+      # Compiled kernels of modular_uav/batch and MuJoCo Warp (about 2 minutes)
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/warp
+          key: warp-${{ hashFiles('requirements.txt', 'modular_uav/batch/*.py') }}
+          restore-keys: warp-
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check .
+      - run: python -m pytest -q -n auto -m "not timing" --durations=15
+        env:
+          REPLAY_CHROMIUM: /usr/bin/google-chrome      # Ubuntu lets this one use its sandbox, but not the plain Chromium beside it
+      - run: python -m pytest -q -m timing           # these measure time, so they run alone

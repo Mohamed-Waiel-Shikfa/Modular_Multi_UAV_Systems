@@ -1,4 +1,4 @@
-# showcase/box3x3-elastic: The 3 x 3 box grid with elastic polymer cages under full physics.
+# showcase/box3x3-elastic: The 3 × 3 box grid with flexible cages under full physics, as every flight has them by default.
 # Run: python simulate.py --scenario scenarios/showcase/box3x3-elastic.yaml
 
 task: dock

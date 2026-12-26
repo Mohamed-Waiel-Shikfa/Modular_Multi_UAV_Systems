@@ -1,0 +1,90 @@
+# iflight_evoque_f5.yaml: the iFlight Nazgul Evoque F5 V3, a ready-made racing and freestyle drone of 0.74 kg with 5-inch propellers.
+#
+# What it is: the version with a DJI O4 camera and the arms as a true X, with a battery of 1480 mAh.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone iflight_evoque_f5
+# What is approximate: iFlight's test table of the motor has no rotor speed and starts at half throttle, at three times the load of
+#   hover. The speeds follow from the thrust, and four rows below the table are computed. The weights of the electronics and the places of
+#   all parts are estimates.
+
+name: iFlight Evoque F5 V3
+kind: racer
+firmware: {name: betaflight, source: "Data sheet. iFlight sets the lights of this drone in Betaflight, https://www.iflight.com/en-Evoque-F5-V3.html"}
+imu: {name: icm-42688-p,
+  source: "Data sheet. The flight controller is a Borg Mini F7 (https://shop.iflight.com/Nazgul-Evoque-F5-V3-O4-6S-HD-Pro2397) with an ICM42688,
+    https://shop.iflight.com/Borg-F7-Mini-Flight-Controller-Pro2321"}
+
+drone_mass:
+  value: 0.736
+  unit: kg
+  source: >-
+    Data sheet. Take-off weight with propellers, camera and a battery of 1480 mAh, https://shop.iflight.com/Nazgul-Evoque-F5-V3-O4-6S-HD-Pro2397
+drone_arm:
+  value: 0.1195
+  unit: m
+  source: >-
+    Data sheet. Half of the wheelbase of 239 mm with the arms as a true X, https://www.iflight.com/en-Evoque-F5-V3.html
+prop_radius:
+  value: 0.0648
+  unit: m
+  source: >-
+    Data sheet. Half of 5.1 inches, the Nazgul F5 propeller,
+    https://www.getfpv.com/iflight-nazgul-f5-5x3-5x3-3-blade-5-1-propeller-set-of-4.html
+battery_cells:
+  value: 6
+  unit: null
+  source: >-
+    Data sheet. 6S, https://shop.iflight.com/Nazgul-Evoque-F5-V3-O4-6S-HD-Pro2397
+battery_capacity_mah:
+  value: 1480.0
+  unit: mAh
+  source: >-
+    Data sheet. The battery that iFlight weighed and timed the drone with, https://www.iflight.com/en-Evoque-F5-V3.html
+
+bench:
+  source: >-
+    Derived. From 50 % throttle up, iFlight's test of the XING2 2207 1750KV with the Nazgul F5 propeller, the motor and propeller of this
+    drone (https://www.rotorama.com/assets/docs/07f8c2398c64072423f9934f5176deb0/47600-1/manual-xing2-2207-1750kv-en.pdf).
+    The table has no rotor speed. It follows from the thrust with a coefficient of 0.176, between those of T-Motor's three-blade T7546 and
+    T5146, whose shapes this propeller lies between (https://www.ligpower.com/product/v2812-fpv-motor.html,
+    https://www.ligpower.com/product/v2208-v2-fpv-motor.html). The four rows below are computed from KV, resistance and weight of the motor
+    with the motor model of modular_uav/config/parts.py, which gives the power of iFlight's rows within 13 %.
+  columns: [throttle %, voltage V, thrust g, speed RPM, current A, power W]
+  rows:
+    - [20, 25.2, 117, 8270, 0.7, 17.5]
+    - [25, 25.2, 179, 10220, 1.19, 30.1]
+    - [30, 25.2, 251, 12100, 1.89, 47.6]
+    - [40, 25.2, 421, 15660, 3.95, 99.5]
+    - [50, 25.18, 564, 18120, 7.02, 177]
+    - [60, 25.12, 785, 21380, 9.97, 250]
+    - [70, 25.08, 1047, 24690, 15.62, 392]
+    - [80, 25.04, 1248, 26960, 21.8, 546]
+    - [90, 24.97, 1452, 29080, 28.67, 716]
+    - [100, 24.95, 1678, 31260, 35.46, 885]
+
+parts:     # g and mm; z = 0 is the middle of the arms
+  - {part: propeller, at: rotors, at_z_mm: 22, mass_g: 3.9, size_mm: [130, 13, 6], pitch_mm: 89,
+     source: "Data sheet. Nazgul F5, three blades, 5.1 × 3.5 inches,
+      https://www.getfpv.com/iflight-nazgul-f5-5x3-5x3-3-blade-5-1-propeller-set-of-4.html"}
+  - {part: motor, at: rotors, at_z_mm: 10, mass_g: 30.5, size_mm: [29, 29, 19.3], kv: 1750,
+     source: "Data sheet. XING2 2207 with its cable,
+      https://www.rotorama.com/assets/docs/07f8c2398c64072423f9934f5176deb0/47600-1/manual-xing2-2207-1750kv-en.pdf"}
+  - {part: arm, at: arms, mass_g: 28, size_mm: [100, 14, 6],
+     source: "Estimated. A share of the 256 g of the frame, https://shop.iflight.com/Nazgul-Evoque-F5-V3-Frame-Kit-Pro2407"}
+  - {part: body, at: [0, 0, 14], mass_g: 144, size_mm: [150, 45, 35],
+     source: "Derived. The rest of the 256 g of the frame, https://shop.iflight.com/Nazgul-Evoque-F5-V3-Frame-Kit-Pro2407. Its size is an
+      estimate."}
+  - {part: camera, at: [55, 0, 14], mass_g: 32, size_mm: [50, 33.5, 25], power_w: 9,
+     source: "Data sheet. DJI O4 Air Unit Pro, https://shop.iflight.com/Nazgul-Evoque-F5-V2-6S-O4-HD-Pro2260. A reviewer measured 7.4 to 10.5 W
+      while it records, depending on the power it sends with, https://oscarliang.com/dji-o4-air-unit-pro/"}
+  - {part: electronics, at: [0, 0, 12], mass_g: 66, size_mm: [60, 40, 20], power_w: 1,
+     source: "Derived. What motors, propellers, frame and camera leave of the 492 g without battery (https://www.iflight.com/en-Evoque-F5-V3.html):
+      flight controller, speed controllers, receiver and cables. Such a flight controller takes about 0.75 W and a receiver 0.2 W,
+      https://aerocogito.github.io/h7-digital-docs/docs/hardware/power/"}
+  - {part: battery, at: [0, 0, 52], mass_g: 244, size_mm: [76, 39, 44], c_rating: 150,
+     source: "Derived. 736 g with the battery less 492 g without it, https://shop.iflight.com/Nazgul-Evoque-F5-V3-O4-6S-HD-Pro2397.
+      Rated for 150 times its capacity, https://www.iflight.com/en-Evoque-F5-V3.html.
+      The size is an estimate for 1480 mAh."}
+
+claims:
+  hover_time: {value: 12.5, unit: min,
+    source: "Data sheet. About 12 to 13 minutes with 1480 mAh in iFlight's laboratory, https://www.iflight.com/en-Evoque-F5-V3.html"}

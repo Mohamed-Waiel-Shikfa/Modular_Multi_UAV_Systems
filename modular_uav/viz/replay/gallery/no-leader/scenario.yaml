@@ -1,0 +1,6 @@
+# Recorded from run no-leader from scenarios/showcase/box3x3-decentralised.yaml.
+# The fields that its files and command line set.
+
+fail_modules: [0, 3, 6]
+circle: true
+controller: decentralised

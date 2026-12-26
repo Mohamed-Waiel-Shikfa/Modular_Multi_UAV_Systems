@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 507" role="img" aria-label="12 of 13 measurements fall inside their published range" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif">
+<rect width="880" height="507" fill="#0d1117"/>
+<text x="0" y="24" fill="#e9eef3" font-size="19" font-weight="650" text-anchor="start">12 of 13 measurements fall inside their published range</text>
+<text x="0" y="46" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="start">The dot is the simulator, with the spread over three seeds. The grey band is the published range.</text>
+<rect x="400" y="82" width="180" height="411" rx="6" fill="#262d36"/>
+<text x="400" y="74" fill="#9aa4af" font-size="12" font-weight="400" text-anchor="start">lowest</text>
+<text x="580" y="74" fill="#9aa4af" font-size="12" font-weight="400" text-anchor="end">highest</text>
+<text x="0" y="104" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Time a motor needs to react</text>
+<circle cx="489.0" cy="99" r="6" fill="#e9eef3"/>
+<text x="642" y="104" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">72 ms</text>
+<text x="880" y="104" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">70 to 74</text>
+<text x="0" y="135" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Thrust for a motor command, largest error</text>
+<circle cx="567.5" cy="130" r="6" fill="#e9eef3"/>
+<text x="642" y="135" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">2.8%</text>
+<text x="880" y="135" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">up to 3.0</text>
+<text x="0" y="166" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Battery voltage in hover</text>
+<circle cx="527.0" cy="161" r="6" fill="#e9eef3"/>
+<text x="642" y="166" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">3.69 V</text>
+<text x="880" y="166" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">3.62 to 3.72</text>
+<text x="0" y="197" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Gyro noise at rest, per √Hz</text>
+<path d="M490.0 192H490.9" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="490.5" cy="192" r="6" fill="#e9eef3"/>
+<text x="642" y="197" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">0.24 mrad/s</text>
+<text x="880" y="197" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">0.22 to 0.26</text>
+<text x="0" y="228" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Accelerometer noise in hover</text>
+<path d="M416.2 223H425.1" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="421.4" cy="223" r="6" fill="#e9eef3"/>
+<text x="642" y="228" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">1.9 m/s²</text>
+<text x="880" y="228" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">1.5 to 5.0</text>
+<text x="0" y="259" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Jitter of the position estimate</text>
+<path d="M471.6 254H536.3" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="495.2" cy="254" r="6" fill="#e9eef3"/>
+<text x="642" y="259" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">2.4 mm</text>
+<text x="880" y="259" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">0.7 to 3.9</text>
+<text x="0" y="290" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Thrust left close below another drone</text>
+<path d="M467.3 285H480.3" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="471.8" cy="285" r="6" fill="#e9eef3"/>
+<text x="642" y="290" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">64%</text>
+<text x="880" y="290" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">58 to 72</text>
+<text x="0" y="321" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Thrust left 62 cm below another drone</text>
+<path d="M346.0 316H346.0" stroke="#ff7b72" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="346.0" cy="316" r="6" fill="#ff7b72"/>
+<text x="642" y="321" fill="#ff7b72" font-size="14" font-weight="650" text-anchor="start">93.4%</text>
+<text x="880" y="321" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">95.0 to 98.0, just outside</text>
+<text x="0" y="352" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Thrust left beside another drone&#x27;s jet</text>
+<path d="M442.6 347H468.7" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="454.2" cy="347" r="6" fill="#e9eef3"/>
+<text x="642" y="352" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">97%</text>
+<text x="880" y="352" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">95 to 100</text>
+<text x="0" y="383" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Unsteadiness of the lower drone over the upper</text>
+<path d="M461.1 378H516.1" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="480.2" cy="378" r="6" fill="#e9eef3"/>
+<text x="642" y="383" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">19 times</text>
+<text x="880" y="383" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">8 to 32</text>
+<text x="0" y="414" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Extra thrust close to the ground</text>
+<circle cx="521.2" cy="409" r="6" fill="#e9eef3"/>
+<text x="642" y="414" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">21%</text>
+<text x="880" y="414" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">16 to 24</text>
+<text x="0" y="445" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Slowing down in the air, error</text>
+<circle cx="564.6" cy="440" r="6" fill="#e9eef3"/>
+<text x="642" y="445" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">4.6%</text>
+<text x="880" y="445" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">up to 5.0</text>
+<text x="0" y="476" fill="#e9eef3" font-size="14" font-weight="400" text-anchor="start">Distance from the planned path</text>
+<path d="M476.1 471H496.3" stroke="#e9eef3" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<circle cx="483.2" cy="471" r="6" fill="#e9eef3"/>
+<text x="642" y="476" fill="#e9eef3" font-size="14" font-weight="650" text-anchor="start">33 mm</text>
+<text x="880" y="476" fill="#9aa4af" font-size="13" font-weight="400" text-anchor="end">10 to 60</text>
+</svg>

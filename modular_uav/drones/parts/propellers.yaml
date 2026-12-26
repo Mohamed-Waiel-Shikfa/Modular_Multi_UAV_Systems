@@ -1,0 +1,400 @@
+# propellers.yaml: the propellers one can choose for a drone. config/parts.py reads it.
+#
+# What it is: size and two static coefficients of each propeller, that is without wind from ahead. With n in turns per second, D the diameter in m
+#   and air of 1.225 kg/m^3: thrust = ct 1.225 n^2 D^4 and power at the shaft = cp 1.225 n^3 D^5. Diameter and pitch in mm, weight in g.
+# Where from: the UIUC Propeller Database, wind-tunnel measurements of the University of Illinois at Urbana-Champaign. The site states no licence
+#   and asks to be cited, so only the two coefficients we derive and the size are kept here:
+#   J.B. Brandt, R.W. Deters, G.K. Ananda, O.D. Dantsker, and M.S. Selig (2026), UIUC Propeller Database, Vols 1-4, University of Illinois at
+#   Urbana-Champaign, Department of Aerospace Engineering, retrieved from https://m-selig.ae.illinois.edu/props/propDB.html
+#   ct and cp are the best square laws through all speeds of a test. Left out: folding propellers, those above 20 inches, those without a pitch as
+#   a length, the university's own 3-D printed designs, which nobody can buy, and 7 tests that are more than 15 % off a square law somewhere in the
+#   upper half of their speeds.
+#   The last records come from makers' own tests of a motor with a propeller (tests.yaml), because the UIUC did not measure these propellers.
+# How to add one: a line with the same words. A weight only when the maker states it; without one config/parts.py estimates it from the diameter.
+
+- {id: "crazyflie-45-35", name: "Crazyflie 45-35", diameter_mm: 47, pitch_mm: 35, blades: 2, ct: 0.1557, cp: 0.1017, mass_g: 0.3,
+   source: "Measured. UIUC volume 2, cfnq_45t1_static_1320rd.txt and 3 more, the mean, at their diameter of 1.85 in. Pitch from the name:
+     https://www.bitcraze.io/2023/09/new-crazyflie-propeller-47-17/. Weight not published, so an estimate."}
+- {id: "plantraco-57x20-mm", name: "Plantraco 57x20 mm", diameter_mm: 57, pitch_mm: 20, blades: 2, ct: 0.1383, cp: 0.0769,
+   source: "Measured. UIUC volume 2, pl_57x20_static_0531rd.txt."}
+- {id: "gws-direct-drive-2.5x0.8", name: "GWS Direct Drive 2.5x0.8", diameter_mm: 63.5, pitch_mm: 20.3, blades: 2, ct: 0.0605, cp: 0.0274,
+   source: "Measured. UIUC volume 2, gwsdd_2.5x0.8_static_0500rd.txt and 2 more, the mean."}
+- {id: "gws-direct-drive-2.5x1", name: "GWS Direct Drive 2.5x1", diameter_mm: 63.5, pitch_mm: 25.4, blades: 2, ct: 0.0743, cp: 0.0335,
+   source: "Measured. UIUC volume 2, gwsdd_2.5x1_static_0456rd.txt."}
+- {id: "plantraco-tri-turbofan-3-blades", name: "Plantraco Tri-Turbofan, 3 blades", diameter_mm: 64.8, pitch_mm: 56.1, blades: 3, ct: 0.1736, cp: 0.1214,
+   source: "Measured. UIUC volume 2, pl_triturbo_static_0566rd.txt. Pitch from the measured angle of the blade at 3/4 of the radius."}
+- {id: "gws-direct-drive-3x2", name: "GWS Direct Drive 3x2", diameter_mm: 76.2, pitch_mm: 50.8, blades: 2, ct: 0.1368, cp: 0.0688,
+   source: "Measured. UIUC volume 2, gwsdd_3x2_static_0392rd.txt."}
+- {id: "gws-direct-drive-3x3", name: "GWS Direct Drive 3x3", diameter_mm: 76.2, pitch_mm: 76.2, blades: 2, ct: 0.1947, cp: 0.1414,
+   source: "Measured. UIUC volume 2, gwsdd_3x3_static_0401rd.txt."}
+- {id: "union-u-80-3.15-in", name: "Union U-80 3.15 in", diameter_mm: 80, pitch_mm: 49.8, blades: 2, ct: 0.1543, cp: 0.0825,
+   source: "Measured. UIUC volume 2, union_u80_static_0481rd.txt. Pitch from the measured angle of the blade at 3/4 of the radius."}
+- {id: "micro-invent-3.2x2.2", name: "Micro Invent 3.2x2.2", diameter_mm: 81.3, pitch_mm: 55.9, blades: 2, ct: 0.1221, cp: 0.0577,
+   source: "Measured. UIUC volume 2, mi_3.2x2.2_static_0519rd.txt."}
+- {id: "plantraco-100x80-mm", name: "Plantraco 100x80 mm", diameter_mm: 100, pitch_mm: 80, blades: 2, ct: 0.129, cp: 0.0858,
+   source: "Measured. UIUC volume 2, pl_100x80_static_0581rd.txt."}
+- {id: "gws-direct-drive-4x2.5", name: "GWS Direct Drive 4x2.5", diameter_mm: 101.6, pitch_mm: 63.5, blades: 2, ct: 0.1283, cp: 0.0596,
+   source: "Measured. UIUC volume 2, gwsdd_4x2.5_static_0374rd.txt."}
+- {id: "gws-direct-drive-4x4", name: "GWS Direct Drive 4x4", diameter_mm: 101.6, pitch_mm: 101.6, blades: 2, ct: 0.1702, cp: 0.1279,
+   source: "Measured. UIUC volume 2, gwsdd_4x4_static_0437rd.txt."}
+- {id: "apc-sport-4.2x2", name: "APC Sport 4.2x2", diameter_mm: 106.7, pitch_mm: 50.8, blades: 2, ct: 0.0879, cp: 0.0426,
+   source: "Measured. UIUC volume 2, apcsp_4.2x2_static_0597rd.txt."}
+- {id: "apc-free-flight-4.2x4", name: "APC Free Flight 4.2x4", diameter_mm: 106.7, pitch_mm: 101.6, blades: 2, ct: 0.1303, cp: 0.1095,
+   source: "Measured. UIUC volume 2, apcff_4.2x4_static_0615rd.txt."}
+- {id: "gws-direct-drive-4.5x3", name: "GWS Direct Drive 4.5x3", diameter_mm: 114.3, pitch_mm: 76.2, blades: 2, ct: 0.121, cp: 0.0572,
+   source: "Measured. UIUC volume 2, gwsdd_4.5x3_static_0341rd.txt."}
+- {id: "gws-direct-drive-4.5x4", name: "GWS Direct Drive 4.5x4", diameter_mm: 114.3, pitch_mm: 101.6, blades: 2, ct: 0.156, cp: 0.0876,
+   source: "Measured. UIUC volume 2, gwsdd_4.5x4_static_0332rd.txt."}
+- {id: "gws-direct-drive-5x3", name: "GWS Direct Drive 5x3", diameter_mm: 127, pitch_mm: 76.2, blades: 2, ct: 0.1119, cp: 0.046,
+   source: "Measured. UIUC volume 2, gwsdd_5x3_static_0323rd.txt."}
+- {id: "micro-invent-5x4-3-blades", name: "Micro Invent 5x4, 3 blades", diameter_mm: 127, pitch_mm: 101.6, blades: 3, ct: 0.1803, cp: 0.1174,
+   source: "Measured. UIUC volume 2, mit_5x4_static_0362rd.txt."}
+- {id: "gws-direct-drive-5x4.3", name: "GWS Direct Drive 5x4.3", diameter_mm: 127, pitch_mm: 109.2, blades: 2, ct: 0.1521, cp: 0.0837,
+   source: "Measured. UIUC volume 2, gwsdd_5x4.3_static_0493rd.txt and 2 more, the mean."}
+- {id: "e-flite-130x70-mm", name: "E-flite 130x70 mm", diameter_mm: 130, pitch_mm: 70, blades: 2, ct: 0.1094, cp: 0.0463,
+   source: "Measured. UIUC volume 2, ef_130x70_static_0350rd.txt."}
+- {id: "vapor-140x45-mm", name: "Vapor 140x45 mm", diameter_mm: 140, pitch_mm: 45, blades: 2, ct: 0.0641, cp: 0.0218,
+   source: "Measured. UIUC volume 2, vp_140x45_static_0590rd.txt."}
+- {id: "master-airscrew-g-f-7x4", name: "Master Airscrew G/F 7x4", diameter_mm: 177.8, pitch_mm: 101.6, blades: 2, ct: 0.0849, cp: 0.0399,
+   source: "Measured. UIUC volume 1, magf_7x4_static_2911cm.txt."}
+- {id: "apc-sport-7x6", name: "APC Sport 7x6", diameter_mm: 177.8, pitch_mm: 152.4, blades: 2, ct: 0.0929, cp: 0.072,
+   source: "Measured. UIUC volume 1, apcsp_7x6_static_2930cm.txt."}
+- {id: "apc-sport-7x9", name: "APC Sport 7x9", diameter_mm: 177.8, pitch_mm: 228.6, blades: 2, ct: 0.1119, cp: 0.128,
+   source: "Measured. UIUC volume 1, apcsp_7x9_static_2897cm.txt."}
+- {id: "apc-carbon-fiber-7.4x8.25", name: "APC Carbon Fiber 7.4x8.25", diameter_mm: 188, pitch_mm: 209.5, blades: 2, ct: 0.142, cp: 0.1047,
+   source: "Measured. UIUC volume 1, apccf_7.4x8.25_static_2883cm.txt."}
+- {id: "apc-carbon-fiber-7.8x6", name: "APC Carbon Fiber 7.8x6", diameter_mm: 198.1, pitch_mm: 152.4, blades: 2, ct: 0.1071, cp: 0.0659,
+   source: "Measured. UIUC volume 1, apccf_7.8x6_static_2825cm.txt."}
+- {id: "apc-carbon-fiber-7.8x7", name: "APC Carbon Fiber 7.8x7", diameter_mm: 198.1, pitch_mm: 177.8, blades: 2, ct: 0.1079, cp: 0.0851,
+   source: "Measured. UIUC volume 1, apccf_7.8x7_static_2833cm.txt."}
+- {id: "apc-slow-flyer-8x3.8", name: "APC Slow Flyer 8x3.8", diameter_mm: 203.2, pitch_mm: 96.5, blades: 2, ct: 0.1083, cp: 0.046,
+   source: "Measured. UIUC volume 1, apcsf_8x3.8_static_2777rd.txt."}
+- {id: "apc-sport-8x4", name: "APC Sport 8x4", diameter_mm: 203.2, pitch_mm: 101.6, blades: 2, ct: 0.0867, cp: 0.0385,
+   source: "Measured. UIUC volume 1, apcsp_8x4_static_2681rd.txt."}
+- {id: "apc-thin-electric-8x4", name: "APC Thin Electric 8x4", diameter_mm: 203.2, pitch_mm: 101.6, blades: 2, ct: 0.0957, cp: 0.0399,
+   source: "Measured. UIUC volume 1, apce_8x4_static_2791rd.txt."}
+- {id: "master-airscrew-g-f-8x4", name: "Master Airscrew G/F 8x4", diameter_mm: 203.2, pitch_mm: 101.6, blades: 2, ct: 0.0918, cp: 0.0368,
+   source: "Measured. UIUC volume 1, magf_8x4_static_2891rd.txt."}
+- {id: "gws-slow-flyer-8x4.3", name: "GWS Slow Flyer 8x4.3", diameter_mm: 203.2, pitch_mm: 109.2, blades: 2, ct: 0.1103, cp: 0.0443,
+   source: "Measured. UIUC volume 1, gwssf_8x4.3_static_2869rd.txt."}
+- {id: "apc-sport-8x5", name: "APC Sport 8x5", diameter_mm: 203.2, pitch_mm: 127, blades: 2, ct: 0.0938, cp: 0.0498,
+   source: "Measured. UIUC volume 1, apcsp_8x5_static_2687rd.txt."}
+- {id: "apc-slow-flyer-8x6", name: "APC Slow Flyer 8x6", diameter_mm: 203.2, pitch_mm: 152.4, blades: 2, ct: 0.1519, cp: 0.0882,
+   source: "Measured. UIUC volume 1, apcsf_8x6_static_2783rd.txt."}
+- {id: "apc-sport-8x6", name: "APC Sport 8x6", diameter_mm: 203.2, pitch_mm: 152.4, blades: 2, ct: 0.0999, cp: 0.0618,
+   source: "Measured. UIUC volume 1, apcsp_8x6_static_2696rd.txt."}
+- {id: "apc-thin-electric-8x6", name: "APC Thin Electric 8x6", diameter_mm: 203.2, pitch_mm: 152.4, blades: 2, ct: 0.1149, cp: 0.0755,
+   source: "Measured. UIUC volume 1, apce_8x6_static_2797rd.txt."}
+- {id: "gws-slow-flyer-8x6", name: "GWS Slow Flyer 8x6", diameter_mm: 203.2, pitch_mm: 152.4, blades: 2, ct: 0.1456, cp: 0.0694,
+   source: "Measured. UIUC volume 1, gwssf_8x6_static_2862rd.txt."}
+- {id: "apc-sport-8x7", name: "APC Sport 8x7", diameter_mm: 203.2, pitch_mm: 177.8, blades: 2, ct: 0.1017, cp: 0.0687,
+   source: "Measured. UIUC volume 1, apcsp_8x7_static_2704rd.txt."}
+- {id: "apc-sport-8x8", name: "APC Sport 8x8", diameter_mm: 203.2, pitch_mm: 203.2, blades: 2, ct: 0.1051, cp: 0.0936,
+   source: "Measured. UIUC volume 1, apcsp_8x8_static_2712rd.txt."}
+- {id: "apc-thin-electric-8x8", name: "APC Thin Electric 8x8", diameter_mm: 203.2, pitch_mm: 203.2, blades: 2, ct: 0.1298, cp: 0.114,
+   source: "Measured. UIUC volume 1, apce_8x8_static_2805rd.txt."}
+- {id: "apc-sport-8x9", name: "APC Sport 8x9", diameter_mm: 203.2, pitch_mm: 228.6, blades: 2, ct: 0.1066, cp: 0.1123,
+   source: "Measured. UIUC volume 1, apcsp_8x9_static_2720rd.txt."}
+- {id: "apc-sport-8x10", name: "APC Sport 8x10", diameter_mm: 203.2, pitch_mm: 254, blades: 2, ct: 0.117, cp: 0.137,
+   source: "Measured. UIUC volume 1, apcsp_8x10_static_2731rd.txt."}
+- {id: "aeronaut-carbon-electric-8.5x6", name: "Aeronaut Carbon Electric 8.5x6", diameter_mm: 215.9, pitch_mm: 152.4, blades: 2, ct: 0.11, cp: 0.0505,
+   source: "Measured. UIUC volume 1, ance_8.5x6_static_2848cm.txt."}
+- {id: "aeronaut-carbon-electric-8.5x7", name: "Aeronaut Carbon Electric 8.5x7", diameter_mm: 215.9, pitch_mm: 177.8, blades: 2, ct: 0.1163, cp: 0.0618,
+   source: "Measured. UIUC volume 1, ance_8.5x7_static_2875cm.txt."}
+- {id: "apc-slow-flyer-9x3.8", name: "APC Slow Flyer 9x3.8", diameter_mm: 228.6, pitch_mm: 96.5, blades: 2, ct: 0.1031, cp: 0.0403,
+   source: "Measured. UIUC volume 1, apcsf_9x3.8_static_2553rd.txt."}
+- {id: "apc-29-free-flight-9x4", name: "APC 29 Free Flight 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.0922, cp: 0.0377,
+   source: "Measured. UIUC volume 1, apc29ff_9x4_static_2534rd.txt."}
+- {id: "apc-free-flight-9x4", name: "APC Free Flight 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.0949, cp: 0.038,
+   source: "Measured. UIUC volume 2, apcff_9x4_static_1016rd.txt."}
+- {id: "graupner-cam-prop-9x4", name: "Graupner CAM Prop 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.0694, cp: 0.0272,
+   source: "Measured. UIUC volume 1, grcp_9x4_static_rd0923.txt."}
+- {id: "graupner-super-nylon-9x4", name: "Graupner Super Nylon 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.0939, cp: 0.0387,
+   source: "Measured. UIUC volume 1, grsn_9x4_static_2575rd.txt."}
+- {id: "kavon-fk-9x4", name: "Kavon FK 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.0753, cp: 0.0296,
+   source: "Measured. UIUC volume 1, kavfk_9x4_static_2591rd.txt."}
+- {id: "master-airscrew-9x4", name: "Master Airscrew 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.077, cp: 0.0301,
+   source: "Measured. UIUC volume 1, ma_9x4_static_rd0894.txt."}
+- {id: "master-airscrew-g-f-9x4", name: "Master Airscrew G/F 9x4", diameter_mm: 228.6, pitch_mm: 101.6, blades: 2, ct: 0.0812, cp: 0.0308,
+   source: "Measured. UIUC volume 1, magf_9x4_static_2586rd.txt."}
+- {id: "apc-thin-electric-9x4.5", name: "APC Thin Electric 9x4.5", diameter_mm: 228.6, pitch_mm: 114.3, blades: 2, ct: 0.0994, cp: 0.0388,
+   source: "Measured. UIUC volume 1, apce_9x4.5_static_rd0995.txt."}
+- {id: "apc-slow-flyer-9x4.7", name: "APC Slow Flyer 9x4.7", diameter_mm: 228.6, pitch_mm: 119.4, blades: 2, ct: 0.1188, cp: 0.0483,
+   source: "Measured. UIUC volume 1, apcsf_9x4.7_static_kt1032.txt."}
+- {id: "gws-slow-flyer-9x4.7", name: "GWS Slow Flyer 9x4.7", diameter_mm: 228.6, pitch_mm: 119.4, blades: 2, ct: 0.1193, cp: 0.0495,
+   source: "Measured. UIUC volume 1, gwssf_9x4.7_static_kt0965.txt."}
+- {id: "apc-29-free-flight-9x5", name: "APC 29 Free Flight 9x5", diameter_mm: 228.6, pitch_mm: 127, blades: 2, ct: 0.0987, cp: 0.0433,
+   source: "Measured. UIUC volume 1, apc29ff_9x5_static_kt1025.txt."}
+- {id: "gws-direct-drive-9x5", name: "GWS Direct Drive 9x5", diameter_mm: 228.6, pitch_mm: 127, blades: 2, ct: 0.1049, cp: 0.0395,
+   source: "Measured. UIUC volume 2, gwsdd_9x5_static_0797rd.txt and 1 more, the mean."}
+- {id: "graupner-cam-slim-9x5", name: "Graupner CAM Slim 9x5", diameter_mm: 228.6, pitch_mm: 127, blades: 2, ct: 0.0899, cp: 0.0356,
+   source: "Measured. UIUC volume 1, grcsp_9x5_static_kt0958.txt."}
+- {id: "graupner-super-nylon-9x5", name: "Graupner Super Nylon 9x5", diameter_mm: 228.6, pitch_mm: 127, blades: 2, ct: 0.1093, cp: 0.0466,
+   source: "Measured. UIUC volume 1, grsn_9x5_static_rd0929.txt."}
+- {id: "master-airscrew-g-f-9x5", name: "Master Airscrew G/F 9x5", diameter_mm: 228.6, pitch_mm: 127, blades: 2, ct: 0.1003, cp: 0.0409,
+   source: "Measured. UIUC volume 1, magf_9x5_static_2587rd.txt."}
+- {id: "master-airscrew-scimitar-9x5", name: "Master Airscrew Scimitar 9x5", diameter_mm: 228.6, pitch_mm: 127, blades: 2, ct: 0.0789, cp: 0.0399,
+   source: "Measured. UIUC volume 1, mas_9x5_static_pg0900.txt."}
+- {id: "apc-slow-flyer-9x6", name: "APC Slow Flyer 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1548, cp: 0.0804,
+   source: "Measured. UIUC volume 1, apcsf_9x6_static_kt0979.txt."}
+- {id: "apc-sport-9x6", name: "APC Sport 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1137, cp: 0.0567,
+   source: "Measured. UIUC volume 2, apcsp_9x6_static_0758ga.txt and 1 more, the mean."}
+- {id: "apc-thin-electric-9x6", name: "APC Thin Electric 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1157, cp: 0.0516,
+   source: "Measured. UIUC volume 1, apce_9x6_static_rd0987.txt."}
+- {id: "graupner-cam-prop-9x6", name: "Graupner CAM Prop 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.0993, cp: 0.0468,
+   source: "Measured. UIUC volume 1, grcp_9x6_static_pg0915.txt."}
+- {id: "graupner-cam-slim-9x6", name: "Graupner CAM Slim 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1319, cp: 0.0758,
+   source: "Measured. UIUC volume 1, grcsp_9x6_static_pg0945.txt."}
+- {id: "graupner-super-nylon-9x6", name: "Graupner Super Nylon 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1272, cp: 0.0586,
+   source: "Measured. UIUC volume 1, grsn_9x6_static_2577rd.txt."}
+- {id: "kavon-fk-9x6", name: "Kavon FK 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1206, cp: 0.0598,
+   source: "Measured. UIUC volume 1, kavfk_9x6_static_2592rd.txt."}
+- {id: "kyosho-9x6", name: "Kyosho 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1116, cp: 0.0479,
+   source: "Measured. UIUC volume 1, kyosho_9x6_static_jb1039.txt."}
+- {id: "master-airscrew-9x6", name: "Master Airscrew 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1042, cp: 0.0455,
+   source: "Measured. UIUC volume 1, ma_9x6_static_rd0886.txt."}
+- {id: "master-airscrew-electric-9x6", name: "Master Airscrew Electric 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.1156, cp: 0.0661,
+   source: "Measured. UIUC volume 1, mae_9x6_static_kj1017.txt."}
+- {id: "zingali-9x6", name: "Zingali 9x6", diameter_mm: 228.6, pitch_mm: 152.4, blades: 2, ct: 0.0904, cp: 0.0506,
+   source: "Measured. UIUC volume 1, zin_9x6_static_2593rd.txt."}
+- {id: "apc-sport-9x7", name: "APC Sport 9x7", diameter_mm: 228.6, pitch_mm: 177.8, blades: 2, ct: 0.1112, cp: 0.0593,
+   source: "Measured. UIUC volume 1, apcsp_9x7_static_kt1009.txt."}
+- {id: "gws-slow-flyer-9x7", name: "GWS Slow Flyer 9x7", diameter_mm: 228.6, pitch_mm: 177.8, blades: 2, ct: 0.1571, cp: 0.0919,
+   source: "Measured. UIUC volume 1, gwssf_9x7_static_kt0972.txt."}
+- {id: "graupner-super-nylon-9x7", name: "Graupner Super Nylon 9x7", diameter_mm: 228.6, pitch_mm: 177.8, blades: 2, ct: 0.1479, cp: 0.0745,
+   source: "Measured. UIUC volume 1, grsn_9x7_static_rd0936.txt."}
+- {id: "master-airscrew-g-f-9x7", name: "Master Airscrew G/F 9x7", diameter_mm: 228.6, pitch_mm: 177.8, blades: 2, ct: 0.1219, cp: 0.0576,
+   source: "Measured. UIUC volume 1, magf_9x7_static_2590rd.txt."}
+- {id: "master-airscrew-scimitar-9x7", name: "Master Airscrew Scimitar 9x7", diameter_mm: 228.6, pitch_mm: 177.8, blades: 2, ct: 0.1171, cp: 0.0537,
+   source: "Measured. UIUC volume 1, mas_9x7_static_pg0907.txt."}
+- {id: "apc-slow-flyer-9x7.5", name: "APC Slow Flyer 9x7.5", diameter_mm: 228.6, pitch_mm: 190.5, blades: 2, ct: 0.1765, cp: 0.1177,
+   source: "Measured. UIUC volume 1, apcsf_9x7.5_static_2567rd.txt."}
+- {id: "apc-thin-electric-9x7.5", name: "APC Thin Electric 9x7.5", diameter_mm: 228.6, pitch_mm: 190.5, blades: 2, ct: 0.1248, cp: 0.0832,
+   source: "Measured. UIUC volume 1, apce_9x7.5_static_2545rd.txt."}
+- {id: "apc-sport-9x8", name: "APC Sport 9x8", diameter_mm: 228.6, pitch_mm: 203.2, blades: 2, ct: 0.1092, cp: 0.0802,
+   source: "Measured. UIUC volume 1, apcsp_9x8_static_2530rd.txt."}
+- {id: "master-airscrew-9x8", name: "Master Airscrew 9x8", diameter_mm: 228.6, pitch_mm: 203.2, blades: 2, ct: 0.1143, cp: 0.0608,
+   source: "Measured. UIUC volume 1, ma_9x8_static_2624rd.txt."}
+- {id: "apc-sport-9x9", name: "APC Sport 9x9", diameter_mm: 228.6, pitch_mm: 228.6, blades: 2, ct: 0.1111, cp: 0.0991,
+   source: "Measured. UIUC volume 1, apcsp_9x9_static_2504rd.txt."}
+- {id: "apc-thin-electric-9x9", name: "APC Thin Electric 9x9", diameter_mm: 228.6, pitch_mm: 228.6, blades: 2, ct: 0.1353, cp: 0.1039,
+   source: "Measured. UIUC volume 1, apce_9x9_static_2492rd.txt."}
+- {id: "apc-sport-9x10", name: "APC Sport 9x10", diameter_mm: 228.6, pitch_mm: 254, blades: 2, ct: 0.1228, cp: 0.094,
+   source: "Measured. UIUC volume 1, apcsp_9x10_static_2513rd.txt."}
+- {id: "apc-sport-10x3", name: "APC Sport 10x3", diameter_mm: 254, pitch_mm: 76.2, blades: 2, ct: 0.0702, cp: 0.0259,
+   source: "Measured. UIUC volume 1, apcsp_10x3_static_2643rd.txt."}
+- {id: "apc-sport-10x4", name: "APC Sport 10x4", diameter_mm: 254, pitch_mm: 101.6, blades: 2, ct: 0.0928, cp: 0.0359,
+   source: "Measured. UIUC volume 1, apcsp_10x4_static_2644rd.txt."}
+- {id: "apc-slow-flyer-10x4.7", name: "APC Slow Flyer 10x4.7", diameter_mm: 254, pitch_mm: 119.4, blades: 2, ct: 0.1251, cp: 0.0508,
+   source: "Measured. UIUC volume 1, apcsf_10x4.7_static_kt0835.txt."}
+- {id: "gws-slow-flyer-10x4.7", name: "GWS Slow Flyer 10x4.7", diameter_mm: 254, pitch_mm: 119.4, blades: 2, ct: 0.1351, cp: 0.0567,
+   source: "Measured. UIUC volume 1, gwssf_10x4.7_static_jb0875.txt."}
+- {id: "apc-sport-10x5", name: "APC Sport 10x5", diameter_mm: 254, pitch_mm: 127, blades: 2, ct: 0.1051, cp: 0.0427,
+   source: "Measured. UIUC volume 1, apcsp_10x5_static_2651rd.txt."}
+- {id: "apc-thin-electric-10x5", name: "APC Thin Electric 10x5", diameter_mm: 254, pitch_mm: 127, blades: 2, ct: 0.0976, cp: 0.0373,
+   source: "Measured. UIUC volume 1, apce_10x5_static_pg0819.txt."}
+- {id: "master-airscrew-scimitar-10x5", name: "Master Airscrew Scimitar 10x5", diameter_mm: 254, pitch_mm: 127, blades: 2, ct: 0.0971, cp: 0.0467,
+   source: "Measured. UIUC volume 1, mas_10x5_static_kt0745.txt."}
+- {id: "apc-sport-10x6", name: "APC Sport 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.1129, cp: 0.0508,
+   source: "Measured. UIUC volume 1, apcsp_10x6_static_pg0802.txt."}
+- {id: "gws-direct-drive-10x6", name: "GWS Direct Drive 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.0952, cp: 0.0361,
+   source: "Measured. UIUC volume 1, gwsdd_10x6_static_jb0712.txt."}
+- {id: "graupner-cam-prop-10x6", name: "Graupner CAM Prop 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.1011, cp: 0.041,
+   source: "Measured. UIUC volume 1, grcp_10x6_static_rd0851.txt."}
+- {id: "graupner-cam-slim-10x6", name: "Graupner CAM Slim 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.1236, cp: 0.0562,
+   source: "Measured. UIUC volume 1, grcsp_10x6_static_jb0867.txt."}
+- {id: "graupner-super-nylon-10x6", name: "Graupner Super Nylon 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.1147, cp: 0.0474,
+   source: "Measured. UIUC volume 1, grsn_10x6_static_rd0779.txt."}
+- {id: "kyosho-10x6", name: "Kyosho 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.1028, cp: 0.0509,
+   source: "Measured. UIUC volume 1, kyosho_10x6_static_jb0762.txt."}
+- {id: "master-airscrew-g-f-10x6", name: "Master Airscrew G/F 10x6", diameter_mm: 254, pitch_mm: 152.4, blades: 2, ct: 0.1028, cp: 0.0421,
+   source: "Measured. UIUC volume 1, magf_10x6_static_pg0728.txt."}
+- {id: "apc-slow-flyer-10x7", name: "APC Slow Flyer 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1564, cp: 0.0765,
+   source: "Measured. UIUC volume 1, apcsf_10x7_static_kt0827.txt."}
+- {id: "apc-sport-10x7", name: "APC Sport 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1118, cp: 0.0571,
+   source: "Measured. UIUC volume 1, apcsp_10x7_static_2654rd.txt."}
+- {id: "apc-thin-electric-10x7", name: "APC Thin Electric 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1105, cp: 0.0518,
+   source: "Measured. UIUC volume 1, apce_10x7_static_pg0811.txt."}
+- {id: "graupner-super-nylon-10x7", name: "Graupner Super Nylon 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1301, cp: 0.0591,
+   source: "Measured. UIUC volume 1, grsn_10x7_static_rd0787.txt."}
+- {id: "kyosho-10x7", name: "Kyosho 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1151, cp: 0.0543,
+   source: "Measured. UIUC volume 1, kyosho_10x7_static_rd0770.txt."}
+- {id: "master-airscrew-electric-10x7", name: "Master Airscrew Electric 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1321, cp: 0.0624,
+   source: "Measured. UIUC volume 1, mae_10x7_static_jb0754.txt."}
+- {id: "master-airscrew-scimitar-10x7", name: "Master Airscrew Scimitar 10x7", diameter_mm: 254, pitch_mm: 177.8, blades: 2, ct: 0.1103, cp: 0.0498,
+   source: "Measured. UIUC volume 1, mas_10x7_static_kt0737.txt."}
+- {id: "apc-sport-10x8", name: "APC Sport 10x8", diameter_mm: 254, pitch_mm: 203.2, blades: 2, ct: 0.1122, cp: 0.0679,
+   source: "Measured. UIUC volume 1, apcsp_10x8_static_pg0794.txt."}
+- {id: "gws-slow-flyer-10x8", name: "GWS Slow Flyer 10x8", diameter_mm: 254, pitch_mm: 203.2, blades: 2, ct: 0.1565, cp: 0.0764,
+   source: "Measured. UIUC volume 1, gwssf_10x8_static_jb0880.txt."}
+- {id: "graupner-cam-prop-10x8", name: "Graupner CAM Prop 10x8", diameter_mm: 254, pitch_mm: 203.2, blades: 2, ct: 0.1063, cp: 0.0586,
+   source: "Measured. UIUC volume 1, grcp_10x8_static_rd0843.txt."}
+- {id: "graupner-cam-slim-10x8", name: "Graupner CAM Slim 10x8", diameter_mm: 254, pitch_mm: 203.2, blades: 2, ct: 0.1368, cp: 0.0802,
+   source: "Measured. UIUC volume 1, grcsp_10x8_static_jb0859.txt."}
+- {id: "master-airscrew-g-f-10x8", name: "Master Airscrew G/F 10x8", diameter_mm: 254, pitch_mm: 203.2, blades: 2, ct: 0.1222, cp: 0.057,
+   source: "Measured. UIUC volume 1, magf_10x8_static_pg0719.txt."}
+- {id: "apc-sport-10x9", name: "APC Sport 10x9", diameter_mm: 254, pitch_mm: 228.6, blades: 2, ct: 0.1161, cp: 0.0872,
+   source: "Measured. UIUC volume 1, apcsp_10x9_static_2664rd.txt."}
+- {id: "apc-sport-10x10", name: "APC Sport 10x10", diameter_mm: 254, pitch_mm: 254, blades: 2, ct: 0.1191, cp: 0.1025,
+   source: "Measured. UIUC volume 1, apcsp_10x10_static_2665rd.txt."}
+- {id: "apc-slow-flyer-11x3.8", name: "APC Slow Flyer 11x3.8", diameter_mm: 279.4, pitch_mm: 96.5, blades: 2, ct: 0.0922, cp: 0.033,
+   source: "Measured. UIUC volume 1, apcsf_11x3.8_static_kt0542.txt."}
+- {id: "apc-sport-11x4", name: "APC Sport 11x4", diameter_mm: 279.4, pitch_mm: 101.6, blades: 2, ct: 0.085, cp: 0.0321,
+   source: "Measured. UIUC volume 1, apcsp_11x4_static_kt0503.txt."}
+- {id: "graupner-cam-prop-11x4", name: "Graupner CAM Prop 11x4", diameter_mm: 279.4, pitch_mm: 101.6, blades: 2, ct: 0.0648, cp: 0.0228,
+   source: "Measured. UIUC volume 1, grcp_11x4_static_rd0550.txt."}
+- {id: "master-airscrew-11x4", name: "Master Airscrew 11x4", diameter_mm: 279.4, pitch_mm: 101.6, blades: 2, ct: 0.0654, cp: 0.0227,
+   source: "Measured. UIUC volume 1, ma_11x4_static_rd0593.txt."}
+- {id: "master-airscrew-g-f-11x4", name: "Master Airscrew G/F 11x4", diameter_mm: 279.4, pitch_mm: 101.6, blades: 2, ct: 0.0703, cp: 0.0244,
+   source: "Measured. UIUC volume 1, magf_11x4_static_3021tg.txt."}
+- {id: "rev-up-special-prop-series-11x4", name: "Rev Up Special Prop Series 11x4", diameter_mm: 279.4, pitch_mm: 101.6, blades: 2, ct: 0.0767, cp: 0.0297,
+   source: "Measured. UIUC volume 1, rusp_11x4_static_2952os.txt."}
+- {id: "apc-slow-flyer-11x4.7", name: "APC Slow Flyer 11x4.7", diameter_mm: 279.4, pitch_mm: 119.4, blades: 2, ct: 0.1207, cp: 0.0468,
+   source: "Measured. UIUC volume 1, apcsf_11x4.7_static_pg0526.txt."}
+- {id: "gws-slow-flyer-11x4.7", name: "GWS Slow Flyer 11x4.7", diameter_mm: 279.4, pitch_mm: 119.4, blades: 2, ct: 0.1219, cp: 0.0485,
+   source: "Measured. UIUC volume 1, gwssf_11x4.7_static_jb0563.txt."}
+- {id: "apc-sport-11x5", name: "APC Sport 11x5", diameter_mm: 279.4, pitch_mm: 127, blades: 2, ct: 0.1009, cp: 0.0391,
+   source: "Measured. UIUC volume 1, apcsp_11x5_static_rd0496.txt."}
+- {id: "master-airscrew-g-f-11x5", name: "Master Airscrew G/F 11x5", diameter_mm: 279.4, pitch_mm: 127, blades: 2, ct: 0.0824, cp: 0.0297,
+   source: "Measured. UIUC volume 1, magf_11x5_static_3027tg.txt."}
+- {id: "apc-thin-electric-11x5.5", name: "APC Thin Electric 11x5.5", diameter_mm: 279.4, pitch_mm: 139.7, blades: 2, ct: 0.0885, cp: 0.0318,
+   source: "Measured. UIUC volume 1, apce_11x5.5_static_kt0467.txt."}
+- {id: "apc-sport-11x6", name: "APC Sport 11x6", diameter_mm: 279.4, pitch_mm: 152.4, blades: 2, ct: 0.1107, cp: 0.0475,
+   source: "Measured. UIUC volume 1, apcsp_11x6_static_rd0488.txt."}
+- {id: "graupner-cam-prop-11x6", name: "Graupner CAM Prop 11x6", diameter_mm: 279.4, pitch_mm: 152.4, blades: 2, ct: 0.0862, cp: 0.032,
+   source: "Measured. UIUC volume 1, grcp_11x6_static_rd0556.txt."}
+- {id: "graupner-super-nylon-11x6", name: "Graupner Super Nylon 11x6", diameter_mm: 279.4, pitch_mm: 152.4, blades: 2, ct: 0.1067, cp: 0.0416,
+   source: "Measured. UIUC volume 1, grsn_11x6_static_rd0665.txt."}
+- {id: "kavon-fk-11x6", name: "Kavon FK 11x6", diameter_mm: 279.4, pitch_mm: 152.4, blades: 2, ct: 0.1041, cp: 0.0434,
+   source: "Measured. UIUC volume 1, kavfk_11x6_static_2972rd.txt."}
+- {id: "master-airscrew-11x6", name: "Master Airscrew 11x6", diameter_mm: 279.4, pitch_mm: 152.4, blades: 2, ct: 0.0948, cp: 0.0365,
+   source: "Measured. UIUC volume 1, ma_11x6_static_kt0689.txt."}
+- {id: "apc-slow-flyer-11x7", name: "APC Slow Flyer 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1609, cp: 0.0781,
+   source: "Measured. UIUC volume 1, apcsf_11x7_static_kt0632.txt."}
+- {id: "apc-sport-11x7", name: "APC Sport 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1179, cp: 0.0548,
+   source: "Measured. UIUC volume 1, apcsp_11x7_static_kt0473.txt."}
+- {id: "apc-thin-electric-11x7", name: "APC Thin Electric 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1077, cp: 0.0443,
+   source: "Measured. UIUC volume 1, apce_11x7_static_kt0534.txt."}
+- {id: "gws-direct-drive-11x7", name: "GWS Direct Drive 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1065, cp: 0.0401,
+   source: "Measured. UIUC volume 1, gwsdd_11x7_static_jb0570.txt."}
+- {id: "graupner-super-nylon-11x7", name: "Graupner Super Nylon 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1156, cp: 0.0482,
+   source: "Measured. UIUC volume 1, grsn_11x7_static_2988os.txt."}
+- {id: "kyosho-11x7", name: "Kyosho 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1115, cp: 0.048,
+   source: "Measured. UIUC volume 1, kyosho_11x7_static_kt0704.txt."}
+- {id: "master-airscrew-11x7", name: "Master Airscrew 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.1004, cp: 0.0389,
+   source: "Measured. UIUC volume 1, ma_11x7_static_rd0586.txt."}
+- {id: "master-airscrew-scimitar-11x7", name: "Master Airscrew Scimitar 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.0985, cp: 0.0432,
+   source: "Measured. UIUC volume 1, mas_11x7_static_jb0680.txt."}
+- {id: "zingali-11x7", name: "Zingali 11x7", diameter_mm: 279.4, pitch_mm: 177.8, blades: 2, ct: 0.0882, cp: 0.045,
+   source: "Measured. UIUC volume 1, zin_11x7_static_3008rd.txt."}
+- {id: "kavon-fk-11x7.75", name: "Kavon FK 11x7.75", diameter_mm: 279.4, pitch_mm: 196.8, blades: 2, ct: 0.1248, cp: 0.0538,
+   source: "Measured. UIUC volume 1, kavfk_11x7.75_static_2979os.txt."}
+- {id: "apc-sport-11x8", name: "APC Sport 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1214, cp: 0.0593,
+   source: "Measured. UIUC volume 1, apcsp_11x8_static_pg0616.txt."}
+- {id: "apc-thin-electric-11x8", name: "APC Thin Electric 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1085, cp: 0.0513,
+   source: "Measured. UIUC volume 1, apce_11x8_static_kt0517.txt."}
+- {id: "gws-slow-flyer-11x8", name: "GWS Slow Flyer 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1496, cp: 0.0811,
+   source: "Measured. UIUC volume 1, gwssf_11x8_static_kt0649.txt."}
+- {id: "graupner-cam-prop-11x8", name: "Graupner CAM Prop 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1104, cp: 0.055,
+   source: "Measured. UIUC volume 1, grcp_11x8_static_kt0641.txt."}
+- {id: "graupner-super-nylon-11x8", name: "Graupner Super Nylon 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1274, cp: 0.0559,
+   source: "Measured. UIUC volume 1, grsn_11x8_static_rd0657.txt."}
+- {id: "master-airscrew-11x8", name: "Master Airscrew 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1101, cp: 0.0473,
+   source: "Measured. UIUC volume 1, ma_11x8_static_pg0598.txt."}
+- {id: "master-airscrew-g-f-11x8", name: "Master Airscrew G/F 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1211, cp: 0.0544,
+   source: "Measured. UIUC volume 1, magf_11x8_static_3033tg.txt."}
+- {id: "master-airscrew-scimitar-11x8", name: "Master Airscrew Scimitar 11x8", diameter_mm: 279.4, pitch_mm: 203.2, blades: 2, ct: 0.1128, cp: 0.0503,
+   source: "Measured. UIUC volume 1, mas_11x8_static_rd0672.txt."}
+- {id: "apc-thin-electric-11x8.5", name: "APC Thin Electric 11x8.5", diameter_mm: 279.4, pitch_mm: 215.9, blades: 2, ct: 0.1056, cp: 0.0568,
+   source: "Measured. UIUC volume 1, apce_11x8.5_static_jb0452.txt."}
+- {id: "apc-sport-11x9", name: "APC Sport 11x9", diameter_mm: 279.4, pitch_mm: 228.6, blades: 2, ct: 0.1177, cp: 0.0728,
+   source: "Measured. UIUC volume 1, apcsp_11x9_static_pg0624.txt."}
+- {id: "kyosho-11x9", name: "Kyosho 11x9", diameter_mm: 279.4, pitch_mm: 228.6, blades: 2, ct: 0.1176, cp: 0.0596,
+   source: "Measured. UIUC volume 1, kyosho_11x9_static_rd0606.txt."}
+- {id: "master-airscrew-11x9", name: "Master Airscrew 11x9", diameter_mm: 279.4, pitch_mm: 228.6, blades: 2, ct: 0.1144, cp: 0.0521,
+   source: "Measured. UIUC volume 1, ma_11x9_static_3041ja.txt."}
+- {id: "apc-thin-electric-11x10", name: "APC Thin Electric 11x10", diameter_mm: 279.4, pitch_mm: 254, blades: 2, ct: 0.1064, cp: 0.081,
+   source: "Measured. UIUC volume 1, apce_11x10_static_pg0460.txt."}
+- {id: "graupner-super-nylon-11x10", name: "Graupner Super Nylon 11x10", diameter_mm: 279.4, pitch_mm: 254, blades: 2, ct: 0.1518, cp: 0.0754,
+   source: "Measured. UIUC volume 1, grsn_11x10_static_2996os.txt."}
+- {id: "master-airscrew-11x10", name: "Master Airscrew 11x10", diameter_mm: 279.4, pitch_mm: 254, blades: 2, ct: 0.1209, cp: 0.0603,
+   source: "Measured. UIUC volume 1, ma_11x10_static_3050rd.txt."}
+- {id: "apc-thin-electric-12x6", name: "APC Thin Electric 12x6", diameter_mm: 304.8, pitch_mm: 152.4, blades: 2, ct: 0.1036, cp: 0.0331,
+   source: "Measured. UIUC volume 4, apce_12x6_static_0629od.txt."}
+- {id: "apc-thin-electric-12x8", name: "APC Thin Electric 12x8", diameter_mm: 304.8, pitch_mm: 203.2, blades: 2, ct: 0.1193, cp: 0.0439,
+   source: "Measured. UIUC volume 4, apce_12x8_static_0621od.txt."}
+- {id: "apc-thin-electric-12x10", name: "APC Thin Electric 12x10", diameter_mm: 304.8, pitch_mm: 254, blades: 2, ct: 0.126, cp: 0.0602,
+   source: "Measured. UIUC volume 4, apce_12x10_static_0612od.txt."}
+- {id: "apc-thin-electric-13x6.5", name: "APC Thin Electric 13x6.5", diameter_mm: 330.2, pitch_mm: 165.1, blades: 2, ct: 0.101, cp: 0.032,
+   source: "Measured. UIUC volume 4, apce_13x65_static_0537od.txt."}
+- {id: "apc-thin-electric-13x8", name: "APC Thin Electric 13x8", diameter_mm: 330.2, pitch_mm: 203.2, blades: 2, ct: 0.1108, cp: 0.0381,
+   source: "Measured. UIUC volume 4, apce_13x8_static_0547od.txt."}
+- {id: "apc-thin-electric-13x10", name: "APC Thin Electric 13x10", diameter_mm: 330.2, pitch_mm: 254, blades: 2, ct: 0.1235, cp: 0.049,
+   source: "Measured. UIUC volume 4, apce_13x10_static_0559od.txt."}
+- {id: "apc-thin-electric-14x7", name: "APC Thin Electric 14x7", diameter_mm: 355.6, pitch_mm: 177.8, blades: 2, ct: 0.0979, cp: 0.0303,
+   source: "Measured. UIUC volume 4, apce_14x7_static_1006od.txt."}
+- {id: "apc-thin-electric-14x8.5", name: "APC Thin Electric 14x8.5", diameter_mm: 355.6, pitch_mm: 215.9, blades: 2, ct: 0.1113, cp: 0.0379,
+   source: "Measured. UIUC volume 4, apce_14x85_static_1014od.txt."}
+- {id: "apc-thin-electric-14x10", name: "APC Thin Electric 14x10", diameter_mm: 355.6, pitch_mm: 254, blades: 2, ct: 0.1125, cp: 0.042,
+   source: "Measured. UIUC volume 4, apce_14x10_static_2140od.txt."}
+- {id: "apc-thin-electric-14x12", name: "APC Thin Electric 14x12", diameter_mm: 355.6, pitch_mm: 304.8, blades: 2, ct: 0.091, cp: 0.0631,
+   source: "Measured. UIUC volume 1, apce_14x12_static_kt1063.txt."}
+- {id: "apc-sport-14x13", name: "APC Sport 14x13", diameter_mm: 355.6, pitch_mm: 330.2, blades: 2, ct: 0.1149, cp: 0.0839,
+   source: "Measured. UIUC volume 1, apcsp_14x13_static_jb1048.txt."}
+- {id: "apc-thin-electric-16x8", name: "APC Thin Electric 16x8", diameter_mm: 406.4, pitch_mm: 203.2, blades: 2, ct: 0.0988, cp: 0.0297,
+   source: "Measured. UIUC volume 4, apce_16x8_static_2150od.txt."}
+- {id: "apc-thin-electric-16x10", name: "APC Thin Electric 16x10", diameter_mm: 406.4, pitch_mm: 254, blades: 2, ct: 0.1142, cp: 0.0399,
+   source: "Measured. UIUC volume 4, apce_16x10_static_2158od.txt."}
+- {id: "apc-thin-electric-16x12", name: "APC Thin Electric 16x12", diameter_mm: 406.4, pitch_mm: 304.8, blades: 2, ct: 0.1209, cp: 0.0464,
+   source: "Measured. UIUC volume 4, apce_16x12_static_2167od.txt."}
+- {id: "apc-thin-electric-17x12", name: "APC Thin Electric 17x12", diameter_mm: 431.8, pitch_mm: 304.8, blades: 2, ct: 0.0902, cp: 0.0527,
+   source: "Measured. UIUC volume 1, apce_17x12_static_jb1091.txt."}
+- {id: "apc-thin-electric-18x8", name: "APC Thin Electric 18x8", diameter_mm: 457.2, pitch_mm: 203.2, blades: 2, ct: 0.0927, cp: 0.0267,
+   source: "Measured. UIUC volume 4, apce_18x8_static_2184od.txt."}
+- {id: "apc-thin-electric-18x10", name: "APC Thin Electric 18x10", diameter_mm: 457.2, pitch_mm: 254, blades: 2, ct: 0.1081, cp: 0.035,
+   source: "Measured. UIUC volume 4, apce_18x10_static_2185od.txt."}
+- {id: "apc-thin-electric-18x12", name: "APC Thin Electric 18x12", diameter_mm: 457.2, pitch_mm: 304.8, blades: 2, ct: 0.1146, cp: 0.0395,
+   source: "Measured. UIUC volume 4, apce_18x12_static_2201od.txt."}
+- {id: "apc-thin-electric-19x12", name: "APC Thin Electric 19x12", diameter_mm: 482.6, pitch_mm: 304.8, blades: 2, ct: 0.0955, cp: 0.0397,
+   source: "Measured. UIUC volume 1, apce_19x12_static_jb1078.txt."}
+- {id: "apc-thin-electric-20x10", name: "APC Thin Electric 20x10", diameter_mm: 508, pitch_mm: 254, blades: 2, ct: 0.1024, cp: 0.0318,
+   source: "Measured. UIUC volume 4, apce_20x10_static_2210od.txt."}
+- {id: "crazyflie-55-35", name: "Crazyflie 55-35", diameter_mm: 55, pitch_mm: 35, blades: 2, ct: 0.1344, cp: 0.0949,
+   source: "Measured. From rotor_kf and rotor_km of modular_uav/drones/crazyflie_brushless.yaml (Crazyflow 2026, load cell). Size:
+     https://www.bitcraze.io/products/crazyflie-2-1-brushless/"}
+- {id: "gemfan-2015-2", name: "Gemfan 2015", diameter_mm: 50.8, pitch_mm: 38.1, blades: 2, ct: 0.147, cp: 0.1082,
+   source: "Derived. T-Motor's test with the M1002 KV19000, torque from the current at full throttle. Size from its name.
+     https://www.ligpower.com/product/m1002-fpv-uav-motor.html"}
+- {id: "gemfan-3028-3", name: "Gemfan 3028, 3 blades", diameter_mm: 76.2, pitch_mm: 71.1, blades: 3, ct: 0.2537, cp: 0.1442,
+   source: "Derived. T-Motor's test with the F1404 KV2900 at 16.8 V, torque from the current at full throttle. Size from its name.
+     https://www.ligpower.com/product/f1404-fpv-motor.html"}
+- {id: "t-motor-t5146", name: "T-Motor T5146, 3 blades", diameter_mm: 129.5, pitch_mm: 116.8, blades: 3, ct: 0.1926, cp: 0.1016,
+   source: "Derived. T-Motor's tests with three motors, torque from the current at full throttle. Size from its name.
+     https://www.ligpower.com/product/v2208-v2-fpv-motor.html"}
+- {id: "t-motor-t7546", name: "T-Motor T7546, 3 blades", diameter_mm: 190.5, pitch_mm: 116.8, blades: 3, ct: 0.1696, cp: 0.0841,
+   source: "Derived. T-Motor's test with the V2812 KV925, torque from the current at full throttle. Size from its name.
+     https://www.ligpower.com/product/v2812-fpv-motor.html"}
+- {id: "holybro-t1045ii", name: "Holybro T1045II", diameter_mm: 260, pitch_mm: 114.3, blades: 2, ct: 0.0867, cp: 0.0294, mass_g: 12.5,
+   source: "Derived. Holybro's test with the AIR2216II KV920. Size and weight: Data sheet.
+     https://cdn.shopify.com/s/files/1/0604/5905/7341/files/X500MotorSpec.png"}
+- {id: "t-motor-p13x4.4", name: "T-Motor P13x4.4", diameter_mm: 330.2, pitch_mm: 111.8, blades: 2, ct: 0.0745, cp: 0.0235, mass_g: 14.2,
+   source: "Derived. T-Motor's tests with 2 motors, the mean. Size and weight: Data sheet.
+     https://store.tmotor.com/product/polish-carbon-fiber-13x4_4-prop.html"}
+- {id: "t-motor-p15x5", name: "T-Motor P15x5", diameter_mm: 381, pitch_mm: 127, blades: 2, ct: 0.0751, cp: 0.0232, mass_g: 21,
+   source: "Derived. T-Motor's tests with 6 motors, the mean. Size and weight: Data sheet.
+     https://store.tmotor.com/product/polish-carbon-fiber-15x5-prop.html"}
+- {id: "t-motor-p17x5.8", name: "T-Motor P17x5.8", diameter_mm: 431.8, pitch_mm: 147.3, blades: 2, ct: 0.0712, cp: 0.021, mass_g: 26.5,
+   source: "Derived. T-Motor's tests with 5 motors, the mean. Size and weight: Data sheet.
+     https://store.tmotor.com/product/polish-carbon-fiber-17x5_8-prop.html"}
+- {id: "t-motor-p18x6.1", name: "T-Motor P18x6.1", diameter_mm: 457.2, pitch_mm: 154.9, blades: 2, ct: 0.0757, cp: 0.0225, mass_g: 31.5,
+   source: "Derived. T-Motor's tests with 2 motors, the mean. Size and weight: Data sheet.
+     https://store.tmotor.com/product/polish-carbon-fiber-18x6_1-prop.html"}
+- {id: "t-motor-p20x6", name: "T-Motor P20x6", diameter_mm: 508, pitch_mm: 152.4, blades: 2, ct: 0.0595, cp: 0.0139, mass_g: 47,
+   source: "Derived. T-Motor's test with the MN501-S KV300. Size and weight: Data sheet.
+     https://store.tmotor.com/product/polish-carbon-fiber-20x6-prop.html"}
+- {id: "hqprop-t3x3x3", name: "HQProp T3x3x3, 3 blades", diameter_mm: 76.2, pitch_mm: 76.2, blades: 3, ct: 0.2736, cp: 0.2001, mass_g: 1.48,
+   source: "Derived. DeepSpace's test with the Aether 1505 KV4000, torque from the current. Size and weight: Data sheet.
+     https://www.rotorama.com/product/hqprop-hq-durable-prop-t3x3x3-2cw-2ccw-poly-carbonate"}
+- {id: "hqprop-15x7x3", name: "HQProp 15x7x3, 3 blades", diameter_mm: 381, pitch_mm: 177.8, blades: 3, ct: 0.1184, cp: 0.0429,
+   source: "Derived. Hobbywing's test with the RTF 4214 KV380. Size from its name.
+     https://www.hobbywing.com/en/uploads/file/20260323/dd94a7677a922327656724233275ea99.pdf"}

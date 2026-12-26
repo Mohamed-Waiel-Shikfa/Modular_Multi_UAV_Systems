@@ -1,0 +1,118 @@
+# droneblocks_dexi_5.yaml: the DEXI-5 of DroneBlocks, a teaching drone of 1.3 kg that runs PX4, for classes and first research.
+#
+# What it is: the developer kit as it is sold, with flight controller, companion computer, camera and its battery.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone droneblocks_dexi_5
+# What is approximate: DroneBlocks publishes neither the weight nor a test table. It does publish a hover of four hours on a cable, with
+#   rotor speed and power, and weight and table are worked out from it. The rotors form a rectangle of 152 by 191 mm. This file puts
+#   them on a square, just as far from the middle. The real frame closes around the propellers and is 37 cm long, so it would need a
+#   larger cage than the one the simulator picks, which leaves the frame out. The cells of the battery are not named, so its resistance is
+#   that of a good cell of this size. It hovers for 17 minutes here and for 15 at the maker's, because we fly the battery until it is empty.
+
+name: DroneBlocks DEXI-5
+kind: workhorse
+firmware: {name: px4, source: "Data sheet. https://docs.px4.io/main/en/complete_vehicles_mc/droneblocks_dexi"}
+imu: {name: icm-42688-p, source: "Data sheet. Two of them on the ARK Pi6X Flow, https://docs.px4.io/main/en/flight_controller/ark_pi6x"}
+
+drone_mass:
+  value: 1.31
+  unit: kg
+  source: >-
+    Derived. Ready to fly with its battery and without payload. On a cable the drone hovered with its rotors at 10,100 RPM on average
+    (https://github.com/DroneBlocks/dexi-endurance/blob/main/runs/2026-11-10_dexi5_tag0/notes.md).
+    With the thrust of a three-blade propeller of this shape, 0.17 as in T-Motor's test of the T7546, that carries 0.91 kg. The battery
+    adds about 400 g (https://github.com/DroneBlocks/dexi-endurance/blob/main/airframes/dexi5-tune.md).
+    One hundredth in the thrust coefficient changes the weight by 5 %.
+drone_arm:
+  value: 0.122
+  unit: m
+  source: >-
+    Derived. The distance of the rotors from the middle, 76.2 mm forward and 95.25 mm sideways in PX4's file for this drone
+    (https://github.com/PX4/PX4-Autopilot/blob/main/ROMFS/px4fmu_common/init.d/airframes/4601_droneblocks_dexi_5).
+    An approximation: the real rotors are not on a square.
+prop_radius:
+  value: 0.06985
+  unit: m
+  source: >-
+    Data sheet. Half of 5.5 inches, https://px4.io/project/dexi/
+battery_cells:
+  value: 6
+  unit: null
+  source: >-
+    Data sheet. 6S lithium-ion, https://px4.io/project/dexi/
+battery_capacity_mah:
+  value: 4000.0
+  unit: mAh
+  source: >-
+    Data sheet. https://px4.io/project/dexi/
+drag_frame_area:
+  value: [0.007, 0.009, 0.04]
+  unit: m^2
+  source: >-
+    Estimated. About half of the outline of its parts from the front and the side and a third from above, because the frame is open: rings around the
+    propellers and empty space between them.
+battery_r0:
+  value: 0.067
+  unit: ohm
+  source: >-
+    Estimated. Two thirds of 0.1 ohm for the whole battery: six cells of 21 by 70 mm in a row, each with 16 mohm like Molicel's P42A of nearly the
+    same capacity (https://www.molicel.com/wp-content/uploads/INR21700P42A-V4-80092.pdf). DroneBlocks does not name its cells. Weaker ones have up to
+    twice as much.
+battery_r1:
+  value: 0.033
+  unit: ohm
+  source: >-
+    Estimated. The other third, see battery_r0.
+pwm_bits:
+  value: 11
+  unit: null
+  source: >-
+    Firmware. PX4's file for this drone sets digital commands (DShot), which have 2000 steps,
+    https://github.com/PX4/PX4-Autopilot/blob/main/ROMFS/px4fmu_common/init.d/airframes/4601_droneblocks_dexi_5
+
+bench:
+  source: >-
+    Derived. No test of this motor is published. Computed at 24 V for a motor of 1980 KV and 31 g (https://px4.io/project/dexi/) and a three-blade propeller
+    of 5.5 inches, with the motor model of modular_uav/config/parts.py. Thrust coefficient 0.17, from T-Motor's test of a propeller of the
+    same shape (T7546, https://www.ligpower.com/product/v2812-fpv-motor.html). The torque was chosen so that the hover on the cable takes
+    the 186 W at 10,100 RPM that DroneBlocks logged
+    (https://github.com/DroneBlocks/dexi-endurance/blob/main/runs/2026-11-10_dexi5_tag0/notes.md).
+  voltage: 24
+  columns: [throttle %, thrust g, torque mN m, current A, speed RPM, power W]
+  rows:
+    - [10, 43.58, 6.11, 0.242, 4410, 5.82]
+    - [15, 95.57, 13.4, 0.59, 6531, 14.2]
+    - [20, 163.6, 22.9, 1.18, 8544, 28.4]
+    - [25, 244.6, 34.3, 2.07, 10450, 49.6]
+    - [30, 336.2, 47.1, 3.28, 12250, 78.7]
+    - [40, 541.4, 75.9, 6.76, 15540, 162]
+    - [50, 764.4, 107, 11.7, 18470, 280]
+    - [60, 994.5, 139, 18, 21070, 433]
+    - [70, 1225, 172, 25.7, 23380, 618]
+    - [80, 1451, 203, 34.7, 25440, 832]
+    - [90, 1669, 234, 44.7, 27290, 1070]
+    - [100, 1879, 263, 55.8, 28960, 1340]
+
+parts:     # g and mm; z = 0 is the middle of the frame
+  - {part: propeller, at: rotors, at_z_mm: 25, mass_g: 4.9, size_mm: [140, 15, 8], pitch_mm: 91,
+     source: "Data sheet. Gemfan Hurricane 5536, a durable three-blade propeller of 5.5 inches, as a shop weighs it. DroneBlocks names no
+      maker. https://www.getfpv.com/gemfan-hurricane-5536-3-blade-propeller-set-of-4.html"}
+  - {part: motor, at: rotors, at_z_mm: 10, mass_g: 31, size_mm: [27.6, 27.6, 19.5], kv: 1980,
+     source: "Data sheet. https://px4.io/project/dexi/"}
+  - {part: speed controllers, at: [0, 0, 5], mass_g: 13.8, size_mm: [45, 37, 6],
+     source: "Data sheet. Four in one, https://px4.io/project/dexi/"}
+  - {part: flight controller and computer, at: [0, 0, 15], mass_g: 53, size_mm: [91.5, 56, 15], power_w: 7.5,
+     source: "Data sheet. ARK Pi6X Flow with a Raspberry Pi CM4, https://docs.px4.io/main/en/flight_controller/ark_pi6x. DroneBlocks logged
+      6.7 to 7.9 W with the motors off,
+      https://github.com/DroneBlocks/dexi-endurance/blob/main/runs/2026-11-10_dexi5_tag0/samples.csv"}
+  - {part: frame, at: [0, 0, 0], mass_g: 699, size_mm: [368, 328, 40],
+     source: "Derived. What the other parts leave of the weight: carbon frame, legs, camera, light ring and cables. The outline of
+      368 by 328 mm is from https://px4.io/project/dexi/"}
+  - {part: battery, at: [0, 0, -30], mass_g: 400, size_mm: [130, 65, 22],
+     source: "Data sheet. About 400 g, https://github.com/DroneBlocks/dexi-endurance/blob/main/airframes/dexi5-tune.md.
+      The size is an estimate: six cells of 21 by 70 mm."}
+
+claims:
+  hover_time: {value: 15, unit: min, source: "Data sheet. Hovering, as it is sold, https://droneblocks.io/hardware/dexi-5/"}
+  payload: {value: 225, unit: g,
+    source: "Data sheet. Sensors and servos up to about 225 g, https://docs.px4.io/main/en/complete_vehicles_mc/droneblocks_dexi. That is what
+      the mounts take. The motors could lift far more."}

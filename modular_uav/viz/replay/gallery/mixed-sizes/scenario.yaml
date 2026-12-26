@@ -1,0 +1,8 @@
+# Recorded from run mixed-sizes from scenarios/tiling/rhombitri.yaml.
+# The fields that its files and command line set.
+
+cage: tiling
+layout: rings
+size: 2
+drone_scale: fit
+fail_modules: [0, 7, 17]

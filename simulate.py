@@ -3,8 +3,8 @@
 
   python simulate.py --scenario scenarios/box/3x3.yaml --failure true
   python simulate.py --scenario scenarios/box/3x3.yaml --failure true --sim mujoco --aero upstream
-  python simulate.py --cage dodeca --layout sierpinski --size 2 --circle --gui
-  python simulate.py -h                        # short help; --help all, --help WORD, docs/fields.html
+  python simulate.py --cage dodeca --layout pyramid --size 2 --fractal 2 --circle --gui
+  python simulate.py -h                        # short help; --help all, --help WORD
 
 Precedence: command-line flag > scenario YAML > default. Field names are the same in YAML
 and on the command line. Exits 0 only if every self-check of the run passed.

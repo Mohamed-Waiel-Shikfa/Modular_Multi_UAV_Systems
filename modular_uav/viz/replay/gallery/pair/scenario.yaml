@@ -1,0 +1,7 @@
+# Recorded from run pair from scenarios/box/pair.yaml.
+# The fields that its files and command line set.
+
+layout: rows
+rows: [2]
+fail_modules: [1]
+start_spacing: 1.0

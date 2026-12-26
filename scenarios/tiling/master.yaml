@@ -5,105 +5,111 @@
 #   `layout` are set to tiling and rings. Every other field (physics, approach, failure
 #   and circle details, controller gains, checks, ...) keeps the default and explanation
 #   given in scenarios/master.yaml, and can be added here or set with a flag of the same name.
-#   Precedence: flag > scenario file > default.
+#   Precedence: flag > experiment > scenario file > default.
 # How to use it: copy the keys you want to change into a scenario file, or run it as is
-#   (the rings layout of tiling cages docks, hovers and lands in PyBullet):
+#   (the rings layout of tiling cages docks, hovers and lands in MuJoCo):
 #     python simulate.py --scenario scenarios/tiling/master.yaml
 # Generated from modular_uav/config/fields.py by `python -m modular_uav.config.master`.
 #   Edit fields.py, not this file. Units: m, s, rad unless a name says _deg, _cm or _hz.
 
 # ------------------------------------------------------------------------------
-# run: What to run and how to show it
+# run: Run, clocks and output folder
+# What to run, on which physics engine, how fast the clocks tick and where results go.
 # ------------------------------------------------------------------------------
-# dock: modules take off, dock into `layout` and fly the mission. hover: one module on the
-# stock PID; benchmark/scalability: controller studies; physics_benchmark: sustained
-# assembled control/physics timing with deadline checks; report: organise existing
-# evidence without simulations; scorecard/ablation/gate: realism evidence
-# (scenarios/realism/, docs/dev/realism/realism-evidence.md); replay: serve the 3-D replay
-# viewer for the runs in replay_dir (every dock and hover run records one, see layers), or
-# render it to replay_video  [choices: dock, hover, benchmark, scalability,
-# physics_benchmark, report, scorecard, ablation, gate, replay]
+# What to run. dock: take off, dock, fly the mission. hover: one module holds a position.
+# batch: one scenario with many seeds. drone: test a drone file. replay: the viewer.
+# testbench, gate, scorecard, ablation, real_flights: studies of many flights. results:
+# saved runs. ros2: other programs fly. physics_benchmark: speed.  [choices: dock, hover,
+# ros2, physics_benchmark, testbench, scorecard, ablation, gate, real_flights, batch,
+# drone, replay, results]
 task: dock
-# simulator backend: pybullet (gym-pybullet-drones), mujoco (MuJoCo-drones-gym), or both:
-# run the scenario in each, then plot how far apart the two runs are over time
-# (diff_<name>.png in output_folder)  [choices: pybullet, mujoco, both]
-sim: pybullet
-# open the simulator viewer and run in real time
-gui: false
+# Physics engine. MuJoCo is the main one; PyBullet and Isaac Sim check it. Name several,
+# and each one flies the whole mission; a plot then shows how far the flights drift apart.
+# [choices: mujoco, pybullet, isaac]
+sim: [mujoco]
 
 # ------------------------------------------------------------------------------
-# module: The caged module (a CF2X inside a rod cage)
+# assembly: Cages, layout and size
+# The cage around each drone and the shape the modules dock into.
 # ------------------------------------------------------------------------------
-# cage around each CF2X: box (docked face to face, or half a face between offset rows),
-# tetra (regular tetrahedron, docked vertex to vertex), triangle (triangular prism, see
-# triangle_connect), hex (hexagonal prism, docked face to face), dodeca (regular
-# dodecahedron, docked as in the Dodecacopter: two shared vertices, coplanar faces),
-# tiling (a mix of polygon prisms, see `tiling`) or none (bare CF2X, task: hover only)
-# [choices: box, tetra, triangle, hex, dodeca, tiling, none]
+# Cage around each drone. box, tetra (tetrahedron), triangle, hex and dodeca
+# (dodecahedron) use one shape. tiling mixes flat shapes. none is a bare drone, for task:
+# hover only.  [choices: box, tetra, triangle, hex, dodeca, tiling, none]
 cage: tiling
-# tiling cages: an edge-to-edge tiling of regular polygons, named by the polygons round
-# each vertex. 3.4.6.4 triangles + squares + hexagons, 3.6.3.6 triangles + hexagons,
-# 3.3.3.4.4 and 3.3.4.3.4 triangles + squares, 4.8.8 squares + octagons, 4.6.12 squares +
-# hexagons + 12-gons, 3.12.12 triangles + 12-gons; 4.4.4.4, 3.3.3.3.3.3, 6.6.6 one
-# polygon. Every tile is a module, an n-gon prism docked face to face  [choices: 3.4.6.4,
-# 4.4.4.4, 3.3.3.3.3.3, 6.6.6, 3.6.3.6, 3.3.3.4.4, 3.3.4.3.4, 4.8.8, 4.6.12, 3.12.12]
+# Pattern of mixed cages, named by the shapes around each corner. For example 4.8.8 is one
+# square and two octagons. Every tile is one module. Used only with cage: tiling.
+# [choices: 3.4.6.4, 4.4.4.4, 3.3.3.3.3.3, 6.6.6, 3.6.3.6, 3.3.3.4.4, 3.3.4.3.4, 4.8.8,
+# 4.6.12, 3.12.12]
 tiling: 3.4.6.4
-# m, tiling cages: polygon edge shared by every tile (0.23 fits a CF2X in a triangle)
-tile_edge: 0.23
-# kg/m, tiling cages: rod mass per metre (a 120 mm box cage of 3 g has 2.6 g/m)
-rod_density: 0.0026
-# drone size, as a Froude scale k of the CF2X: lengths x k, mass x k^3, thrust coefficient
-# x k^4 (same thrust-to-weight). A number, or fit: each module type gets the largest drone
-# that clears its cage by cage_clearance (so big tiles carry big drones)
-drone_scale: fit
-# cage RGBA, e.g. 0.9,0.9,0.9,1. null: one colour per module type (amber, teal, pink,
-# ...), so mixed modules stand out
-cage_color: null
-# kg, whole cage, spread over the rods by length
-cage_mass: 0.003
-# m, rod radius (visual and collision)
-cage_rod_radius: 0.001
-# m, the cage must clear every CF2 mesh vertex by at least this
-cage_clearance: 0.005
-
-# ------------------------------------------------------------------------------
-# layout: The structure the modules dock into
-# ------------------------------------------------------------------------------
-# shape the modules dock into, `size` sets how big. Flat: rows (the `rows` field), square
-# (size x size), triangle (side size), rhombus (side size), hexagon (side size). 3-D
-# (tetra, dodeca): pyramid (tetrahedral stack, size layers). Tilings: rings (the centre
-# tile and `size` rings of docked neighbours)  [choices: rings]
+# Shape the modules dock into. `size` sets how big it is. Flat shapes: rows, square,
+# triangle, rhombus, hexagon. pyramid stacks tetra or dodeca cages in layers. rings is for
+# cage: tiling. Used only with task other than hover.  [choices: rings]
 layout: rings
-# layout size: side length in modules, or layers of a pyramid
+# Size of the layout: modules per side, pyramid layers or tiling rings. A square of size 3
+# has 9 modules. A run takes longer with more modules. Used only with task other than
+# hover and layout: square, triangle, rhombus, hexagon, pyramid or rings.
 size: 2
-# layout rows: modules per row, top (+y) row first, every row centred. Box: rows of equal
-# parity line up (full faces), others sit half a cage off (half faces). Triangular
-# lattices (hex, dodeca, triangle): rows always sit half a slot off; a row with the parity
-# of the one above shifts half a slot to +x. Face-docked triangles: counts are triangles
-# per row
+# Modules in each row, for layout: rows. The first number is the top row (+y), and every
+# row is centred. Used only with task other than hover and layout: rows.
 rows: [2, 3, 2]
-# which modules of the shape to keep: solid (all), hollow (those on the convex hull's
-# boundary: a flat shape's outline, a 3-D shape's surface) or frame (those on the hull's
-# edges: the outline, or a 3-D shape's edge skeleton). hexagon 2 + frame = ring of 6.
-# Tilings: hollow and frame both keep a docked outline (interior tiles dropped while the
-# rest stays connected)  [choices: solid, hollow, frame]
+# Which modules of the shape to keep. solid keeps all, hollow only the outer ones, frame
+# only the edges. Used only with task other than hover.  [choices: solid, hollow, frame]
 fill: solid
-# levels of self-similar repetition of the (filled) shape: each level puts a copy at every
-# module, scaled up just enough not to overlap. triangle 2 -> Sierpinski triangle (3^L),
-# pyramid 2 -> Sierpinski tetrahedron (4^L), square 3 + frame -> Sierpinski carpet (8^L)
+# Size of the drones: 1 is the drone itself, 2 is twice as long and eight times as heavy.
+# fit gives each cage the largest drone it can hold, which suits tilings. Used only with
+# task other than hover.
+drone_scale: fit
+# Repeat the shape inside itself this many times. 1 is the plain shape. A triangle of size
+# 2 becomes a Sierpinski triangle. The number of modules multiplies at every level. Used
+# only with task other than hover and cage other than tiling.
 fractal: 1
+# Edge length shared by all tiles of a tiling. The default is just large enough for a
+# Crazyflie in a triangle. Unit: m. Used only with cage: tiling.
+tile_edge: 0.23
+# Mass of one cage, if you have weighed yours. null: from its rods and struts and their
+# materials. Unit: kg. Used only with cage other than tiling and cage other than none.
+cage_mass: null
+# Thickness of the cage's rods, as a radius. Thicker rods bend less and catch more air.
+# Unit: m. Used only with cage other than none.
+cage_rod_radius: 0.001
+# Thickness of the wall when the rods and struts are tubes. null: they are solid. Unit: m.
+# Used only with cage other than none.
+rod_wall: null
+# Corners of the cage that the drone's struts run to, by number. [] picks the lowest level
+# with at least three corners. Used only with cage other than none.
+strut_corners: []
+# Thickness of the struts that hold a drone in its cage, as a radius. Thinner struts are
+# lighter and let the drone swing in its cage. Unit: m. Used only with cage other than
+# none.
+strut_radius: 0.001
+# Size of the plate at the centre of the cage that carries the drone, as a radius. The
+# struts start at its edge. Unit: m. Used only with cage other than none.
+strut_plate_radius: 0.015
+# Smallest gap allowed between the drone and its cage. A run with a smaller gap is refused
+# before it starts. Unit: m.
+cage_clearance: 0.005
+# Colour of the cages as red, green, blue and opacity, each from 0 to 1, for example
+# 0.9,0.9,0.9,1. null gives each kind of module its own colour.
+cage_color: null
 
 # ------------------------------------------------------------------------------
-# failure: Failure segment: chosen modules lose thrust mid-flight
+# mission: Take-off, docking, landing
+# What the modules do from take-off to landing, with a failure, a circle or a path if you ask for one.
 # ------------------------------------------------------------------------------
-# add the failure segment: climb to fail_z, hold, failure, recover, final hover
+# Add a failure: some modules lose thrust in flight. The assembly climbs to fail_z, holds,
+# loses thrust, recovers and hovers. Used only with task: dock.
 failure: false
-# failing module IDs in map order, starting at 0; [] selects none. edge selects the -x
-# edge of the bottom layer
+# Which modules fail, by number. The run prints a map of the numbers. edge picks the left
+# side (-x) of the bottom layer, and [] picks none. Used only with task: dock and failure:
+# true.
 fail_modules: edge
+# Add a circle: the assembly flies laps after the hover. radius, laps and lap_t set it.
+# Used only with task: dock.
+circle: false
 
 # ------------------------------------------------------------------------------
-# circle: Circle segment: the assembly flies laps of a horizontal circle
+# viewer: Live window and plots
+# What you see while a run flies on this computer.
 # ------------------------------------------------------------------------------
-# add the circle segment after the hover (and after the failure segment)
-circle: false
+# Watch the flight live in the simulator's own window. It then runs in real time.
+gui: false

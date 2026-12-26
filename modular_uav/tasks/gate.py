@@ -1,27 +1,31 @@
-"""task: gate. The milestone gate (spec section 12): every end-to-end scenario on every backend, in parallel.
+"""task: gate. The milestone gate: every end-to-end scenario on every engine with every seed, in parallel.
 
-    python simulate.py --scenario scenarios/realism/gate.yaml                       # all, both backends
-    python simulate.py --scenario scenarios/realism/gate.yaml --gate_backends mujoco --gate_scenarios "scenarios/tetra/*.yaml"
+    python simulate.py --scenario scenarios/realism/gate.yaml                       # all of it
+    python simulate.py --scenario scenarios/realism/gate.yaml --engines mujoco --gate_scenarios "scenarios/tetra/*.yaml"
     python simulate.py --scenario scenarios/realism/gate.yaml --gate_variants base fail
 
 Scenarios: the glob patterns of gate_scenarios (default scenarios/*/*.yaml: the layout files scenarios/<cage>/<layout>.yaml,
-scenarios/world/*.yaml and scenarios/hover/*.yaml); masters, physics/, realism/, showcase/ files and the
-benchmark/report/scalability studies are always left out. A layout file (directly under box, tetra, triangle, hex,
+scenarios/world/*.yaml and scenarios/hover/*.yaml); masters and the files in
+physics/, realism/ and showcase/ are always left out. A layout file (directly under box, tetra, triangle, hex,
 dodeca or tiling) runs once per gate_variants entry (default base, circle, fail): base as the file is, circle with
 `circle: true`, fail with `failure: true`; world/ and hover/ files run once. Every field set in the gate's scenario file or on its
-command line (aero, realism, seed, ...) is forwarded to every run (benchmarks/ensemble.py forwarded()).
-A run passes when it exits 0 (every self-check passed). Outputs (output_folder): gate.md (pass table per scenario
-x backend, failing check lines, wall times, CPU proof), gate.json, cpu.json, runs/<backend>/<scenario>/stdout.log.
-Exit code 0 iff every run passed.
+command line (aero, realism, ...) is forwarded to every run (evidence/ensemble.py forwarded()).
+A run passes when it exits 0 (every self-check passed). An engine that is not installed here is reported as not run,
+unless its runs were flown elsewhere, copied into results/ and still hold. Outputs (output_folder): gate.md (passes per scenario and
+engine, where engines or seeds disagree, the numbers with their range over the seeds, failing checks, compute time),
+gate.json, cpu.json, runs/<engine>/<scenario>/stdout.log. Exit code 0 iff at least one run was made and all passed.
 """
 import json
+import re
 import shutil
+from collections import Counter
 from pathlib import Path
 
+from modular_uav.utils import results
+
 ROOT = Path(__file__).resolve().parents[2]
-EXCLUDE_DIRS = ("physics", "realism", "studies", "showcase")   # showcase/: failures on purpose, run for the gallery
-EXCLUDE_NAMES = ("master.yaml", "benchmark.yaml", "report.yaml", "scalability.yaml",
-                 "controller-options.yaml")
+EXCLUDE_DIRS = ("physics", "realism", "showcase", "experiments")   # showcase/: failures on purpose, flown for the story; experiments/: no structure
+EXCLUDE_NAMES = ("master.yaml", "path.yaml")          # path.yaml: an example of a mission, not another layout
 LAYOUT_CAGES = ("box", "tetra", "triangle", "hex", "dodeca", "tiling")
 VARIANT_OVERLAYS = {"base": {}, "circle": {"circle": True}, "fail": {"failure": True}}   # flag each variant sets
 
@@ -70,77 +74,172 @@ def expand(paths, variants):
     return out
 
 
-def legacy_runs(patterns):
-    """An old variant path in gate_scenarios (scenarios/box/3x3/fail.yaml, no glob hit) runs that one variant of
-    its layout file, under the same run folder name as before."""
-    from modular_uav.config.loader import legacy_scenario
+NOT_A_NUMBER = "not a number"             # how a flight ends that blew up (physics/result.NotFinite)
+NUMBERS = {                # what a run is compared on: (phase, value) in its summary, and its limit: a field or a number
+    "hover cm": ("hover", "err_cm", "check_hover_cm"), "slot cm": ("hover", "slot_cm", "check_slot_cm"),
+    "circle cm": ("circle", "err_cm", "check_circle_cm"), "path cm": ("path", "err_cm", "check_path_cm"), "final cm": ("final", "err_cm", "check_final_cm"),
+    "tilt deg": ("failure", "max_tilt", 1.5)}
+
+
+def limits(cfg):
+    """{name: limit}, which says how large a difference counts."""
+    return {name: getattr(cfg, limit) if isinstance(limit, str) else limit for name, (*_, limit) in NUMBERS.items()}
+
+
+def numbers(summary):
+    """{name: value} of one run, the worst of its missions. A phase the run never finished is left out."""
+    logs = [m["log"] for m in (summary or {}).get("missions", [])]
+    out = {name: [log[phase][key] for log in logs if key in log.get(phase, {})] for name, (phase, key, _) in NUMBERS.items()}
+    return {name: max(values) for name, values in out.items() if values}
+
+
+def why(summary):
+    """What stopped a run, without the numbers in it: 'stuck: did not dock'. '' for one that flew to its end. A run that ends in
+    a number that is none says so, also when that happened on the way home."""
+    logs = [m["log"] for m in (summary or {}).get("missions", [])]
+    if any(NOT_A_NUMBER in ((log.get(part) or {}).get("reason") or "") for log in logs for part in ("stopped", "home")):
+        return NOT_A_NUMBER
+    kinds = {re.sub(r"( by)? [\d.]+ .*|module \d+ ", "", log["stopped"]["reason"].split(",")[0]) for log in logs if log.get("stopped")}
+    return "; ".join(sorted(kinds))
+
+
+def spread(values):
+    """'mean (lowest to highest)' over the seeds."""
+    lo, hi = min(values), max(values)
+    mean = f"{sum(values) / len(values):.2f}"
+    return mean if len(values) == 1 else f"{mean} ({lo:.2f} to {hi:.2f})"
+
+
+def disagreements(groups, engines, limits):
+    """Lines on where the runs of one scenario contradict each other. groups: {(label, engine): [row]}.
+    Numbers count as different when the engines' ranges over the seeds do not touch and their means are more than a
+    tenth of the check's limit apart."""
     out = []
-    for pat in patterns:
-        old = None if any(ROOT.glob(pat)) else legacy_scenario(ROOT / pat)
-        if old:
-            out += expand([Path(old[0]).relative_to(ROOT)], [Path(pat).stem])
+    for label in dict.fromkeys(label for label, _ in groups):
+        runs = {e: groups[label, e] for e in engines if (label, e) in groups}
+        passed = {e: sum(r["pass"] for r in rows) for e, rows in runs.items()}
+        for e, rows in runs.items():
+            if 0 < passed[e] < len(rows):
+                bad = ", ".join(str(r["seed"]) for r in rows if not r["pass"])
+                out.append(f"- `{label}` on {e}: passes {passed[e]} of {len(rows)} seeds (fails on {bad})")
+        shares = {e: passed[e] / len(rows) for e, rows in runs.items()}
+        if set(shares.values()) == {0.0, 1.0}:
+            out.append(f"- `{label}`: " + ", ".join(f"{e} {'passes' if x else 'fails'}" for e, x in shares.items()))
+        for name in NUMBERS:
+            seen = {e: [r["numbers"][name] for r in rows if name in r["numbers"]] for e, rows in runs.items()}
+            seen = {e: v for e, v in seen.items() if v}
+            if len(seen) > 1:
+                a, b = (min(seen.values(), key=lambda v: sum(v) / len(v)), max(seen.values(), key=lambda v: sum(v) / len(v)))
+                if max(a) < min(b) and sum(b) / len(b) - sum(a) / len(a) > 0.1 * limits[name]:
+                    out.append(f"- `{label}`, {name}: " + ", ".join(f"{e} {spread(v)}" for e, v in seen.items()))
     return out
 
 
-def markdown(rows, backends, forwarded_fields, ens):
+def absent(not_run):
+    """'240 runs on isaac', for the runs of engines that are not installed here."""
+    return ", ".join(f"{n} runs on {e}" for e, n in Counter(r["sim"] for r in not_run).items())
+
+
+def markdown(rows, not_run, engines, seeds, forwarded_fields, ens, limits):
+    from modular_uav import __version__
     ok = sum(r["pass"] for r in rows)
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["label"], r["sim"]), []).append(r)
+    away = Counter((r["label"], r["sim"]) for r in not_run)
+    labels = list(dict.fromkeys(r["label"] for r in (*rows, *not_run)))
     speed = ens["serial_sum_s"] / ens["wall_s"] if ens["wall_s"] else float("nan")
+    table = lambda head: f"| Scenario | {' | '.join(head)} |\n|---|{'---|' * len(head)}\n"      # noqa: E731
     out = ["# Gate\n\n",
-           f"**{ok} / {len(rows)} runs passed** ({len(rows) // max(1, len(backends))} scenarios x {', '.join(backends)}). "
+           f"**{ok} of {len(rows)} runs passed**"
+           + (f", and {absent(not_run)} were **not run**" if not_run else "")
+           + f": {len(labels)} scenarios on {', '.join(engines)}, "
+           + (f"seeds {', '.join(map(str, seeds))}" if len(seeds) > 1 else f"seed {seeds[0]}") + ". "
            "A run passes when every self-check passed (exit 0); the checks judge the true state.\n\n",
+           *(f"Not run: {reason}.\n\n" for reason in sorted({r["not_run"] for r in not_run})),
            "Forwarded to every run: " + (", ".join(f"`{k}: {v}`" for k, v in forwarded_fields.items()) or "nothing")
            + " (fields set in the gate's scenario or command line).\n\n",
+           f"Version {__version__}, commit {results.commit()}. {ens['reused']} results were unchanged and reused.\n\n",
            f"Compute: {ens['runs']} runs in {ens['wall_s']:.0f} s wall on {ens['workers']} parallel workers "
            f"(max {ens['max_concurrent']} at once, {ens['hardware_threads']} hardware threads); the run times add up to "
            f"{ens['serial_sum_s']:.0f} s, a {speed:.1f}x speed-up over running them one after another. Mean CPU busy "
            f"{ens['mean_busy_pct']:.0f}% over the whole window (`cpu.json`: per core and timeline). Peak memory per run "
            f"{ens['peak_rss_mb']:.0f} MB.\n\n",
-           "| Scenario | " + " | ".join(backends) + " |\n|---|" + "---|" * len(backends) + "\n"]
-    by = {(r["label"], r["sim"]): r for r in rows}
-    for s in dict.fromkeys(r["label"] for r in rows):
+           "## Passes\n\nPasses out of the seeds flown, and the mean compute time of a run.\n\n", table(engines)]
+    for label in labels:
         cells = []
-        for b in backends:
-            r = by.get((s, b))
-            cells.append("-" if r is None else f"{'PASS' if r['pass'] else 'FAIL'} {r['wall_s']:.0f} s"
-                         + (" (timeout)" if r["timed_out"] else ""))
-        out.append(f"| `{s}` | " + " | ".join(cells) + " |\n")
+        for e in engines:
+            g = groups.get((label, e))
+            cell = [f"{sum(r['pass'] for r in g)}/{len(g)}, {sum(r['wall_s'] for r in g) / len(g):.0f} s"
+                    + (" (timeout)" if any(r["timed_out"] for r in g) else "")] if g else []
+            if n := away[label, e]:
+                cell.append(f"{n} not run" if g else "not run")
+            cells.append(", ".join(cell))
+        out.append(f"| `{label}` | " + " | ".join(cells) + " |\n")
+    out.append("\n## Where engines or seeds disagree\n\n"
+               + ("\n".join(disagreements(groups, engines, limits)) or "Nowhere.") + "\n")
+    out += ["\n## Numbers\n\nMean over the seeds, and the range. Errors are the true ones; tilt is the largest during "
+            "the failure.\n\n", table(engines)]
+    for label in labels:
+        cells = []
+        for e in engines:
+            g = groups.get((label, e), [])
+            seen = {name: [r["numbers"][name] for r in g if name in r["numbers"]] for name in NUMBERS}
+            cells.append("<br>".join(f"{name} {spread(v)}" for name, v in seen.items() if v) or "-")
+        out.append(f"| `{label}` | " + " | ".join(cells) + " |\n")
     bad = [r for r in rows if not r["pass"]]
     if bad:
         out.append("\n## Failures\n\n")
         for r in bad:
             lines = r["failing"] or ["(no FAIL line; last output:)"] + r["tail"]
-            out.append(f"- `{r['label']}` on {r['sim']} (exit {r['exit_code']}):\n"
+            out.append(f"- `{r['label']}` on {r['sim']}, seed {r['seed']} (exit {r['exit_code']}):\n"
                        + "".join(f"  - {x}\n" for x in lines))
     return "".join(out)
 
 
+def plan(cfg):
+    """The flights of this gate, biggest first: the first one is the memory probe, and long ones started early balance the
+    pool."""
+    from modular_uav.config.loader import load
+    from modular_uav.evidence.ensemble import forwarded, seeds
+    runs = expand(discover(cfg.gate_scenarios), cfg.gate_variants)
+    runs.sort(key=lambda r: (not r[0].as_posix().startswith("scenarios/world/"), -(ROOT / r[0]).stat().st_size))
+    base, out = forwarded(cfg, skip=("seed",)), Path(cfg.output_folder)
+    specs = [dict(name=f"{label} @ {e}, seed {n}", scenario=p.as_posix(), label=label, variant=v, sim=e, seed=n,
+                  overrides={**base, **overlay, "seed": n}, out=str(out / "runs" / e / f"{stem}-seed{n}"),
+                  timeout=cfg.ensemble_timeout)
+             for n in seeds(cfg) for p, v, stem, label, overlay in runs for e in cfg.engines]
+    if cfg._source["output_folder"] == "default":           # the runs live with every other answer, in results/runs/
+        for s in specs:
+            s["out"] = str(results.folder_for(load(["--scenario", s["scenario"], "--sim", s["sim"], *results.flags(s["overrides"])])))
+    return specs
+
+
 def run(cfg):
-    from modular_uav.benchmarks.ensemble import forwarded, run_many
+    from modular_uav.evidence.ensemble import forwarded, run_many, seeds
     out = Path(cfg.output_folder)
     out.mkdir(parents=True, exist_ok=True)
-    runs = expand(discover(cfg.gate_scenarios), cfg.gate_variants) + legacy_runs(cfg.gate_scenarios)
-    if not runs:
+    specs = plan(cfg)
+    if not specs:
         print(f"  [FAIL] gate: no scenario matches {cfg.gate_scenarios}")
         return 1
-    # biggest first: the first run is the memory probe, and long runs started early balance the pool
-    runs.sort(key=lambda r: (not r[0].as_posix().startswith("scenarios/world/"), -(ROOT / r[0]).stat().st_size))
-    base = forwarded(cfg)
-    print(f"gate: {len(runs)} scenarios x {cfg.gate_backends}, forwarding {base or 'nothing'}")
-    specs = [dict(name=f"{label} @ {b}", scenario=p.as_posix(), label=label, variant=v, sim=b,
-                  overrides={**base, **overlay}, out=str(out / "runs" / b / stem), timeout=cfg.ensemble_timeout)
-             for p, v, stem, label, overlay in runs for b in cfg.gate_backends]
-    res = run_many(specs, cfg.ensemble_workers, out / "runs", cfg.ensemble_peak_rss_mb, cfg.ensemble_mem_reserve_mb)
-    rows = [dict(scenario=r["scenario"], variant=r["variant"], label=r["label"], sim=r["sim"], exit_code=r["exit_code"], pass_=r["exit_code"] == 0,
-                 wall_s=r["wall_s"], peak_rss_mb=r["peak_rss_mb"], timed_out=r["timed_out"],
-                 failing=[c["check"] for c in r["checks"] if not c["pass"]],
-                 tail=r["stdout_tail"].splitlines()[-6:], out=r["out"]) for r in res]
-    for r in rows:
-        r["pass"] = r.pop("pass_")
+    base, engines, chosen = forwarded(cfg, skip=("seed",)), cfg.engines, seeds(cfg)
+    print(f"gate: {len(specs) // (len(engines) * len(chosen))} scenarios x {engines} x seeds {chosen}, forwarding {base or 'nothing'}")
+    res = run_many(specs, cfg.ensemble_workers, out / "runs", cfg.ensemble_peak_rss_mb, cfg.ensemble_mem_reserve_mb,
+                   reuse=cfg.ensemble_reuse, limit_min=cfg.ensemble_limit)
+    rows = [{**{k: r[k] for k in ("scenario", "variant", "label", "sim", "seed", "exit_code", "wall_s", "peak_rss_mb",
+                                  "timed_out", "out")},
+             "pass": r["exit_code"] == 0, "why": why(r["summary"]), "numbers": numbers(r["summary"]),
+             "failing": [c["check"] for c in r["checks"] if not c["pass"]],
+             "tail": r["stdout_tail"].splitlines()[-6:]} for r in res if "not_run" not in r]
+    not_run = [{k: r[k] for k in ("scenario", "variant", "label", "sim", "seed", "not_run")} for r in res if "not_run" in r]
     ens = json.loads((out / "runs" / "ensemble.json").read_text())
     shutil.copy2(out / "runs" / "cpu.json", out / "cpu.json")
-    (out / "gate.json").write_text(json.dumps(dict(forwarded=base, backends=cfg.gate_backends, ensemble=ens,
-                                                   runs=rows), indent=1, default=str) + "\n")
-    (out / "gate.md").write_text(markdown(rows, cfg.gate_backends, base, ens))
+    (out / "gate.json").write_text(json.dumps(dict(forwarded=base, engines=engines, seeds=chosen, ensemble=ens,
+                                                   runs=rows, not_run=not_run), indent=1, default=str) + "\n")
+    (out / "gate.md").write_text(markdown(rows, not_run, engines, chosen, base, ens, limits(cfg)))
     ok = sum(r["pass"] for r in rows)
-    print(f"\n  [{'PASS' if ok == len(rows) else 'FAIL'}] gate: {ok}/{len(rows)} runs passed ({out / 'gate.md'})")
-    return 0 if ok == len(rows) else 1
+    passed = bool(rows) and ok == len(rows)
+    print(f"\n  [{'PASS' if passed else 'FAIL'}] gate: {ok}/{len(rows)} runs passed"
+          + (f", {absent(not_run)} not run" if not_run else "") + f" ({out / 'gate.md'})")
+    return 0 if passed else 1

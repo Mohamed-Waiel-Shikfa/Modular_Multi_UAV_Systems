@@ -1,0 +1,6 @@
+# Recorded from run blown-up from scenarios/showcase/box3x3-upstream-downwash.yaml.
+# The fields that its files and command line set.
+
+fail_modules: [0, 3, 6]
+realism: ideal
+aero: upstream

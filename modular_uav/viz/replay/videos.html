@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Videos</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="lists.css">
+  <link rel="stylesheet" href="videos.css">
+  <script type="module" src="videos.js"></script>
+</head>
+<body>
+  <header class="top" data-page="videos"></header>
+  <main class="gallery videos" id="videos" data-state="loading">
+    <h1>Videos</h1>
+    <p class="lead" id="lead"></p>
+    <div class="programme">
+      <div class="side">
+        <section id="says" aria-label="The chosen video"><p class="status" role="status">Reading the videos</p></section>
+        <nav id="list" aria-label="Videos"></nav>
+      </div>
+      <div class="screen" id="screen"></div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """Realism layer contract (Task 1): seeds, frames, rotor order, state vs truth.
 
-The stub layers (ideal actuators, thrust = kf omega^2) must produce exactly upstream's base-physics
-wrench, which pins frames, the backend rotor order and the reaction-torque signs for every later layer.
+With ideal actuators the substep layer must produce exactly the ideal-rotor wrench of sims/base.py,
+which pins frames, the backend rotor order and the reaction-torque signs for every later layer.
 """
 import subprocess
 import sys
@@ -12,6 +12,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 from modular_uav.config.loader import load
+from modular_uav.models.drone import YAW_SIGN
 from modular_uav.utils.rng import Rng
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,80 +37,73 @@ def test_streams_independent():
 def run_log(tmp, *extra):
     out = Path(tmp)
     out.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run([sys.executable, "simulate.py", "--scenario", "scenarios/hover/tetra.yaml", "--sim", "mujoco",
-                        "--save_log", "true", "--log_rate", "48", "--output_folder", str(out), *extra],
+    subprocess.run([sys.executable, "simulate.py", "--scenario", "scenarios/hover/tetra.yaml", "--sim", "mujoco",
+                        "--hover_duration", "2", "--save_log", "true", "--log_rate", "48", "--output_folder", str(out),
+                        *extra],
                        cwd=ROOT, capture_output=True, text=True, timeout=600)
     (log,) = out.glob("save-flight-*.npy")
     with np.load(log) as d:
-        return d["states"], r.stdout
+        return d["states"]
 
 
 def test_seed_reproducible(tmp_path):
-    a, _ = run_log(tmp_path / "a", "--seed", "3")
-    b, _ = run_log(tmp_path / "b", "--seed", "3")
+    a = run_log(tmp_path / "a", "--seed", "3")
+    b = run_log(tmp_path / "b", "--seed", "3")
     assert np.array_equal(a, b)
 
 
-def test_seed_null_logged(tmp_path):
-    _, out = run_log(tmp_path / "a", "--seed", "null")
-    assert "realism seed:" in out
+def test_seed_null_logged(capsys):
+    make_sim("mujoco", "--seed", "null")[0].close()
+    assert "realism seed:" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("sim", ["mujoco", "pybullet"])
 @pytest.mark.parametrize("actuators", [["--actuators", "ideal"],
                                        ["--actuators", "crazyflie", "--actuator_effects", "battery"]])
-def test_stub_wrench_matches_upstream_base_physics(sim, actuators):
+def test_substep_wrench_matches_ideal_rotors(sim, actuators):
     # actuators ideal, or the Crazyflie model with every effect but the battery off (physics/actuators.py; the
     # firmware's battery compensation holds the thrust): the steady thrust is exactly the commanded one
-    s, cfg = make_sim(sim, "--aero", "none", "--wind", "off", *actuators)
-    e, rl = s.env, s.realism
+    s, cfg = make_sim(sim, "--aero", "none", "--wind", "off", "--structure", "rigid", *actuators)
     rng = np.random.default_rng(0)
-    # tilt both modules, then compare with upstream's own base physics on the same state
     for i in range(2):
         s.set_attitude(i, Rotation.from_euler("xyz", rng.uniform(-0.5, 0.5, 3)).as_matrix())
-    e._updateAndStoreKinematicInformation()
     rpm = rng.uniform(10000, 20000, (2, 4))
-    kin = rl.truth(*e._truth(), e._physics_dt)
-    ours = rl.prepare(rpm, kin, e._physics_dt)
-    if sim == "mujoco":
-        import mujoco
-        from multi_drone_mujoco.envs import base_aviary
-        for i in range(2):
-            e.data.xfrc_applied[:] = 0
-            base_aviary.BaseAviary._physics(e, rpm[i], i)
-            assert np.allclose(e.data.xfrc_applied[e._body_ids[i]], ours[i], rtol=1e-9, atol=1e-12)
-    else:
-        import pybullet as p
-        from gym_pybullet_drones.envs.BaseAviary import BaseAviary
-        sid = p.saveState(physicsClientId=e.CLIENT)
-        for i in range(2):
-            BaseAviary._physics(e, rpm[i], i)
-        p.stepSimulation(physicsClientId=e.CLIENT)
-        up = [p.getBaseVelocity(int(b), physicsClientId=e.CLIENT) for b in e.DRONE_IDS]
-        p.restoreState(sid, physicsClientId=e.CLIENT)
-        for i in range(2):
-            e._apply_realism_wrench(i, ours[i])
-        p.stepSimulation(physicsClientId=e.CLIENT)
-        mine = [p.getBaseVelocity(int(b), physicsClientId=e.CLIENT) for b in e.DRONE_IDS]
-        for (vu, wu), (vm, wm) in zip(up, mine):
-            assert np.allclose(vu, vm, atol=1e-9) and np.allclose(wu, wm, atol=1e-9)
+    s._refresh()
+    R, kf, km = s.R.copy(), s.drone(0).KF, s.drone(0).KM
+    s.physics.rpm.numpy()[:] = rpm
+    s.physics.bodies.q.numpy()[:] = s.quat
+    s.physics.work()
+    x, y = s.drone(0).ROTORS.T
+    T = kf * rpm ** 2
+    torque = np.column_stack([T @ y, -T @ x, km * rpm ** 2 @ YAW_SIGN])                          # body frame
+    expected = np.hstack([R[:, :, 2] * T.sum(1, keepdims=True), np.einsum("nij,nj->ni", R, torque)])
+    assert np.allclose(s.result.wrench, expected, rtol=1e-9, atol=1e-12)
+    s.close()
+
+
+@pytest.mark.parametrize("sim", ["mujoco", "pybullet"])
+def test_wrench_convention(sim):
+    """More thrust at +y rolls about +x, more at +x pitches about -y; the engine turns that wrench into motion."""
+    s, _ = make_sim(sim, "--realism", "ideal", "--aero", "none")
+    x, y = s.drone(0).ROTORS.T
+    rpm = np.vstack([15000 + 500 * np.sign(y), 15000 + 500 * np.sign(x)])
+    s.step(rpm)
+    W = s.result.wrench
+    assert W[0, 3] > 0 and abs(W[0, 4]) < 1e-12 and W[1, 4] < 0 and abs(W[1, 3]) < 1e-12
+    d = s.drone(0)
+    expected = np.column_stack([W[:, 3:] / np.diag(d.J) * s.physics_dt])
+    assert np.allclose(s.true_states()[3], expected, rtol=1e-3, atol=1e-6)
+    assert np.allclose(s.true_states()[1][:, 2], (W[:, 2] / d.M - d.G) * s.physics_dt, rtol=1e-3)
     s.close()
 
 
 @pytest.mark.parametrize("sim", ["mujoco", "pybullet"])
 def test_state_is_estimate_true_state_is_truth(sim):
     s, _ = make_sim(sim)
-    sentinel = (np.full(3, 7.0), np.zeros(3), np.eye(3), np.zeros(3))
-    s.realism.estimator.state = lambda i: sentinel
-    assert s.state(0) is sentinel
+    s.physics.belief.pos.numpy()[0] = 7.0
+    assert (s.state(0)[0] == 7.0).all() and (s.states([1, 0])[0][1] == 7.0).all()
     pos, *_ = s.true_state(1)
     assert np.allclose(pos, [0.3, 0.1, 0.6], atol=1e-6)
-    s.close()
-
-
-def test_ideal_has_no_realism_layer():
-    s, cfg = make_sim("mujoco", "--realism", "ideal")
-    assert s.realism is None and cfg.freq == 240
     s.close()
 
 

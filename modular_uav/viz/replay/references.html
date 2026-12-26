@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>References</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="lists.css">
+  <link rel="stylesheet" href="lookup.css">
+  <script type="application/json" id="data" data-from="api/references"></script>
+  <script type="module" src="references.js" blocking="render"></script>
+</head>
+<body>
+  <header class="top" data-page="references"></header>
+  <main class="gallery reference" id="reference" data-state="loading">
+    <h1>References</h1>
+    <p class="what"><span id="count">The</span> works that this project builds on or is compared with</p>
+    <p class="lead">A title opens the work where it was published. <em>Used here</em> says what the simulator takes from it, and which settings do. <em>Related</em> says what another work does and how that touches this project.</p>
+    <div class="find">
+      <input type="search" id="search" placeholder="Search a work: downwash, Kumar, 2026" aria-label="Search the references" autocomplete="off" spellcheck="false">
+      <div class="opts" role="group" aria-label="Show" id="levels"></div>
+    </div>
+    <div class="columns">
+      <nav class="groups" id="groups" aria-label="Topics"></nav>
+      <div id="list"><p class="status" role="status">Reading the references</p></div>
+    </div>
+  </main>
+</body>
+</html>

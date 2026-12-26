@@ -1,0 +1,24 @@
+/* The Writing page: the label of a work on the left, some of its pages on the right, as they would hang on a wall. */
+.work { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 1.5rem 3.5rem; align-items: start; padding: 5.5rem 2.25rem 0; }
+.work:first-child { padding-top: 3rem; }
+.work header { display: grid; gap: .75rem; justify-items: start; }
+.work header p { color: var(--ink-2); text-wrap: pretty; }
+.work header p:first-child { font-weight: 560; color: var(--ink); }
+.work h2 { font-size: 1.75rem; line-height: 1.15; }
+.work .btn { margin-top: .5rem; }
+.wall { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.25rem; }
+/* a sheet is white paper in both themes */
+.sheet { display: block; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 .375rem 1.25rem -.375rem var(--shade); transition: translate .22s var(--ease), box-shadow .22s var(--ease); }
+.sheet img { display: block; width: 100%; height: auto; }
+.sheet:hover { translate: 0 -.375rem; box-shadow: 0 0 0 1px var(--edge), 0 1.25rem 2.25rem -.75rem var(--shade); }
+.wall:has(.parts) { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+.parts { display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
+:root[data-theme="dark"] .sheet img { filter: brightness(.9); }
+:root[data-theme="dark"] .sheet:hover img { filter: none; }
+
+@media (max-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .work { padding-inline: 1rem; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .wall:has(.parts) { grid-template-columns: minmax(0, 1fr); }
+}

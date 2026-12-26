@@ -1,0 +1,4 @@
+# Large modules steer like small: They correct their place as quickly as a small module, although their motors are slower. Does it shake?
+# Group: Change one thing
+# Only for: tiling
+pos_froude: false

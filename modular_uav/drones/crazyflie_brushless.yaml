@@ -1,0 +1,322 @@
+# crazyflie_brushless.yaml: the Crazyflie 2.1 Brushless, bare, with landing legs and its 350 mAh battery.
+#
+# What it is: a second drone, described from data sheets and published measurements only. Nothing in it was fitted to a
+#   flight that the simulator is later compared with (docs/dev/realism/real-flights.md).
+# How to use it: python simulate.py --drone crazyflie_brushless
+#   Its propellers reach further than the Crazyflie 2.x's, and the cage grows with them. With propeller guards it weighs
+#   37 g and turns less easily: --drone_mass 0.037 --drone_inertia 3.3e-5,3.6e-5,5.9e-5. Changing the weight does not
+#   change the inertia. For a deck that is fine: it sits near the centre and adds a few per cent.
+# Copied from the Crazyflie 2.x because nothing better is known: thrust noise, differences between units, rotor
+#   imbalance, blade slope, flapping, frame drag, the narrowest downwash and its spread, the electronics' current.
+# The first word of a source says how far to trust it (see crazyflie.yaml). Main sources:
+#   Bitcraze 2025    data sheet of the Crazyflie 2.1 Brushless, revision 3
+#   firmware         crazyflie-firmware, platform_defaults_cf21bl.h, motors.h
+#   Crazyflow 2026   Schuck et al., arXiv 2606.01478, and the parameters of its models (drone-models, cf21B_500),
+#                    measured on a load cell and in flights of its authors
+#   Gräfe 2026       arXiv 2603.05944, Table II, a second and independent identification
+#   Folk 2026        arXiv 2604.00343, power measured on board in flight
+
+name: Crazyflie 2.1 Brushless
+kind: palm
+
+# ------------------------------------------------------------------------------ frame, mass, inertia
+drone_mass:
+  value: 0.034
+  unit: kg
+  source: >-
+    Data sheet. Take-off weight with legs (Bitcraze 2025). With propeller guards 0.037.
+drone_inertia:
+  value: [1.8e-5, 2.4e-5, 3.0e-5]
+  unit: kg m^2
+  source: >-
+    Measured. Gräfe 2026, without propeller guards, at 40 g; found by matching flights. With guards, at 44 g, the same
+    authors have 3.3e-5, 3.6e-5, 5.9e-5, and Crazyflow 2026 has 2.5e-5, 2.8e-5, 4.9e-5 at 43.4 g: uncertain by about 40 %.
+drone_arm:
+  value: 0.05
+  unit: m
+  source: >-
+    Data sheet. Half of the 100 mm from motor to motor (Bitcraze 2025), and ARM_LENGTH in the firmware.
+body_radius:
+  value: 0.065
+  unit: m
+  source: >-
+    Estimated. The Crazyflie 2.x's collision cylinder, larger by the ratio of the arms.
+body_height:
+  value: 0.029
+  unit: m
+  source: >-
+    Copied. From the Crazyflie 2.x: the data sheet gives no height.
+
+# ------------------------------------------------------------------------------ propellers
+prop_radius:
+  value: 0.0275
+  unit: m
+  source: >-
+    Data sheet. 55 mm propellers with 35 mm pitch (Bitcraze 2025).
+rotor_kf:
+  value: 4.185e-10
+  unit: N/RPM^2
+  source: >-
+    Measured. Crazyflow 2026, load cell: T = 4.4074e-10 n^2 - 3.1334e-7 n, taken here as the one coefficient that gives
+    the same thrust in hover (14,115 RPM); it is 2 % too high at half that thrust. Gräfe 2026 has 4.70e-10 there,
+    Busetto 2025 (arXiv 2512.14450) 4.08e-10 from flights.
+rotor_km:
+  value: 2.587e-12
+  unit: N m/RPM^2
+  source: >-
+    Measured. Crazyflow 2026, load cell: 2.4693e-12 n^2 + 1.6589e-9 n, at the hover speed. The torque is 0.0062 m times
+    the thrust; the firmware has 0.0057 m.
+rotor_max_thrust:
+  value: 0.2
+  unit: N
+  source: >-
+    Firmware. THRUST_MAX, the most the firmware asks of a motor, so that it can keep it up as the battery drains. The
+    data sheet promises up to 30 g (0.29 N) on a full battery.
+rotor_inertia_jr:
+  value: 3.893e-8
+  unit: kg m^2
+  source: >-
+    Derived. Propeller and motor from the drawing (Crazyflow 2026, prop_inertia). Gräfe 2026 has 5e-8 from flights.
+imbalance_mue:
+  value: 2.25e-8
+  unit: kg m
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate too.
+
+# ------------------------------------------------------------------------------ motors and their driver
+motor_thrust_coeffs:
+  value: [-0.014058926705279723, 0.04265273261724981, 0.0018327760144017432, 0.0020576974784587178]
+  unit: N
+  source: >-
+    Measured. Thrust stand of Bitcraze and Crazyflow, October 2025, as VMOTOR2THRUST0 to 3 in the firmware.
+motor_power_coeffs:
+  value: [0.0, 9.06, 59.6]
+  unit: W
+  source: >-
+    Derived. One measured hover: 10.56 W at 56 g (Folk 2026), less 0.9 W for the electronics, spread over other thrusts
+    with momentum theory (power grows with thrust^1.5) and written as a quadratic, within 0.09 W up to 0.25 N.
+motor_tau_rise:
+  value: 0.058
+  unit: s
+  source: >-
+    Measured. Crazyflow 2026, load cell: 14.0 + 2.2186e-4 n per second at the hover speed n = 14,115 RPM. Gräfe 2026
+    has 0.050 s for both directions.
+motor_fall_coeff:
+  value: 5.06e-3
+  unit: 1/(rad/s)/s
+  source: >-
+    Measured. Crazyflow 2026, load cell: 5.93 + 6.3903e-4 n per second at the hover speed, 67 ms, written as drag that
+    slows the rotor.
+motor_slew_max:
+  value: 1.0e+5
+  unit: rad/s^2
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate. No flight reaches it.
+motor_noise_std:
+  value: 0.015
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+motor_noise_tau:
+  value: 0.03
+  unit: s
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+pwm_bits:
+  value: 11
+  unit: null
+  source: >-
+    Firmware. The motor command is a DSHOT frame (a digital protocol) with 2,000 throttle steps (motors.h, DSHOT_RANGE).
+pwm_battery_compensation:
+  value: true
+  unit: null
+  source: >-
+    Firmware. ENABLE_THRUST_BAT_COMPENSATED, on by default.
+pwm_v_nominal:
+  value: 3.7
+  unit: V
+  source: >-
+    Data sheet. Nominal voltage of a one-cell LiPo battery.
+
+# ------------------------------------------------------------------------------ battery
+battery_cells:
+  value: 1
+  unit: null
+  source: >-
+    Data sheet. One cell (Bitcraze 2025).
+battery_capacity_mah:
+  value: 350.0
+  unit: mAh
+  source: >-
+    Data sheet. Bitcraze 2025.
+battery_r0:
+  value: 0.079
+  unit: ohm
+  source: >-
+    Estimated. The Crazyflie 2.x's value, smaller by the ratio of the capacities (250 / 350).
+battery_r1:
+  value: 0.038
+  unit: ohm
+  source: >-
+    Estimated. The Crazyflie 2.x's value, smaller by the ratio of the capacities (250 / 350).
+battery_tau1:
+  value: 1.0
+  unit: s
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+battery_idle_current:
+  value: 0.24
+  unit: A
+  source: >-
+    Copied. From the Crazyflie 2.x: the same processors and radio, without the four motor controllers.
+
+# ------------------------------------------------------------------------------ differences between units
+spread_mass:
+  value: 0.02
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+spread_com_mm:
+  value: 1.0
+  unit: mm
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+spread_kf:
+  value: 0.05
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+spread_km:
+  value: 0.05
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+spread_tilt_deg:
+  value: 1.0
+  unit: deg
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+
+# ------------------------------------------------------------------------------ air
+aero_blade_slope:
+  value: 0.156
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x: it depends on the shape of the blades and not on their size, but these blades differ.
+aero_rotor_drag_kd:
+  value: 3.23e-6
+  unit: kg/rad
+  source: >-
+    Measured. Crazyflow 2026, flights at up to several m/s: 0.0215 N per m/s sideways, shared by four rotors at the
+    hover speed of its 43.4 g (1,665 rad/s). It includes the frame's drag, which adds about 1 % once more.
+aero_flap_k:
+  value: 0.0
+  unit: kg m/rad
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an assumption: stiff blades.
+drag_frame_cd:
+  value: 1.18
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate (flat plate).
+drag_frame_area:
+  value: [4.0e-4, 4.0e-4, 1.2e-3]
+  unit: m^2
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate: a circuit board and battery of about the same size.
+ground_spacing:
+  value: 2.571
+  unit: null
+  source: >-
+    Derived. 70.7 mm between neighbouring motors / 27.5 mm rotor radius. The ground effect of this drone was not measured.
+jet_length:
+  value: 0.035355
+  unit: m
+  source: >-
+    Derived. Distance from the centre to a motor along x or y, as Kiran 2025 defines it for the Crazyflie 2.1. The jets
+    of this drone were not measured.
+fitted_ground:
+  value: 11.36859
+  unit: null
+  source: >-
+    Copied. From the Crazyflie 2.x.
+fitted_drag:
+  value: [3.23e-6, 3.23e-6, 3.54e-6]
+  unit: kg/rad
+  source: >-
+    Measured. Crazyflow 2026: 0.0215 N per m/s sideways and 0.0236 along the rotor axes, divided by four rotors at
+    1,665 rad/s.
+fitted_downwash:
+  value: [2020.0, 0.16, -0.11, 0.043]
+  unit: null
+  source: >-
+    Estimated. The strength is the Crazyflie 2.x's, larger by the ratio of the weights and corrected for the propeller
+    radius in the formula. The spread is copied, and the narrowest width grows with the arm.
+
+# ------------------------------------------------------------------------------ motion sensor (IMU): Bosch BMI088
+# The same sensor, driver and filters as on the Crazyflie 2.1, so every value is the same and as certain as there.
+imu_gyro_noise_density:
+  value: 2.4e-4
+  unit: rad/s/sqrt(Hz)
+  source: >-
+    Data sheet. Bosch BMI088, 0.014 deg/s/sqrt(Hz).
+imu_acc_noise_density:
+  value: 2.3e-3
+  unit: m/s^2/sqrt(Hz)
+  source: >-
+    Data sheet. Bosch BMI088, as on the Crazyflie 2.1.
+imu_gyro_bias_walk:
+  value: 3.8785e-5
+  unit: rad/s^2/sqrt(Hz)
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+imu_acc_bias_walk:
+  value: 6.0e-3
+  unit: m/s^3/sqrt(Hz)
+  source: >-
+    Copied. From the Crazyflie 2.x, where it is an estimate.
+imu_gyro_bias0:
+  value: 3.4e-4
+  unit: rad/s
+  source: >-
+    Derived. What the firmware's start-up calibration leaves (512 samples at 1 kHz).
+imu_acc_bias0:
+  value: 0.196
+  unit: m/s^2
+  source: >-
+    Data sheet. BMI088 zero-g offset, 20 mg.
+imu_scale_std:
+  value: 0.01
+  unit: null
+  source: >-
+    Data sheet. BMI088 sensitivity tolerance of the gyro, 1 %.
+imu_misalign_std:
+  value: 0.01
+  unit: rad
+  source: >-
+    Data sheet. BMI088 cross-axis sensitivity of the gyro, 1 %.
+imu_gyro_range_dps:
+  value: 2000.0
+  unit: deg/s
+  source: >-
+    Firmware. sensors_bmi088_bmp3xx.c.
+imu_acc_range_g:
+  value: 24.0
+  unit: g
+  source: >-
+    Firmware. sensors_bmi088_bmp3xx.c.
+imu_bits:
+  value: 16
+  unit: null
+  source: >-
+    Firmware. sensors_bmi088_bmp3xx.c.
+imu_gyro_lpf_hz:
+  value: 80.0
+  unit: Hz
+  source: >-
+    Firmware. sensors_bmi088_bmp3xx.c.
+imu_acc_lpf_hz:
+  value: 30.0
+  unit: Hz
+  source: >-
+    Firmware. sensors_bmi088_bmp3xx.c.

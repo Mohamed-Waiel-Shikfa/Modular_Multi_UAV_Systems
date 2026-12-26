@@ -1,0 +1,32 @@
+# imus.yaml: the motion sensors (gyroscope and accelerometer) on the flight controllers of drones. config/describe.py reads it.
+#
+# What it is: `values` are settings of a drone (docs/drones.md). A drone file names the sensor on its flight controller, as
+#   `imu: {name: icm-42688-p, source: ...}`. A value that the drone file gives itself beats the one here.
+# Where from: the data sheet of the maker, whose address is in each source. Noise is per axis, and of an accelerometer's axes the noisiest counts. A
+#   tolerance (offset, scale, cross-axis) is taken as the usual error of a unit, which is on the safe side. The range is the largest one, which PX4 and
+#   Betaflight choose. How the offset drifts during a flight no maker says, so those values stay the Crazyflie's.
+# How to add one: copy a record. 1 deg/s/sqrt(Hz) is 0.01745 rad/s/sqrt(Hz), and 1 ug/sqrt(Hz) is 9.807e-6 m/s^2/sqrt(Hz).
+
+- id: icm-42688-p
+  name: TDK ICM-42688-P
+  values: {imu_gyro_noise_density: 4.887e-5, imu_acc_noise_density: 6.865e-4, imu_acc_bias0: 0.196, imu_scale_std: 0.005, imu_misalign_std: 0.0125,
+           imu_gyro_range_dps: 2000.0, imu_acc_range_g: 16.0, imu_bits: 16}
+  source: >-
+    Data sheet. TDK DS-000347, revision 1.6, tables 1 and 2: 0.0028 deg/s/sqrt(Hz), 70 ug/sqrt(Hz), offset 20 mg, scale 0.5 %, cross-axis 1.25 %,
+    https://pcbsync.com/wp-content/uploads/2026/07/ICM-42688-P-Datasheet-TDK.pdf
+
+- id: bmi270
+  name: Bosch BMI270
+  values: {imu_gyro_noise_density: 1.222e-4, imu_acc_noise_density: 1.569e-3, imu_acc_bias0: 0.196, imu_scale_std: 0.02, imu_misalign_std: 0.01,
+           imu_gyro_range_dps: 2000.0, imu_acc_range_g: 16.0, imu_bits: 16}
+  source: >-
+    Data sheet. Bosch BST-BMI270-DS000, revision 1.6: 0.007 deg/s/sqrt(Hz), 160 ug/sqrt(Hz), offset 20 mg, scale 2 %, cross-axis 1 %,
+    https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf
+
+- id: bmi088
+  name: Bosch BMI088
+  values: {imu_gyro_noise_density: 2.443e-4, imu_acc_noise_density: 1.863e-3, imu_acc_bias0: 0.196, imu_scale_std: 0.01, imu_misalign_std: 0.01,
+           imu_gyro_range_dps: 2000.0, imu_acc_range_g: 24.0, imu_bits: 16}
+  source: >-
+    Data sheet. Bosch BST-BMI088-DS000, revision 1.9: 0.014 deg/s/sqrt(Hz), 190 ug/sqrt(Hz), offset 20 mg, scale 1 %, cross-axis 1 %,
+    https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf

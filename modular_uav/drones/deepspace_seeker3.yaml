@@ -1,0 +1,74 @@
+# deepspace_seeker3.yaml: the DeepSpace Seeker3, a racing and freestyle drone of 245 g with 3-inch propellers, small enough for a park.
+#
+# What it is: the ready-made drone with a DJI O4 Pro camera and a battery of 720 mAh that keeps it below 250 g.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone deepspace_seeker3
+# What is approximate: its front arms are swept back, away from the camera, and this file puts the rotors on a square of the same
+#   wheelbase. The test table starts at 75 g, a little above the 61 g that each motor carries in hover. The weight of
+#   the electronics and the places of all parts are estimates. No maker publishes a hover time.
+
+name: DeepSpace Seeker3
+kind: racer
+firmware: {name: betaflight, source: "Data sheet. It comes with Betaflight 4.4.3, https://oscarliang.com/deepspace-seeker3/"}
+imu: {name: icm-42688-p, source: "Data sheet. The flight controller is a HAKRC F722 with an ICM42688-P, https://oscarliang.com/deepspace-seeker3/"}
+
+drone_mass:
+  value: 0.245
+  unit: kg
+  source: >-
+    Derived. Ready to fly: 178 g with camera and without battery, and 67 g for a battery of 720 mAh, both from
+    https://oscarliang.com/deepspace-seeker3/
+drone_arm:
+  value: 0.0695
+  unit: m
+  source: >-
+    Data sheet. Half of the wheelbase of 139 mm, https://oscarliang.com/deepspace-seeker3/
+prop_radius:
+  value: 0.0381
+  unit: m
+  source: >-
+    Data sheet. Half of 3 inches, the HQProp T3 × 3 × 3, https://www.rotorama.com/product/hqprop-hq-durable-prop-t3x3x3-2cw-2ccw-poly-carbonate
+battery_cells:
+  value: 4
+  unit: null
+  source: >-
+    Data sheet. 4S, https://oscarliang.com/deepspace-seeker3/
+battery_capacity_mah:
+  value: 720.0
+  unit: mAh
+  source: >-
+    Data sheet. The largest battery that keeps the drone below 250 g, https://oscarliang.com/deepspace-seeker3/
+
+bench:
+  source: >-
+    Data sheet. DeepSpace's test of the Aether 1505 4000KV with the HQProp T3 × 3 × 3 on four cells, the motor and propeller of this drone,
+    https://www.rotorama.com/assets/docs/ab33a88a8f247c82bdf36aaa120c0a4d/52133-1/deepspace-aether-1505-4000kv-manual-en.pdf
+  columns: [throttle %, voltage V, current A, thrust g, speed RPM, power W]
+  rows:
+    - [30, 16.1, 1.2, 75.0, 15806, 20.0]
+    - [40, 16.1, 2.1, 118.8, 19618, 34.2]
+    - [50, 16.1, 3.8, 189.3, 24494, 62.3]
+    - [60, 16.1, 6.3, 266.5, 28991, 101.7]
+    - [70, 16.0, 9.2, 344.9, 32808, 149.2]
+    - [80, 16.0, 12.7, 421.5, 35753, 203.7]
+    - [90, 15.9, 16.3, 498.3, 38523, 261.9]
+    - [100, 15.9, 20.1, 553.6, 41043, 321.5]
+
+parts:     # g and mm; z = 0 is the middle of the arms
+  - {part: propeller, at: rotors, at_z_mm: 16, mass_g: 1.48, size_mm: [76, 8, 5], pitch_mm: 76,
+     source: "Data sheet. HQProp T3 × 3 × 3, three blades, https://www.rotorama.com/product/hqprop-hq-durable-prop-t3x3x3-2cw-2ccw-poly-carbonate"}
+  - {part: motor, at: rotors, at_z_mm: 8, mass_g: 12.2, size_mm: [19.5, 19.5, 12], kv: 4000, idle_current_a: 0.7,
+     source: "Data sheet. Aether 1505 with its cable,
+      https://www.rotorama.com/assets/docs/ab33a88a8f247c82bdf36aaa120c0a4d/52133-1/deepspace-aether-1505-4000kv-manual-en.pdf"}
+  - {part: arm, at: arms, mass_g: 3.5, size_mm: [55, 7.5, 3.5],
+     source: "Estimated. Carbon of 7.5 by 3.5 mm (https://oscarliang.com/deepspace-seeker3/), a share of the 54.9 g of the frame."}
+  - {part: body, at: [0, 0, 12], mass_g: 40.9, size_mm: [110, 35, 28],
+     source: "Derived. The rest of the 54.9 g of the frame, https://www.racedayquads.com/products/deepspace-seeker-3-frame-kit. Its size is an estimate."}
+  - {part: camera, at: [40, 0, 12], mass_g: 32, size_mm: [40, 33.5, 20], power_w: 9,
+     source: "Data sheet. DJI O4 Air Unit Pro, https://shop.iflight.com/Nazgul-Evoque-F5-V2-6S-O4-HD-Pro2260. A reviewer measured 7.4 to 10.5 W
+      while it records, depending on the power it sends with, https://oscarliang.com/dji-o4-air-unit-pro/"}
+  - {part: electronics, at: [0, 0, 8], mass_g: 36.4, size_mm: [40, 35, 15], power_w: 1.4,
+     source: "Derived. What motors, propellers, frame and camera leave of the 178 g: flight controller, speed controllers, receiver, GPS
+      and cables. Such a flight controller takes about 0.75 W, a receiver 0.2 W and a GPS 0.4 W, https://aerocogito.github.io/h7-digital-docs/docs/hardware/power/"}
+  - {part: battery, at: [0, 0, 36], mass_g: 67, size_mm: [71, 18, 30], c_rating: 100,
+     source: "Data sheet. https://oscarliang.com/deepspace-seeker3/. Size and rating, 100 times the capacity, are those of others with 720 mAh,
+      https://www.racedayquads.com/products/rdq-series-15-2v-4s-720mah-100c-lihv-whoop-micro-battery-xt30"}

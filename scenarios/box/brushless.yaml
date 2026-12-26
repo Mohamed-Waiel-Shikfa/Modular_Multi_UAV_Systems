@@ -1,0 +1,14 @@
+# brushless.yaml: two Crazyflie 2.1 Brushless drones in box cages dock and hover as one.
+#
+# What it is: the same mission as pair.yaml with another drone. `drone` picks the file that describes it
+#   (modular_uav/drones/crazyflie_brushless.yaml): 34 g instead of 27 g, longer arms, larger propellers, faster motors.
+#   Its propellers reach 13 % further, so cage and latches are 13 % larger by themselves. No size is set here.
+# How to use it:
+#     python simulate.py --scenario scenarios/box/brushless.yaml
+#   docs/drones.md explains how to describe your own drone.
+
+drone: crazyflie_brushless
+cage: box
+layout: rows
+rows: [2]
+lap_t: 16          # s, slower than pair.yaml's 10: this drone has three times the drag, and the controller does not know it

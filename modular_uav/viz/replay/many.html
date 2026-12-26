@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Many flights</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="many.css">
+  <script type="importmap">{"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}</script>
+  <script type="module" src="many.js"></script>
+</head>
+<body>
+  <div class="app many" id="app" data-state="loading">
+    <header class="top" data-page="many"><span class="push"></span></header>
+
+    <aside class="panel side" id="show" aria-label="Which flights, and how they are drawn">
+      <header><h2>Flights</h2></header>
+      <div class="scroll">
+        <div class="layer"><div class="chips" id="kinds" role="group" aria-label="Which flights to choose from"></div>
+          <div class="slide"><label for="count">Shown</label><input type="range" id="count" min="1" aria-label="How many flights are drawn"><input type="number" id="count-now" min="1" step="1" inputmode="numeric" aria-label="How many flights are drawn, as a number"></div>
+          <div class="chips" id="order" role="group" aria-label="Which of them are drawn"></div>
+          <div class="sheet" id="sheet" role="listbox" aria-label="Every flight, by its seed" aria-multiselectable="true"></div>
+          <div class="keys"><span>Each square is one flight. Click to pick it, with Shift a second one. Drag over squares to show or hide them.</span></div></div>
+        <div class="layer"><h3>Colour</h3><div class="chips" id="colours" role="group" aria-label="What the colour says"></div><div class="keys" id="colour-key"></div></div>
+        <div class="layer"><h3>Drawn</h3><div class="chips" id="drawn" role="group" aria-label="What is drawn"></div>
+          <label class="slide"><span>Ghosts</span><input type="range" id="ghosts" min="0" max="100" aria-label="How strong the ghosts are"></label></div>
+      </div>
+    </aside>
+
+    <main class="view" id="view" aria-label="3-D view">
+      <canvas id="canvas" role="img" aria-label="All flights in 3-D, laid over each other. Drag to turn, scroll to come closer, click a flight to pick it."></canvas>
+      <div class="titles" id="titles"></div><p class="point" id="point" hidden></p>
+      <div class="cams">
+        <div class="seg" role="group" aria-label="Camera"><button type="button" data-cam="follow" title="Follow the structure (1)">Follow</button><button type="button" data-cam="orbit" title="Turn slowly around it while it plays (2)">Orbit</button><button type="button" data-cam="side" title="From the side (3)">Side</button><button type="button" data-cam="top" title="From above (4)">Top</button></div>
+        <div class="seg" role="group" aria-label="Distance"><button type="button" data-zoom="1.25" aria-label="Farther" title="Farther (−)">−</button><button type="button" data-zoom="0.8" aria-label="Closer" title="Closer (+)">+</button></div>
+      </div>
+      <p class="status" id="status" role="status">Loading the flights</p>
+    </main>
+
+    <aside class="panel side" id="facts" aria-label="The picked flight" aria-live="polite">
+      <header><h2 id="facts-title">All of them</h2></header>
+      <div class="scroll" id="facts-list"></div>
+      <footer class="acts" id="facts-acts"></footer>
+    </aside>
+
+    <section class="panel time" id="time" aria-label="Timeline">
+      <div class="control">
+        <button type="button" class="go" id="play" aria-label="Play" title="Play or pause (space)"></button>
+        <div><output class="clock" id="clock" aria-live="off">0.0 s</output><small id="length"></small></div>
+      </div>
+      <div class="clips" id="clips"></div>
+      <div class="options"><div class="seg" role="group" aria-label="Speed" id="speed"><button type="button" data-speed="0.25">¼</button><button type="button" data-speed="0.5">½</button><button type="button" data-speed="1">1×</button><button type="button" data-speed="2">2</button><button type="button" data-speed="4">4</button></div></div>
+      <div class="tracks" id="tracks"></div>
+      <div class="over" id="timeline" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="playhead" id="playhead"></i><i class="ghost" id="ghost" hidden></i></div>
+    </section>
+  </div>
+</body>
+</html>

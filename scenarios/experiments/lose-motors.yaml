@@ -1,0 +1,3 @@
+# Lose some motors: The modules on one side give only half of their thrust for half a second. Does the structure catch itself?
+# Group: Fly it
+failure: true

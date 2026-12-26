@@ -1,0 +1,4 @@
+# First published air model: Ideal physics with the downwash formula as it was published. Where does it break down?
+# Group: Change one thing
+realism: ideal
+aero: upstream

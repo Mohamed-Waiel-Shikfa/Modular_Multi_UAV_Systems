@@ -7,7 +7,7 @@
   forces  a thin neutral arrow on every rotor along its axis, length arrow_length x thrust / hover thrust
           (hover thrust = a quarter of the module's weight; x Froude scale k), and one orange arrow per
           module from its centre along the air's force on it beyond its isolated rotors (viz/smoke.air_state:
-          the realism layer's aero force; under realism: ideal the simulator's downwash),
+          the realism layer's aero force; under realism: ideal the fitted downwash, ground effect and drag),
           aero_arrow_length per 10% of the module's weight.
   air     both.
 Redrawn plume_rate times per second of sim time; the smoke is advected at that rate. MuJoCo draws into
@@ -41,27 +41,19 @@ def fade(age, life):
 
 class Overlay:
     def __init__(self, sim, cfg, freq):
-        """Wrap sim.step: every freq / plume_rate steps, advance the smoke and draw (Sim.draw_overlay)."""
+        """plume_rate times per second, advance the smoke and draw (Sim.draw_overlay)."""
         self.sim, self.cfg = sim, cfg
         self.smoke_on, self.forces_on = cfg.plume in ("smoke", "air"), cfg.plume in ("forces", "air")
-        self.every, self.k, self.dt = max(1, int(freq // cfg.plume_rate)), 0, 0.0
-        self.dt = self.every / freq
+        self.dt = max(1, int(freq // cfg.plume_rate)) / freq                 # s between two drawings
         self.mode, self.smoke, self.vmax = "pending", None, None
         what = {"smoke": "wake smoke", "forces": "thrust and aero-force arrows", "air": "wake smoke and force arrows"}
         print(f"overlay: {what[cfg.plume]} (plume: {cfg.plume}). Thrust arrows: {100 * cfg.arrow_length:g} cm = hover "
               f"thrust; orange arrow: the air's force on a module, {100 * cfg.aero_arrow_length:g} cm per 10% of its weight.")
-        step = sim.step
+        sim.draw_at(cfg.plume_rate, self.draw)
 
-        def step_and_draw(rpm):
-            step(rpm)
-            if self.k % self.every == 0:
-                self.draw(np.asarray(rpm, float))
-            self.k += 1
-        sim.step = step_and_draw
-
-    def draw(self, rpm):
-        air = air_state(self.sim, rpm)
-        t = self.k / self.cfg.freq
+    def draw(self):
+        air = air_state(self.sim)
+        t = self.sim.steps / self.cfg.freq
         if self.vmax is None:
             self.vmax = speed_scale(air)
         smoke = None
@@ -74,7 +66,7 @@ class Overlay:
                     self.smoke = Smoke(self.cfg, self.cfg.smoke_max, prop_radius=air["prop_radius"])
             if self.smoke is not None:
                 p, s, a = self.smoke.step(t, air["rotor_pos"], air["axes"], air["thrust"], flow(self.mode, air), self.dt)
-                smoke = (p, s / self.vmax, fade(a, self.cfg.smoke_life), 0.004 * float(np.median(air["scale"])))
+                smoke = (p, s / self.vmax, fade(a, self.cfg.smoke_life), 0.005 * float(np.median(air["scale"])))
         arrows = []                     # (from (K, 3), to (K, 3), rgba (4,), width m)
         if self.forces_on:
             hover = air["weight"] / air["thrust"].shape[1]

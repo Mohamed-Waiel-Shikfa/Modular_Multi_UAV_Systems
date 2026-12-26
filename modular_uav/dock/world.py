@@ -2,17 +2,17 @@
 
   include: []            one mission, this scenario (the usual case)
   include: [a, b, ...]   one mission per scenario file, side by side in the same simulation: each
-                         keeps its own layout, cages, phases and checks; they start, fly and land at
-                         the same time. Placed on a square-ish grid, footprints (ground, staging,
-                         circle) apart by include_gap, so they do not touch or feel each other's downwash.
-  sim: both              the whole thing in PyBullet, then in MuJoCo, then a plot of how far the two
+                         keeps its own layout, cages, phases and checks. Placed on a square-ish grid,
+                         footprints (ground, staging, circle) apart by include_gap, so they do not touch
+                         or feel each other's downwash. include_order: all of them at the same time, or
+                         in_turn: one takes off when the one before it is through, and they land together.
+  sim: [a, b, ...]       the whole thing in one engine after the other, then a plot of how far the
                          runs drift apart over time (viz/diff.py). When it records replay layers
-                         (layers, all by default), each backend writes into output_folder/<sim>/
-                         (task: replay shows the two side by side).
+                         (layers, all by default), each engine writes into output_folder/<sim>/
+                         (task: replay shows two side by side).
 
 The run exits 0 only if every check of every mission passes.
 """
-import copy
 import itertools
 import time
 from pathlib import Path
@@ -20,12 +20,12 @@ from pathlib import Path
 import numpy as np
 
 from modular_uav import sims
-from modular_uav.config.loader import derive, recorded_layers
-from modular_uav.dock.mission import Mission, planned_duration
+from modular_uav.config.loader import derive
+from modular_uav.dock.mission import Mission
+from modular_uav.physics.result import ModelLimit
 from modular_uav.utils.flight_log import FlightLog
 from modular_uav.viz.overlay import Overlay
 from modular_uav.viz.plume import Plume
-from modular_uav.control.execution import ControllerExecutor
 
 
 def missions(cfg):
@@ -48,6 +48,9 @@ def missions(cfg):
             lo, hi = fp[i]
             m, c = out[i], i - r * cols
             m.offset = np.array([cx[c], cy[r]]) - centre - (lo + hi) / 2
+    if cfg.include_order == "in_turn":
+        for before, m in zip([None, *out], out):
+            m.in_turn(before, out)
     return out
 
 
@@ -72,8 +75,7 @@ def run_world(cfg):
         bounds = np.cumsum([0] + [m.N for m in ms])
         no_contact += [(i, j) for a, b in itertools.combinations(range(len(ms)), 2)
                        for i in range(bounds[a], bounds[a + 1]) for j in range(bounds[b], bounds[b + 1])]
-    sim = sims.make(cfg, np.vstack(starts), welds, cfg.freq, yaws, mtypes, kinds, no_contact)
-    sim.controller_executor = ControllerExecutor(cfg.controller_executor, cfg.controller_workers)
+    sim = sims.make(cfg, np.vstack(starts), welds, yaws, mtypes, kinds, no_contact)
     try:
         if cfg.plume in ("air", "smoke", "forces"):
             Overlay(sim, cfg, cfg.freq)
@@ -84,11 +86,12 @@ def run_world(cfg):
             m.attach(sim, first, weld_first)
             first, weld_first = first + m.N, weld_first + len(m.welds)
         N = first
-        flog = FlightLog(cfg, N, cfg.freq, max(planned_duration(m.cfg) for m in ms), missions=ms)
+        flog = FlightLog(cfg, N, cfg.freq, missions=ms)
         live = None
         if cfg.live_plot:
             from modular_uav.viz.live import LivePlot
             live = LivePlot(cfg, ms)
+            sim.draw_at(cfg.live_plot_rate, live.update)
         rpm, targets = np.zeros((N, 4)), np.vstack(starts)
         k = 0
         while k < cfg.max_t * cfg.freq:
@@ -102,15 +105,14 @@ def run_world(cfg):
                 else:
                     rpm[sl], targets[sl] = o
             flog.log(k, sim, rpm, targets)
-            sim.step(rpm)
-            if live is not None:
-                live.update(k)
+            try:
+                sim.step(rpm)
+            except ModelLimit as reason:
+                flog.stopped(k, reason)
+                break
             k += 1
     finally:
-        try:
-            sim.controller_executor.close()
-        finally:
-            sim.close()
+        sim.close()
     flog.finish()
     if live is not None:
         live.finish()
@@ -122,18 +124,10 @@ def run_world(cfg):
 
 
 def run(cfg):
-    if cfg.sim != "both":
+    if isinstance(cfg.sim, str):
         return run_world(cfg)[0]
     from modular_uav.viz.diff import plot
-    runs = {}
-    for name in ("pybullet", "mujoco"):
-        c = copy.copy(cfg)
-        c.sim = name
-        if cfg.summary_json:
-            c.summary_json = str(Path(cfg.summary_json).with_suffix(f".{name}.json"))
-        if recorded_layers(cfg):                              # one replay folder per backend
-            c.output_folder = str(Path(cfg.output_folder) / name)
-        print(f"\n===== {name} =====")
-        runs[name] = run_world(c)
-    plot(cfg, {name: ms for name, (_, ms) in runs.items()})
-    return max(code for code, _ in runs.values())
+    runs = {one.sim: run_world(one) for one in sims.each(cfg)}
+    if len(runs) > 1:
+        plot(cfg, {name: ms for name, (_, ms) in runs.items()})
+    return max((code for code, _ in runs.values()), default=1)

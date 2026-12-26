@@ -23,10 +23,12 @@ is the centre tile (the biggest polygon nearest the origin) and `size` rings of 
 
 Units: tile_edge, m. Frame: z up; a tile's yaw turns the module's canonical prism (one vertex on +y).
 """
+import functools
 import itertools
 from collections import namedtuple
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 Tile = namedtuple("Tile", "n centre angle")   # angle: direction of the first vertex, rad
 
@@ -65,35 +67,35 @@ def corners(t):
     return t.centre + _r(t.n) * np.column_stack([np.cos(a), np.sin(a)])
 
 
-def _inside(pt, t):
-    """pt strictly inside tile t (convex polygon)."""
-    c = corners(t)
-    e = np.roll(c, -1, 0) - c
-    return np.all(e[:, 0] * (pt[1] - c[:, 1]) - e[:, 1] * (pt[0] - c[:, 0]) > 1e-6)
-
-
+@functools.lru_cache(maxsize=64)
 def _patch(name, reach):
     """Tiles of the tiling within `reach` cells of the origin, triangles included, edge 1."""
     a1, a2, cell = CELLS[name]
     a1, a2 = np.array(a1, float), np.array(a2, float)
-    tiles = [Tile(t.n, t.centre + i * a1 + j * a2, t.angle)
-             for i, j in itertools.product(range(-reach, reach + 1), repeat=2) for t in cell]
+    cells = list(itertools.product(range(-reach, reach + 1), repeat=2))
     if name == "3.3.3.3.3.3":
-        tiles = [Tile(3, c + i * a1 + j * a2, ang) for i, j in itertools.product(range(-reach, reach + 1), repeat=2)
-                 for c, ang in ((np.array([0.5, S3 / 6]), np.pi / 2), (np.array([1.0, S3 / 3]), -np.pi / 2))]
-        return tiles
-    tris = {}
+        return [Tile(3, c + i * a1 + j * a2, ang) for i, j in cells
+                for c, ang in ((np.array([0.5, S3 / 6]), np.pi / 2), (np.array([1.0, S3 / 3]), -np.pi / 2))]
+    tiles = [Tile(t.n, t.centre + i * a1 + j * a2, t.angle) for i, j in cells for t in cell]
+    centroids, angles = [], []                            # of the outward triangle on every tile edge
     for t in tiles:
         c = corners(t)
-        for p, q in zip(c, np.roll(c, -1, 0)):
-            mid, out = (p + q) / 2, (p + q) / 2 - t.centre
-            out /= np.linalg.norm(out)
-            centroid = mid + out * S3 / 6              # inradius of a unit triangle
-            if any(_inside(centroid, u) for u in tiles):
-                continue
-            key = tuple(np.round(centroid, 5))
-            tris.setdefault(key, Tile(3, centroid, np.arctan2(out[1], out[0])))   # apex points away from t
-    return tiles + list(tris.values())
+        mid = (c + np.roll(c, -1, 0)) / 2
+        out = (mid - t.centre) / np.linalg.norm(mid - t.centre, axis=1, keepdims=True)
+        centroids.append(mid + out * S3 / 6)              # inradius of a unit triangle
+        angles.append(np.arctan2(out[:, 1], out[:, 0]))   # its apex points away from t
+    centroids, angles = np.vstack(centroids), np.concatenate(angles)
+    taken = np.zeros(len(centroids), bool)                # centroid strictly inside some tile (convex polygons)
+    near = cKDTree(centroids)
+    for t in tiles:
+        i = near.query_ball_point(t.centre, _r(t.n))
+        c = corners(t)
+        e, d = np.roll(c, -1, 0) - c, centroids[i][:, None] - c
+        taken[i] |= (e[:, 0] * d[..., 1] - e[:, 1] * d[..., 0] > 1e-6).all(1)
+    triangles = {}                                        # two tiles can border the same free triangle
+    for x, angle in zip(centroids[~taken], angles[~taken]):
+        triangles.setdefault(tuple(np.round(x, 5)), Tile(3, x, angle))
+    return tiles + list(triangles.values())
 
 
 def build(name, size, edge):

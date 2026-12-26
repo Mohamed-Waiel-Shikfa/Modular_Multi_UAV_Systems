@@ -1,0 +1,72 @@
+[
+ {
+  "file": "report-2026-12",
+  "kind": "Mid-year report",
+  "date": "10 December 2026",
+  "title": "Dynamic In-Flight Assembly of 3D Heterogeneous UAV Structures",
+  "about": "Where the project stands after one semester: drones of one or several sizes that dock in the air, the simulator built for them, why 18 of 75 dockings fail in realistic air, and the question for spring.",
+  "open": "Read the report",
+  "length": "50 pages",
+  "rows": 1,
+  "sheets": [
+   ["report-2026-12-1.webp", 1, 640, 905],
+   ["report-2026-12-5.webp", 5, 640, 905],
+   ["report-2026-12-6.webp", 6, 640, 905],
+   ["report-2026-12-26.webp", 26, 640, 905],
+   ["report-2026-12-35.webp", 35, 640, 905]
+  ]
+ },
+ {
+  "file": "poster-2026-12",
+  "kind": "Poster",
+  "date": "8 December 2026",
+  "title": "Dynamic In-Flight Assembly of 3D Heterogeneous UAV Structures",
+  "about": "The same work on one sheet, as it hung at the poster session.",
+  "open": "See the poster",
+  "length": "1 page",
+  "rows": 1,
+  "sheets": [
+   ["poster-2026-12-1.webp", 1, 1100, 1555]
+  ],
+  "parts": [
+   ["poster-2026-12-part1.webp", 1, 1600, 495],
+   ["poster-2026-12-part2.webp", 1, 1600, 319],
+   ["poster-2026-12-part3.webp", 1, 1600, 470]
+  ]
+ },
+ {
+  "file": "talk-2026-10",
+  "kind": "Mid-semester talk",
+  "date": "18 October 2026",
+  "title": "Task-Oriented Simulation and Planning for Modular Multi-UAV Systems",
+  "about": "Twelve minutes on four questions: why lift with many drones, what exists already, what is hard, and what comes next.",
+  "open": "See the slides",
+  "length": "26 slides",
+  "rows": 2,
+  "sheets": [
+   ["talk-2026-10-1.webp", 1, 1000, 563],
+   ["talk-2026-10-6.webp", 6, 1000, 563],
+   ["talk-2026-10-9.webp", 9, 1000, 563],
+   ["talk-2026-10-17.webp", 17, 1000, 563],
+   ["talk-2026-10-18.webp", 18, 1000, 563],
+   ["talk-2026-10-23.webp", 23, 1000, 563]
+  ]
+ },
+ {
+  "file": "prospectus-2026-10",
+  "kind": "Prospectus",
+  "date": "8 October 2026",
+  "title": "Task-Oriented Simulation and Planning for Modular Multi-UAV Systems",
+  "about": "The plan at the start: the problem, what others have done, what this project adds, and how it will be judged.",
+  "open": "Read the prospectus",
+  "length": "17 pages",
+  "rows": 1,
+  "sheets": [
+   ["prospectus-2026-10-1.webp", 1, 640, 828],
+   ["prospectus-2026-10-3.webp", 3, 640, 828],
+   ["prospectus-2026-10-4.webp", 4, 640, 828],
+   ["prospectus-2026-10-7.webp", 7, 640, 828],
+   ["prospectus-2026-10-10.webp", 10, 640, 828]
+  ]
+ }
+]

@@ -12,7 +12,6 @@ class LivePlot:
     def __init__(self, cfg, missions):
         import matplotlib.pyplot as plt
         self.plt, self.ms = plt, missions
-        self.every = max(1, int(round(cfg.freq / cfg.live_plot_rate)))
         plt.ion()
         self.fig, self.ax = plt.subplots(3, 1, sharex=True, figsize=(8, 7))
         self.fig.canvas.manager.set_window_title(f"live plot: {cfg.scenario or 'simulate.py'} on {cfg.sim}")
@@ -31,9 +30,7 @@ class LivePlot:
             self.ax[0].legend(loc="upper right", fontsize=8)
         self.fig.tight_layout()
 
-    def update(self, k):
-        if k % self.every:
-            return
+    def update(self):
         phases = []
         for m, (z, zt, e, tilt) in zip(self.ms, self.lines):
             if not m.trace:

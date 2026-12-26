@@ -1,7 +1,7 @@
 """Replay export (field `layers`, all by default): what task: replay shows, written while the run flies.
 
 FlightLog.log() hands every control tick to Replay.record(); one frame is kept every freq / replay_rate
-ticks. A run records the layers recorded_layers(cfg) (config/loader.py) names, minus those it cannot provide
+ticks. A run records the layers recorded_layers(cfg) (config/resolve.py) names, minus those it cannot provide
 (skipped with a note in the manifest). Files in output_folder:
 
   replay.bin   frames, back to back, little-endian float32, frame.floats values each. A frame is the blocks of
@@ -17,10 +17,10 @@ ticks. A run records the layers recorded_layers(cfg) (config/loader.py) names, m
               rotor_force (N, 4, 3)    N, each rotor's whole force on the body: thrust along the axis + H-force,
                                        drag and the other in-plane rotor loads (ideal: thrust along the axis)
     forces    aero        (N, 3)       N, the air's force on each module beyond its isolated rotors' thrust
-                                       (viz/smoke.air_state; ideal: the simulator's downwash, straight down)
+                                       (viz/smoke.air_state; ideal: the fitted downwash, ground effect and drag)
               total       (N, 3)       N, total non-gravity force applied to the module (realism: the realism
                                        wrench, bushing included; ideal: sum of rotor_force + aero)
-              bushing     (N, 3)       N, compliant-weld connector force on the module (structure: compliant
+              bushing     (N, 3)       N, force of the joints to its neighbours on the module (structure: compliant or elastic
                                        with welds only; omitted otherwise)
     smoke     smoke       (S, 5)       tracers x, y, z (m), air speed (m/s), age (s); NaN rows are empty slots.
                                        A row is one tracer until its age drops (a new tracer took the slot).
@@ -36,17 +36,17 @@ ticks. A run records the layers recorded_layers(cfg) (config/loader.py) names, m
               acc         (N, 3)       m/s^2, body frame specific force, same                     (realism only)
     power     vbat        (N,)         V, battery terminal voltage                                (realism only)
               current     (N,)         A, battery current                                         (realism only)
-  Realism values come from sim.realism.viz, the last physics substep before the frame (NaN for sensors and
+  Forces, rotors, sensors and power come from sim.result, the last physics step before the frame (NaN for sensors and
   power, zeros for rotors and forces, before the first substep).
   replay.json  manifest: format, scenario, key fields, N, duration_s (sim time), wall_s (compute time from process
-               start, or from the previous replay's end under sim: both), modules (cage rods, rotors, max_rpm, prop radius, scale, weight,
+               start, or from the previous replay's end when several engines fly), modules (cage rods, rotors, max_rpm, prop radius, scale, weight,
                colour, mission), welds, missions, layers ({name: label, blocks, units, note}, recorded ones only),
-               layers_skipped ({name: why}), frame layout, smoke and flow settings, phase segments and events
+               layers_skipped ({name: why}), frame layout, smoke and flow settings, phase segments (why: what ended each) and events
                (SNAP, FAILURE, NO SNAP, weld BREAK) and metric series at the frame rate (below).
 
 Flow extents are fixed at the first frame: width = clip(4 r + 0.6, 1, 4) m (r: largest module distance from
 the centroid + arm), z0 = 0, z1 = max(centroid z, highest planned target z) + 0.3 m. One velocity_at call per
-slice per frame, from the same air model as the smoke (viz/smoke.flow: Aero.velocity_at, side-effect free, or the
+slice per frame, from the same air model as the smoke (viz/smoke.flow: sim.velocity_at, side-effect free, or the
 stand-alone JetField).
 
 Series (one value per frame): t (s); per mission (or all modules) the true CoM height z_m and its target,
@@ -65,18 +65,18 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import modular_uav
-
+from modular_uav.config.fields import BY_NAME
+from modular_uav.viz import packed
+from modular_uav.viz.gallery import what_flew
 from modular_uav.viz.smoke import Smoke, air_state, choose_flow, flow, speed_scale
 
 FORMAT = "modular_uav.replay/2"
-KEY_GROUPS = ("run", "physics", "realism", "plume", "logging")
 LABELS = dict(core="Time, true pose, setpoints", estimate="Onboard estimate", rotors="Rotors",
               forces="Forces on each module", smoke="Wake smoke", flow="Air-flow slices", welds="Weld strain",
               sensors="IMU output", power="Battery")
 FLOW_NX, FLOW_NZ, FLOW_NG = 64, 48, 64       # flow grid cells: plane x, plane z, ground side
 FLOW_GROUND_Z = 0.02                         # m, height of the ground slice
 FLOW_EVERY = 1                               # frames per flow evaluation (repeated in between)
-RPM_PER_RAD_S = 60 / (2 * np.pi)
 
 
 def _r(x, nd=5):
@@ -89,7 +89,7 @@ class Replay:
     def __init__(self, cfg, n, freq, missions=(), layers=None):
         """layers: the requested layer names (default: recorded_layers(cfg))."""
         if layers is None:
-            from modular_uav.config.loader import recorded_layers
+            from modular_uav.config.resolve import recorded_layers
             layers = recorded_layers(cfg)
         self.cfg, self.n, self.freq = cfg, n, freq
         self.want = [x for x in layers]
@@ -115,37 +115,24 @@ class Replay:
             self._start(sim, targets)
         n, want = self.n, self.want
         rpm = np.asarray(rpm, float).reshape(n, -1)
-        air = air_state(sim, rpm)
+        air, last = air_state(sim), sim.result
         P, _, R, _ = sim.true_states()
-        viz = (self.realism.viz or {}) if self.realism is not None else {}
 
-        def get(key, shape, fill=0.0):
-            return np.asarray(viz[key], float) if key in viz else np.full(shape, fill)
+        def known(value, shape, fill=np.nan):                 # sensors and power are unknown before the first step
+            return np.full(shape, fill) if value is None else value
 
         v = dict(t=[t], pose=np.hstack([P, Rotation.from_matrix(R).as_quat()]), target=targets)
         Pe = None
         if self.cfg.sensing == "onboard":
-            E = [sim.realism.estimate(i) for i in range(n)]
-            Pe = np.array([e[0] for e in E])
+            Pe, _, believed, _ = sim.states()
             if "estimate" in want:
-                v["est"] = np.hstack([Pe, Rotation.from_matrix(np.array([e[2] for e in E])).as_quat()])
-        if self.realism is not None:
-            rotor_force = get("rotor_total", (n, 4, 3))
-            total = get("wrench", (n, 6))[:, :3]
-            if sim.advanced is not None:
-                total = total + sim.advanced.wrench[:, :3]
-            omega, cmd = get("omega", (n, 4)) * RPM_PER_RAD_S / 1000, get("cmd_rpm", (n, 4)) / 1000
-        else:
-            rotor_force = air["thrust"][..., None] * air["axes"]
-            total = rotor_force.sum(axis=1) + air["aero"]
-            cmd = rpm / 1000
-            omega = np.minimum(rpm, np.array([sim.drone(i).MAX_RPM for i in range(n)])[:, None]) / 1000
+                v["est"] = np.hstack([Pe, Rotation.from_matrix(believed).as_quat()])
         if "rotors" in want:
-            v.update(thrust=air["thrust"], omega=omega, cmd=cmd, rotor_force=rotor_force)
+            v.update(thrust=last.thrust, omega=last.rpm / 1000, cmd=last.command / 1000, rotor_force=last.rotor_force)
         if "forces" in want:
-            v.update(aero=air["aero"], total=total)
+            v.update(aero=air["aero"], total=last.wrench[:, :3])
             if self.bushing:
-                v["bushing"] = get("bushing", (n, 6))[:, :3]
+                v["bushing"] = known(last.welds, (n, 6), 0.0)[:, :3]
         field = None
         if "smoke" in want:
             if self.smoke_mode == "pending" and air["thrust"].sum() > 0:
@@ -160,9 +147,9 @@ class Replay:
         if "welds" in want:
             v["weld"] = self._weld_strain(P, R)
         if "sensors" in want:
-            v.update(gyro=get("gyro", (n, 3), np.nan), acc=get("acc", (n, 3), np.nan))
+            v.update(gyro=known(last.gyro, (n, 3)), acc=known(last.acc, (n, 3)))
         if "power" in want:
-            v.update(vbat=get("v_bat", n, np.nan), current=get("current", n, np.nan))
+            v.update(vbat=known(last.battery, n), current=known(last.current, n))
         frame = np.concatenate([np.asarray(v[name], float).ravel() for name, _ in self.blocks]).astype("<f4")
         assert frame.size == self.frame_floats
         self.file.write(frame.tobytes())
@@ -172,7 +159,6 @@ class Replay:
     def _start(self, sim, targets):
         self.dir.mkdir(parents=True, exist_ok=True)
         cfg = self.cfg
-        self.realism = getattr(sim, "realism", None)
         ds = [sim.drone(i) for i in range(self.n)]
         mission_of = np.zeros(self.n, int)
         for n, m in enumerate(self.missions):
@@ -192,7 +178,8 @@ class Replay:
                 max_rpm=float(d.MAX_RPM), prop_radius=float(d.PROP_RADIUS), arm=float(d.L), rod_radius=float(t.rod_radius),
                 rods=np.round(np.asarray(t.rods, float).reshape(-1, 2, 3), 6).tolist(),
                 color=[float(c) for c in t.color], mission=int(mission_of[i])))
-        self.groups = ([dict(name=m.name or "assembly", ids=list(range(m.first, m.first + m.N))) for m in self.missions]
+        self.groups = ([dict(name=m.name or "assembly", title=what_flew(vars(m.cfg), m.N), ids=list(range(m.first, m.first + m.N)),
+                             failing=[] if m.mask is None else [int(m.first + i) for i in np.flatnonzero(m.mask)]) for m in self.missions]
                        or [dict(name="module" if self.n == 1 else "all modules", ids=list(range(self.n)))])
         self.smoke_n = int(cfg.smoke_max)
         self.speed_max = speed_scale(dict(weight=self.mass * ds[0].G, thrust=np.zeros((self.n, len(ds[0].ROTORS))),
@@ -211,7 +198,7 @@ class Replay:
                 self.skipped[name] = why
                 self.want.remove(name)
                 print(f"replay: layer {name} skipped: {why}")
-        self.bushing = cfg.structure == "compliant" and bool(self.welds)
+        self.bushing = cfg.structure in ("compliant", "elastic") and bool(self.welds)
         if "forces" in self.want and not self.bushing:
             self.notes["forces"] = f"no bushing block: structure: {cfg.structure}" if self.welds else "no welds in this run"
         if "smoke" in self.want:
@@ -255,12 +242,13 @@ class Replay:
         c = P.mean(axis=0)
         arm = max(sim.drone(i).L for i in range(self.n))
         r = float(np.linalg.norm(P - c, axis=1).max()) + arm
-        width = float(np.clip(4 * r + 0.6, 1.0, 4.0))
+        width = float(np.clip(4 * r + 0.6, 1.0, 4.0 * max(arm / BY_NAME["drone_arm"].default, 1)))
         top = [float(targets[:, 2].max())]
-        for m in self.missions:                              # the heights the missions will fly to
-            top += [float(getattr(m, "cz0", m.cfg.meet_z)), float(m.cfg.meet_z)]
-            if getattr(m, "mask", None) is not None:
-                top.append(float(m.cfg.fail_z))
+        for m in self.missions:                              # the heights the missions will fly to, up to the highest module
+            high = float(m.p[:, 2].max())
+            top += [float(m.stage_z + m.stage_scale * high), float(m.cfg.meet_z) + high]
+            if m.mask is not None:
+                top.append(float(m.cfg.fail_z) + high)
         z1 = max(float(c[2]), *top) + 0.3
         self.flow = dict(nx=FLOW_NX, nz=FLOW_NZ, ng=FLOW_NG, width_m=_r(width, 4), z0_m=0.0, z1_m=_r(z1, 4),
                          ground_z_m=FLOW_GROUND_Z, speed_max=self.speed_max, mode=self.flow_mode, every=FLOW_EVERY)
@@ -342,7 +330,7 @@ class Replay:
             seg = self.current.get(n)
             if seg is None or seg["phase"] != ph:
                 if seg is not None:
-                    seg["t1"] = _r(t, 4)
+                    seg |= dict(t1=_r(t, 4), why=m.ended)
                     self.phases.append(seg)
                     label = {("APPROACH", "HOVER"): "SNAP"}.get((seg["phase"], ph), ph if ph == "FAILURE" else None)
                     if label:
@@ -351,10 +339,9 @@ class Replay:
             if m.done and ph == "APPROACH" and n not in self.no_snap:
                 self.no_snap.add(n)
                 self.events.append(dict(t=_r(t, 4), label="NO SNAP", mission=n))
-        broken = getattr(getattr(getattr(sim, "realism", None), "bushing", None), "broken", [])
-        for i, j, tb in broken[self.breaks:]:
+        for i, j, tb in sim.broken[self.breaks:]:
             self.events.append(dict(t=_r(tb, 4), label=f"BREAK {i}-{j}", mission=None))
-        self.breaks = len(broken)
+        self.breaks = len(sim.broken)
 
     # ------------------------------------------------------------------ manifest
     def finish(self):
@@ -362,13 +349,14 @@ class Replay:
             return
         self.file.close()
         wall = time.perf_counter() - modular_uav.CLOCK[0]                # this run's compute, set-up included
-        modular_uav.CLOCK[0] = time.perf_counter()                         # sim: both: the next run starts now
-        for seg in self.current.values():
-            seg["t1"] = _r(self.t, 4)
+        modular_uav.CLOCK[0] = time.perf_counter()                         # with several engines the next run starts now
+        for n, seg in self.current.items():
+            seg |= dict(t1=_r(self.t, 4), why=self.missions[n].ended if self.missions[n].done else None)
             self.phases.append(seg)
         from modular_uav.config.fields import FIELDS
         cfg = self.cfg
-        fields = {f.name: getattr(cfg, f.name) for f in FIELDS if f.group in KEY_GROUPS}
+        # what the whole simulation shares; the missions of a world differ in the rest (their geometry is recorded as such)
+        fields = {f.name: getattr(cfg, f.name) for f in FIELDS if not f.per_mission and not f.name.startswith("include")}
         fields = {k: v for k, v in fields.items() if isinstance(v, (str, int, float, bool, type(None), list))}
         offset, blocks = 0, []
         for name, shape in self.blocks:
@@ -388,7 +376,7 @@ class Replay:
             duration_s=_r(self.t, 4), wall_s=_r(wall, 3), modules=self.modules,
             welds=[dict(i=int(i), j=int(j), offset=np.round(np.asarray(o, float), 6).tolist(),
                         quat=np.round(np.asarray(q, float), 6).tolist()) for i, j, o, q in self.welds],
-            missions=[dict(name=g["name"], ids=g["ids"]) for g in self.groups],
+            missions=self.groups,
             layers=layers, layers_skipped=self.skipped,
             frame=dict(dtype="<f4", floats=offset, blocks=blocks),
             smoke=dict(on=self.smoke is not None, flow=self.smoke_mode, life_s=cfg.smoke_life, note=self.note,
@@ -409,30 +397,31 @@ class Replay:
               f"{manifest['rate_hz']:g} Hz, {mb:.1f} MB); view it: python simulate.py --task replay --replay_dir {self.dir}")
 
 
-NOT_SCENARIO = {"output_folder", "summary_json", "gui", "simulate_dir"}      # where and how a run went, not what it is
+NOT_SCENARIO = {"output_folder", "summary_json", "gui", "simulate_dir", "experiment"}      # where and how a run went, not what it is; the settings of
+#                                                                                      an experiment are written out, or it would win over a flag
 
 
 def write_scenario(cfg, folder):
-    """scenario.yaml next to the recording: every non-default field the run resolved to, so "Open in Simulate" is
-    exact. A Simulate-page run already has its own (the text the user submitted); that one is kept. Any other copy is
+    """scenario.yaml next to the recording: every non-default field the run resolved to, so that opening it on the Fly page is
+    exact. A run of the Fly page already has its own (the text the user submitted); that one is kept. Any other copy is
     rewritten, so a reused output folder never keeps the scenario of an earlier run."""
     path = Path(folder) / "scenario.yaml"
     if cfg.scenario and Path(cfg.scenario).resolve() == path.resolve():
-        return                                         # the Simulate page's own text: keep it as submitted
+        return                                         # the Fly page's own text: keep it as submitted
     from modular_uav.config import scenario_text
     from modular_uav.config.fields import FIELDS
-    # only what the scenario file and the command line set: automatic settings (null, auto) were filled by
-    # config.loader.resolve and must stay automatic, so they re-tune when a model changes in the form
+    # only what the scenario file, the experiment and the command line set: automatic settings (null, auto) were filled by
+    # config.resolve and must stay automatic, so they re-tune when a model changes in the form
     given = getattr(cfg, "_source", {})
-    values = {f.name: getattr(cfg, f.name) if given.get(f.name, "default") != "default" else f.default for f in FIELDS
-              if f.name not in NOT_SCENARIO and not f.name.startswith("replay_")}
+    values = {f.name: getattr(cfg, f.name) for f in FIELDS
+              if given.get(f.name, "default") != "default" and f.name not in NOT_SCENARIO and not f.name.startswith("replay_")}
     src = f" from {cfg.scenario}" if cfg.scenario else ""
-    head = f"Recorded from run {Path(folder).resolve().name}{src}.\nThe fields its scenario file and command line set."
+    head = f"Recorded from run {Path(folder).resolve().name}{src}{f' with the experiment {cfg.experiment}' if cfg.experiment else ''}.\nThe fields that its files and command line set."
     path.write_text(scenario_text.write(values, head)["yaml"])
 
 
 def _title(cfg):
-    """scenarios/box/3x3.yaml -> box/3x3; a Simulate-page run (<simulate_dir>/<run>/scenario.yaml) -> <run>."""
+    """scenarios/box/3x3.yaml -> box/3x3; a run of the Fly page (<simulate_dir>/<run>/scenario.yaml) -> <run>."""
     if not cfg.scenario:
         return f"task {cfg.task}"
     path = Path(str(cfg.scenario))
@@ -445,6 +434,6 @@ def read(folder):
     """(manifest, {block name: array (frames, *shape)}) of a replay folder. The inverse of Replay (tests, tools)."""
     folder = Path(folder)
     man = json.loads((folder / "replay.json").read_text())
-    raw = np.fromfile(folder / "replay.bin", dtype=man["frame"]["dtype"]).reshape(-1, man["frame"]["floats"])
+    raw = np.array(packed.array(folder, man))
     return man, {name: raw[:, o:o + int(np.prod(shape))].reshape(len(raw), *shape)
                  for name, o, shape in man["frame"]["blocks"]}

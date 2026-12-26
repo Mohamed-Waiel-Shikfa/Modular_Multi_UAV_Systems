@@ -1,4 +1,4 @@
-# showcase/box3x3-decentralised: The 3 x 3 box grid flying the circle with decentralised control: each module tracks its own slot with its own PID.
+# showcase/box3x3-decentralised: The 3 × 3 box grid flying the circle with decentralised control: each module flies its share of the control on its own estimate, without messages.
 # Run: python simulate.py --scenario scenarios/showcase/box3x3-decentralised.yaml
 
 task: dock

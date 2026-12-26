@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #f6f7f7; color: #08090a; }
+    .dark, .dark body { background: #08090a; color: #f3f5f6; }
+    iframe, #cover { position: absolute; inset: 0; width: 100%; height: 100dvh; border: 0; background: inherit; }
+    /* a page that takes longer says so */
+    body[data-wait]::after { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: currentColor; transform-origin: 0; animation: wait 3s .4s cubic-bezier(.1, .7, .3, 1) both; }
+    @keyframes wait { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
+    @media (prefers-reduced-motion: reduce) { body[data-wait]::after { animation-timing-function: step-end; animation-duration: .01s; } }
+  </style>
+</head>
+<body>
+<div id="cover"></div>
+<script>
+// The window around the pages. The server gives it to every window that opens one of them (tasks/replay.py), and it shows the page in a frame.
+// The next page is drawn under the one on the screen and takes its place when it is whole, so nothing flashes, jumps or fills up piece by piece.
+// And a browser lets only a page sound that was clicked: the sound lives here (sound.js) and goes on from page to page.
+// The history is this window's own: a page asks for another one, or for a place in itself, with visit() (shared.js).
+let theme = new URLSearchParams(location.search).get("theme"); try { theme ??= localStorage.getItem("replay-theme"); } catch { /* storage off */ }
+document.documentElement.className = theme === "dark" ? "dark" : "";
+
+const LATE = 1500, LOST = 15000, scrolled = new Map();      // ms after which a page is shown as it is, with its own word on how far it is; and even without its styles
+let at = history.state ?? 0, page = document.getElementById("cover"), next = null, named = null;            // at: the entry of the history. page: on the screen, at first only a cover. next: under it, until it is whole
+function whole(frame) {
+  try {
+    const d = frame.contentDocument, state = d.querySelector("[data-state]")?.dataset.state;
+    if (d.URL === "about:blank" || !state) return d.URL !== "about:blank" && d.readyState === "complete";
+    return state !== "loading" && d.fonts.status !== "loading" && [...d.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight);
+  } catch { return true; }                                  // not a page of ours, such as a PDF
+}
+function dressed(frame) {                                   // bare text would jump when the styles come
+  try { const d = frame.contentDocument; return !!d.body && d.URL !== "about:blank" && [...d.querySelectorAll("link[rel=stylesheet]")].every((l) => l.sheet); } catch { return true; }
+}
+function show(url, y = null) {                              // y: how far down it was scrolled. Without it, the page goes where its address leads
+  next?.remove();
+  const frame = next = Object.assign(document.createElement("iframe"), { title: "Page", allow: "autoplay; fullscreen; clipboard-write", src: url }), since = performance.now();
+  const look = () => {
+    if (frame !== next) return;                             // somebody has gone on already
+    if (!whole(frame) && performance.now() - since < (dressed(frame) ? LATE : LOST)) return requestAnimationFrame(look);
+    if (y != null) try { frame.contentWindow.scrollTo(0, y); } catch { /* not ours */ }
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (frame === next) swap(); }));               // drawn by then
+  };
+  frame.onload = () => { if (frame === page) follow(); };   // it went somewhere by itself
+  document.body.prepend(frame); document.body.dataset.wait = ""; look();
+}
+function swap() { page.remove(); page = next; next = null; delete document.body.dataset.wait; follow(); page.focus(); }
+function follow() {                                         // the window has the name and the address of its page
+  named?.disconnect();
+  try {
+    const d = page.contentDocument, name = () => { document.title = d.title; }; name(); history.replaceState(at, "", d.URL);
+    named = new MutationObserver(name); named.observe(d.querySelector("title"), { childList: true });
+  } catch { /* not ours */ }
+}
+const here = (to) => { try { const l = page.contentWindow.location; return !next && l.pathname === to.pathname && l.search === to.search; } catch { return false; } };
+function jump(to, y) {                                      // to a place in the page that is there
+  const w = page.contentWindow; if (to.hash) w.location.replace(to.href); else { w.history.replaceState(null, "", to.href); w.dispatchEvent(new w.HashChangeEvent("hashchange")); }
+  if (y != null) w.scrollTo(0, y);
+}
+const leave = () => { try { scrolled.set(at, page.contentWindow.scrollY); } catch { /* not ours */ } };
+addEventListener("popstate", (e) => { leave(); at = e.state ?? 0; const to = new URL(location.href); here(to) ? jump(to, scrolled.get(at) ?? 0) : show(to.href, scrolled.get(at)); });
+self.replayShell = {
+  get page() { return page; },
+  visit(url) { leave(); const to = new URL(url), inside = to.hash && here(to); if (to.href !== location.href) history.pushState(++at, "", to.href); inside ? jump(to) : show(to.href); },
+};
+show(location.href);
+</script>
+</body>
+</html>

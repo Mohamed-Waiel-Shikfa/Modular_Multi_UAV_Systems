@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Modular Multi-UAV Systems: a simulator for in-flight assembly of caged drones"
+abstract: >-
+  A simulator in which small caged drones take off alone, dock to each other in the air and fly on as one vehicle.
+  It models the rotor jets between the modules, and the motors, battery, sensors, bending cages and connectors of a
+  Crazyflie 2.1, from published measurements where they exist. Every experiment can fly in MuJoCo, PyBullet and
+  Isaac Sim. It was written for a senior thesis in computer science at Carnegie Mellon University in Qatar.
+authors:
+  - family-names: Shikfa
+    given-names: Mohamed Waiel
+    affiliation: "Carnegie Mellon University in Qatar"
+version: 2.0.0
+date-released: 2026-12-26
+license: MIT
+url: "https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems"
+repository-code: "https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems"
+keywords:
+  - modular robots
+  - multi-UAV systems
+  - in-flight assembly
+  - docking
+  - downwash
+  - multirotor simulation
+  - Crazyflie

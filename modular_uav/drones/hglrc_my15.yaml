@@ -1,0 +1,116 @@
+# hglrc_my15.yaml: the HGLRC MY15, a camera drone of 4.4 kg with 15-inch propellers, built for long flights with a load.
+#
+# What it is: the ready-made drone with a battery of eight lithium-ion cells in a row and 20,000 mAh, the one HGLRC built it for.
+# How to use it: python simulate.py --scenario scenarios/box/pair.yaml --drone hglrc_my15
+# What is approximate: HGLRC publishes no test of its motor with this propeller. The table is Hobbywing's for a motor of nearly the same
+#   size and KV with the same propeller. The weight of the battery is worked out from one with six cells, and the places of all parts
+#   are estimates. So is its resistance, because its cells are not named.
+#   No hover time is published to compare with.
+
+name: HGLRC MY15
+kind: heavy
+firmware: {name: betaflight, source: "Data sheet. The flight controller is an HGLRC F405 8S V1
+    (https://rcdrone.top/products/hglrc-my15-4215-400kv-motor-2-5w-vtx-long-range-fpv-drone), which comes with Betaflight for the board HGLRCF405V2,
+    https://www.fpv24.com/en/hglrc/hglrc-f405-8s-v1-flight-controller-fc"}
+imu: {name: icm-42688-p, source: "Data sheet. On that flight controller, https://www.fpv24.com/en/hglrc/hglrc-f405-8s-v1-flight-controller-fc"}
+
+drone_mass:
+  value: 4.43
+  unit: kg
+  source: >-
+    Estimated. Ready to fly without payload: 2109 g without battery (https://www.studiosport.fr/drone-fpv-my15-4215-400kv-elrs-915mhz-bnf-hglrc-a34285.html)
+    and about 2320 g for the battery, which is an estimate (see the parts).
+drone_arm:
+  value: 0.3175
+  unit: m
+  source: >-
+    Data sheet. Half of the wheelbase of 635 mm, https://www.fpv24.com/en/hglrc/hglrc-my15-15-fpv-frame
+prop_radius:
+  value: 0.1905
+  unit: m
+  source: >-
+    Data sheet. Half of 15 inches, the HQProp MacroQuad 15 × 7 × 3,
+    https://www.studiosport.fr/drone-fpv-my15-4215-400kv-elrs-915mhz-bnf-hglrc-a34285.html
+rotor_max_thrust:
+  value: 38.7
+  unit: N
+  source: >-
+    Derived. The thrust at the 736 W that HGLRC allows its motor (https://www.fpv24.com/en/hglrc/hglrc-my-4215-400kv-brushless-fpv-motor-for-68s),
+    from the test table. The motor of the table could give 6.8 kg.
+battery_cells:
+  value: 8
+  unit: null
+  source: >-
+    Data sheet. 8S, https://www.studiosport.fr/drone-fpv-my15-4215-400kv-elrs-915mhz-bnf-hglrc-a34285.html
+battery_capacity_mah:
+  value: 20000.0
+  unit: mAh
+  source: >-
+    Data sheet. The battery that the drone is made for, sold without it,
+    https://www.studiosport.fr/drone-fpv-my15-4215-400kv-elrs-915mhz-bnf-hglrc-a34285.html
+battery_r0:
+  value: 0.02
+  unit: ohm
+  source: >-
+    Estimated. Two thirds of 0.03 ohm for the whole battery: eight times four cells side by side, 21 by 70 mm and 5000 mAh each. A strong one of
+    this size has 12.8 mohm (https://www.molicel.com/inr-21700-p50b/), and wires and plugs add a little. Weaker cells
+    have up to twice as much.
+battery_r1:
+  value: 0.01
+  unit: ohm
+  source: >-
+    Estimated. The other third, see battery_r0.
+battery_idle_current:
+  value: 0.2
+  unit: A
+  source: >-
+    Estimated. 6 W at 29.6 V. Video senders of 2.5 W like this one take between 1.4 and 10.3 W, whatever power they are set to
+    (https://www.rotorama.cz/cms/assets/docs/ee3a259b55ab32657906e222ba81497e/18140-0/totem-5.8g-2.5w-vtx-product-description.pdf).
+    Flight controller and receiver take about 1 W (https://aerocogito.github.io/h7-digital-docs/docs/hardware/power/).
+
+bench:
+  source: >-
+    Derived. The maker's test of a motor that is nearly the same: Hobbywing RTF 4214 380KV with the HQProp 15 × 7 × 3 at 32 V, https://www.hobbywing.com/en/uploads/file/20260323/dd94a7677a922327656724233275ea99.pdf.
+    The drone has the same propeller on a 4215 of 400 KV.
+  voltage: 32
+  columns: [throttle %, thrust g, current A, power W, speed RPM, torque N m]
+  rows:
+    - [33, 983, 3.1, 100.3, 3445, 0.21]
+    - [35, 1097, 3.6, 116, 3632, 0.23]
+    - [37, 1214, 4.2, 133.1, 3817, 0.26]
+    - [39, 1335, 4.7, 151.9, 4001, 0.28]
+    - [42, 1527, 5.7, 183.6, 4278, 0.32]
+    - [45, 1733, 6.9, 219.8, 4554, 0.37]
+    - [48, 1954, 8.2, 261.1, 4830, 0.42]
+    - [51, 2189, 9.6, 307.5, 5103, 0.47]
+    - [54, 2437, 11.2, 359.4, 5372, 0.52]
+    - [57, 2699, 13, 416.9, 5636, 0.58]
+    - [60, 2971, 15, 480.1, 5894, 0.64]
+    - [63, 3252, 17.1, 548.9, 6146, 0.7]
+    - [66, 3539, 19.5, 623.6, 6393, 0.76]
+    - [69, 3831, 22, 704, 6634, 0.82]
+    - [72, 4124, 24.7, 790, 6871, 0.89]
+    - [75, 4418, 27.5, 881.5, 7104, 0.95]
+    - [78, 4710, 30.6, 978.1, 7331, 1.02]
+    - [81, 4999, 33.7, 1079.4, 7553, 1.08]
+    - [84, 5284, 37, 1184.8, 7767, 1.14]
+    - [87, 5565, 40.4, 1293.9, 7972, 1.21]
+    - [90, 5843, 43.9, 1406.4, 8165, 1.27]
+    - [100, 6773, 56.4, 1806.3, 8690, 1.48]
+
+parts:     # g and mm; z = 0 is the middle of the arms
+  - {part: propeller, at: rotors, at_z_mm: 45, mass_g: 56, size_mm: [381, 38, 12], pitch_mm: 178,
+     source: "Data sheet. HQProp 15 × 7 × 3, https://www.getfpv.com/propellers/x-class-propellers/hqprop-15x7x3-3-blade-propeller-cw.html"}
+  - {part: motor, at: rotors, at_z_mm: 23, mass_g: 200, size_mm: [50, 50, 36.8], kv: 400,
+     source: "Data sheet. HGLRC MY 4215 400KV with its cable, https://www.fpv24.com/en/hglrc/hglrc-my-4215-400kv-brushless-fpv-motor-for-68s.
+      The size is that of Hobbywing's 4215, https://www.hobbywing.com/en/products/rtf-4215"}
+  - {part: arm, at: arms, mass_g: 110, size_mm: [270, 28, 10],
+     source: "Estimated. A share of the 784 g of the frame, whose arms are 10 mm thick, https://www.fpv24.com/en/hglrc/hglrc-my15-15-fpv-frame"}
+  - {part: body, at: [0, 0, 20], mass_g: 344, size_mm: [230, 70, 40],
+     source: "Derived. The rest of the 784 g of the frame, https://www.fpv24.com/en/hglrc/hglrc-my15-15-fpv-frame. Its size is an estimate."}
+  - {part: electronics, at: [0, 0, 20], mass_g: 301, size_mm: [120, 60, 30],
+     source: "Derived. What motors, propellers and frame leave of the 2109 g: flight controller, speed controllers, camera, video sender,
+      receiver and cables."}
+  - {part: battery, at: [0, 0, 75], mass_g: 2321, size_mm: [175, 90, 75],
+     source: "Estimated. A pack of six such cells in a row and 20,000 mAh weighs 1740 g (https://www.getfpv.com/batteries/lithium-ion-batteries/lumenier-nav-20000mah-6s-21700-lithium-ion-battery-xt60.html);
+      eight in a row weigh a third more. The size is an estimate too."}

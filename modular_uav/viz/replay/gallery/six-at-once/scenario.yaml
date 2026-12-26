@@ -1,0 +1,13 @@
+# Recorded from run six-at-once from scenarios/world/zoo.yaml.
+# The fields that its files and command line set.
+
+include:
+  - scenarios/box/3x3.yaml
+  - scenarios/tetra/4.yaml
+  - scenarios/triangle/face6.yaml
+  - scenarios/hex/7.yaml
+  - scenarios/dodeca/hexa6dof.yaml
+  - scenarios/tiling/rhombitri.yaml
+circle: true
+lap_t: 10.0
+realism: ideal
