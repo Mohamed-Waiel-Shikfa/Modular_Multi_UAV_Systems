@@ -794,13 +794,13 @@ export function render() {
   controls.target.copy(tg[0]); camera.position.copy(tg[0]).add(off); camera.lookAt(tg[0]); aimed.copy(tg[0]);
 }
 
-export function moduleAt(x, y, width, height) {         // px in the view -> {run, module} under it, or null
+export function moduleAt(x, y, width, height) {         // px in the view -> [run, module] under it, or null
   const n = S.views.length, w = width / n, i = clamp(Math.floor(x / w), 0, n - 1), [tg, off] = stand();
   camera.position.copy(tg[i]).add(off); camera.lookAt(tg[i]); camera.updateMatrixWorld();
   const ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2(((x - i * w) / w) * 2 - 1, -(y / height) * 2 + 1), camera);
   const hit = S.views[i].pickModule(ray.ray, S.t);
-  return hit >= 0 ? hit : null;
+  return hit >= 0 ? [i, hit] : null;
 }
 export const animating = () => !!camAnim || !!tour.from;
 export function aim() {                                  // the first look: at the structure, from where the camera stands

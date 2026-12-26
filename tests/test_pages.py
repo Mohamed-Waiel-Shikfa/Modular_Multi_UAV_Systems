@@ -190,6 +190,24 @@ def test_compare_two_runs(site):
     assert tab.js("[...document.querySelectorAll('#facts-list dt')].find((x) => x.textContent === 'seed').nextSibling.textContent") == "03"
 
 
+@pytest.mark.parametrize("by", [".go", "h3 a"])
+def test_click_the_run_to_compare_with(site, by):
+    """After "Compare" on the flight page or on a run, a click on another run opens both."""
+    tab, _ = site
+    tab.go("index.html?r=runs/hover-box/mujoco-ideal", FLIGHT)
+    tab.click('#facts-acts a[href^="gallery.html?pick"]')
+    tab.until(f"self.gallery && {GALLERY}")
+    find = "[...document.querySelectorAll('.run')].find((x) => x.run.id === 'runs/%s')"
+    assert tab.js(find % "box-pair/together" + ".inert")
+    tab.js(find % "hover-box/mujoco-ideal-seed3" + f".querySelector('{by}').click()")
+    tab.until(f"self.replay && {FLIGHT}")
+    assert tab.js("document.querySelectorAll('.strips .exposure').length") == 2
+    tab.go("gallery.html", GALLERY)                                           # and without one, a click opens the run alone
+    tab.js(find % "hover-box/mujoco-ideal-seed3" + ".querySelector('[data-act=pick]').click()")
+    tab.click('[data-act="unpick"]')
+    assert tab.js(find % "hover-box/mujoco-ideal" + ".querySelector('.go').getAttribute('href')") == "index.html?r=runs/hover-box/mujoco-ideal&play=1"
+
+
 def test_choose_what_to_show_and_measure(site):
     """Every view and measurement that a recording holds can be switched on and off, and the address keeps the choice."""
     tab, _ = site

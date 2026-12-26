@@ -3,6 +3,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/): a new first number means that commands, scenario files or results from before may no longer work.
 The planning stages, from payload to target structure, are not implemented yet. Until they are, names of settings and the Python API may also change in a minor release, and this file says so.
 
+## [2.1.0] - 2026-12-26
+
+### Added
+
+- The pages can be written as plain files for a website: `python -m modular_uav.viz.online FOLDER` (`docs/dev/viewer.md`). Everything but flying works there, with the flights that come with the simulator. Each release puts them on GitHub Pages.
+
+### Fixed
+
+- After "Compare", a click on another run in the gallery opens both side by side. It opened the other run alone.
+- With two runs side by side, each has its own list of modules to measure. There was one list, with the modules of one run.
+
 ## [2.0.0] - 2026-12-26
 
 The simulator runs on the physics engines directly: MuJoCo, PyBullet and now Isaac Sim. The two drone simulators it was built on are gone. Cages bend and have weight, every model runs as compiled code on a processor or an NVIDIA card, and the pages in the browser are new. Flights with `realism: full` differ from version 1.1.1; fly old results again.

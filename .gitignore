@@ -15,3 +15,6 @@ MUJOCO_LOG.TXT
 
 # experiments of your own (docs/scenarios.md)
 /my_experiments/
+
+# the pages as a website (modular_uav/viz/online.py)
+/build/

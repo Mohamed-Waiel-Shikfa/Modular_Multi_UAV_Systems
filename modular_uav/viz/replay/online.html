@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fly</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* On the website, this stands where the Fly page is (viz/online.py): a picture of it, and in front of it how to get it */
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main { position: relative; flex: 1; display: grid; place-items: center; padding: 2rem 1rem 4rem; overflow: clip; }
+    .behind { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: .55; }
+    :root[data-theme="light"] .behind.dark, :root[data-theme="dark"] .behind.light { display: none; }
+    .get { position: relative; width: min(100%, 39rem); padding: 2.25rem; border-color: var(--edge); border-radius: 1.25rem; box-shadow: 0 1px 2px var(--shade), 0 1.5rem 5rem var(--shade); }
+    .get h1 { font-size: 2.125rem; }
+    .get p { margin-top: .875rem; color: var(--ink-2); text-wrap: pretty; }
+    .get pre { margin-top: 1.25rem; padding: .875rem 1rem; border-radius: .625rem; background: var(--soft); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .get .acts { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.5rem; }
+    @media (max-width: 860px) { .top { flex-wrap: wrap; padding: .75rem 1rem; } .top nav { flex-wrap: wrap; gap: .25rem 1.25rem; } .get { padding: 1.5rem; } .get h1 { font-size: 1.75rem; } }
+  </style>
+</head>
+<body>
+  <header class="top" data-page="fly"></header>
+  <main id="online" data-state="loading">
+    <img class="behind light" src="fly-light.webp" alt=""><img class="behind dark" src="fly-dark.webp" alt="">
+    <section class="panel get">
+      <h1>This page needs the backend</h1>
+      <p>This website is only the frontend. To run a flight you also need the backend, so clone the repository and run the code on your own computer.</p>
+      <pre tabindex="0" aria-label="Commands" id="commands">git clone https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems modular-uav
+cd modular-uav
+conda create -n drones python=3.12 &amp;&amp; conda activate drones
+pip install -r requirements.txt
+python simulate.py --task replay</pre>
+      <p>Then open <code>http://127.0.0.1:8765/</code> and click Fly.</p>
+      <div class="acts"><a class="btn main" href="https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems" target="_blank" rel="noopener">Open on GitHub</a><button type="button" class="btn" id="copy">Copy commands</button></div>
+    </section>
+  </main>
+  <script type="module">
+    import { $, copy, initBar, initTheme } from "./shared.js";
+    initTheme(); initBar();
+    $("copy").addEventListener("click", (e) => copy($("commands").textContent, e.currentTarget));
+    $("online").dataset.state = "ready";
+  </script>
+</body>
+</html>

@@ -125,6 +125,11 @@ details .checks { padding: 0; list-style: none; display: grid; gap: .4375rem; fo
 .whose label { position: relative; border-radius: .5rem 0 0 .5rem; }
 .whose label span { overflow: hidden; text-overflow: ellipsis; }
 .whose select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }                /* the list opens over the words, which are shorter than its own */
+.whose.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.whose.two label { border-radius: .5rem 0 0; }
+.whose.two label + label { border-radius: 0 .5rem 0 0; border-left: 1px solid var(--line); }
+.whose.two button { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 .5rem .5rem; }
+.whose .run-key { width: .625rem; height: .625rem; margin-right: .4375rem; }
 .whose label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .whose button { border-left: 1px solid var(--line); border-radius: 0 .5rem .5rem 0; }
 .whose > :hover, .whose button[aria-expanded="true"] { background: var(--soft); }

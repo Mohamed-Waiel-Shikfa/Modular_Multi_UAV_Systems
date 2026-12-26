@@ -100,14 +100,14 @@ Some of these measurements also set the model, such as the delay of the motors a
 
 If you use this software, please cite this repository:
 
-> Shikfa, M. W. (2026). *Modular Multi-UAV Systems: a simulator for in-flight assembly of caged drones* (version 2.0.0) [Computer software]. https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems
+> Shikfa, M. W. (2026). *Modular Multi-UAV Systems: a simulator for in-flight assembly of caged drones* (version 2.1.0) [Computer software]. https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems
 
 ```bibtex
 @software{shikfa2026modular,
   author  = {Shikfa, Mohamed Waiel},
   title   = {Modular Multi-UAV Systems: a simulator for in-flight assembly of caged drones},
   year    = {2026},
-  version = {2.0.0},
+  version = {2.1.0},
   url     = {https://github.com/Mohamed-Waiel-Shikfa/Modular_Multi_UAV_Systems}
 }
 ```

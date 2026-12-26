@@ -3,6 +3,7 @@
 import "./dropdown.js";
 import { home, setVolume, sound, soundLevel, toggleSound } from "./sound.js";
 export const $ = (id) => document.getElementById(id);
+export const ONLINE = "online" in document.documentElement.dataset;          // on the website, where files answer instead of a server (viz/online.py)
 export const params = new URLSearchParams(location.search);
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const unit = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;       // how far the interface is scaled (theme.css)
@@ -29,8 +30,9 @@ export function toggleTheme() {
 export function replaceUrl() {
   const q = params.toString().replaceAll("%2C", ",").replaceAll("%2F", "/");
   history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
-  if (home !== window) home.history.replaceState(home.history.state, "", location.href);
+  if (home !== window) home.history.replaceState(home.history.state, "", address(location.href));
 }
+export const address = (url) => (home === window ? url : home.replayShell.address(url));          // of a page, for others: that of the window around it
 // Another page, or a place in this one: the window around the pages shows it when it is whole (shell.html). A link does the same
 export const visit = (url) => { const to = new URL(url, location.href).href; home === window ? location.assign(to) : home.replayShell.visit(to); };
 document.addEventListener("click", (e) => {
@@ -127,7 +129,15 @@ export async function api(path, body) {
 // The pictures in sight belong to the first picture of a page. But nobody waits longer than `ms` for them
 export const inSight = (els) => [...els].filter((el) => el.getBoundingClientRect().top < innerHeight);
 export const inTime = (jobs, ms = 600) => Promise.race([Promise.allSettled(jobs), new Promise((r) => { setTimeout(r, ms); })]);
-export const runInfo = (id) => api(`run-scenario?id=${encodeURIComponent(id)}`);
+export async function get(url, kind = "json") { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r[kind](); }
+export const runInfo = (id) => (ONLINE ? get(`g/${id}/info.json`) : api(`run-scenario?id=${encodeURIComponent(id)}`));
+// The numbers of a recording on the website, which has them compressed. seen: told how many bytes have come, of how many
+export async function unpacked(url, seen = () => {}) {
+  const r = await fetch(`${url}.gz`); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  const total = +r.headers.get("Content-Length") || 0; let got = 0;
+  const counted = new TransformStream({ transform(part, on) { got += part.length; seen(got, total); on.enqueue(part); } });
+  return new Response(r.body.pipeThrough(counted).pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
 
 // A question in the look of the page, or without `yes` a message. -> whether the answer was yes. Esc, a click beside it and the button in focus say no
 export function ask(title, text, yes = "") {
@@ -185,7 +195,7 @@ export async function openRepeat(id, extra = {}, known = null) {
     <section><h3>Settings</h3><p>Everything that differs from the defaults.</p>
       <pre tabindex="0" aria-label="Settings file">${esc(info.yaml.trim())}</pre>
       <div class="acts"><button type="button" class="btn" data-act="settings">Copy settings</button>${info.needs_file ? "" : '<button type="button" class="btn" data-act="save">Save settings</button>'}</div></section>
-    ${extra.link ? `<section><h3>Share this view</h3><p>The link opens this moment, camera and layers for anyone who can reach this server. The picture works everywhere.</p>
+    ${extra.link ? `<section><h3>Share this view</h3><p>The link opens this moment, camera and layers for anyone${ONLINE ? "" : " who can reach this server"}. The picture works everywhere.</p>
       <div class="acts"><button type="button" class="btn" data-act="link">Copy link</button><button type="button" class="btn" data-act="picture">Save picture</button></div></section>` : ""}
     ${info.deletable && extra.deleted ? '<section><button type="button" class="btn danger" data-act="delete">Delete run</button></section>' : ""}`;
   document.body.append(d);

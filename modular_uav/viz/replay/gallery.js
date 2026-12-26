@@ -16,12 +16,20 @@ const isKind = (r, kind) => kind === "all" || kind === (r.many ? "many" : { pass
 const when = (r, how) => new Date(r.mtime * 1000).toLocaleString(undefined, how);
 const day = (r) => when(r, { weekday: "long", day: "numeric", month: "long" }), hour = (r) => when(r, { hour: "2-digit", minute: "2-digit" });
 const compareUrl = (ids) => `index.html?${ids.map((id) => `r=${inUrl(id)}`).join("&")}&play=1`;
+// With one run chosen to compare, any other one opens beside it
+const second = (r) => G.picked.length === 1 && G.picked[0] !== r.id && !r.many;
+const opens = (r, more = "") => (second(r) ? compareUrl([G.picked[0], r.id]) + more : openUrl(r, more));
+function lead(li) {
+  const r = li.run, go = li.querySelector(".go"), says = second(r) ? "Compare with" : "Watch";
+  for (const a of li.querySelectorAll(".go, h3 a")) a.href = opens(r);
+  go.title = says; go.setAttribute("aria-label", `${says} ${r.label}`); li.inert = G.picked.length === 1 && !!r.many;             // many flights at once have no place beside another run
+}
 
 const near = new IntersectionObserver((seen) => { for (const e of seen) if (e.isIntersecting) { near.unobserve(e.target); draw(e.target); } }, { rootMargin: "300px" });
 async function draw(li) {
   const r = li.run, el = li.querySelector(".exposure");
   try {
-    mount(el, await flight(r.id), { fill: 0.84, base: 0.1, gap: 0.9, line: 0.5 }).follow((t) => visit(openUrl(r, `&t=${t.toFixed(1)}`)));
+    mount(el, await flight(r.id), { fill: 0.84, base: 0.1, gap: 0.9, line: 0.5 }).follow((t) => visit(opens(r, `&t=${t.toFixed(1)}`)));
   } catch { el.textContent = ""; }                          // a recording without poses still has its row
 }
 function row(r) {
@@ -34,7 +42,7 @@ function row(r) {
     <div class="exposure" aria-hidden="true"></div>
     <div class="how"><span class="end" data-r="${r.many ? "" : resultOf(r.passed)}">${esc(r.end)}</span><small>${r.many ? "up to " : ""}${r.duration_s < 1 ? "under a second" : `${Math.round(r.duration_s)} s`}, flown at ${hour(r)}</small>${old}
       <div class="acts">${r.many ? "" : '<button type="button" class="btn quiet" data-act="pick" aria-pressed="false">Compare</button><button type="button" class="btn quiet" data-act="repeat">Repeat</button>'}${r.shipped ? "" : `<button type="button" class="btn quiet" data-act="delete" aria-label="Delete ${esc(r.label)}">Delete</button>`}</div></div>`;
-  near.observe(li);
+  lead(li); near.observe(li);
   return li;
 }
 
@@ -69,12 +77,12 @@ function pick(r) {
   for (const [id, li] of rows) {
     const on = G.picked.includes(id);
     li.dataset.picked = on;
-    li.querySelector('[data-act="pick"]')?.setAttribute("aria-pressed", on);
+    li.querySelector('[data-act="pick"]')?.setAttribute("aria-pressed", on); lead(li);
   }
   $("tray").hidden = !G.picked.length;
   $("tray").innerHTML = G.picked.length === 2
     ? `<span>${G.picked.map((id) => esc(byId(id).what)).join(" and ")}</span><a class="btn" href="${compareUrl(G.picked)}">Compare them</a>`
-    : '<span>Choose a second run to compare</span><button type="button" class="btn quiet" data-act="unpick">Cancel</button>';
+    : '<span>Click the run to compare it with</span><button type="button" class="btn quiet" data-act="unpick">Cancel</button>';
 }
 function gone(r) {
   sound("close");

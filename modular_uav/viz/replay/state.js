@@ -5,7 +5,7 @@ import { params, PHYSICS, simName } from "./shared.js";
 export const VIDEO = params.get("video") === "1", REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const S = {
   runs: [], views: [], tracks: [], t: 0, T: 0, playing: false, speed: 1, back: 1, frame: 1, cam: params.get("cam") || "follow",
-  on: new Set(), plots: [], who: "", stats: ["auto"], dirty: true, vmax: 1,
+  on: new Set(), plots: [], who: [], stats: ["auto"], dirty: true, vmax: 1,
 };
 export const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 export const clamp = (x, a, b) => Math.min(Math.max(x, a), b);

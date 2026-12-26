@@ -243,4 +243,4 @@ def test_the_version_is_the_same_everywhere():
     assert f"\nversion: {__version__}\n" in cff and f"(version {__version__})" in readme and f"version = {{{__version__}}}" in readme
     title = re.search(r'^title: "(.*)"$', cff, re.M)[1]
     assert readme.count(title) == 2
-    assert re.search(r"^## \[(.+?)\]", text(ROOT / "CHANGELOG.md"), re.M)[1] == __version__
+    assert re.search(r"^## \[(\d.+?)\]", text(ROOT / "CHANGELOG.md"), re.M)[1] == __version__

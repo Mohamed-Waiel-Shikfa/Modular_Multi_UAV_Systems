@@ -1,7 +1,7 @@
 // The Settings page: every setting with what it does, its default, where the value comes from and the equations it enters. It is the
 // list of the form on the Fly page (GET api/fields, from config/fields.py), so nothing is written down twice.
 import { lookUp } from "./lookup.js";
-import { $, api, esc, initBar, initTheme, params, plural, replaceUrl } from "./shared.js";
+import { $, api, esc, get, initBar, initTheme, ONLINE, params, plural, replaceUrl } from "./shared.js";
 import { helpHtml, linked, noteHtml, tex, UNIT } from "./settings.js";
 
 const LEVELS = { all: "All", essential: "Essential", advanced: "Advanced", expert: "For experts" }, KIND = { int: ["whole number", "list of whole numbers"], float: ["number", "list of numbers"], str: ["text", "list of words"] };
@@ -35,7 +35,7 @@ function draw({ fields, ui }) {
 // The numbers of another drone, and the sizes that follow from its size, take the place of the defaults, each with where it is from
 const written = (v) => (Array.isArray(v) ? v.join(", ") : String(v)), DEFAULT = "crazyflie";
 async function numbersOf(key) {
-  const r = key === DEFAULT ? null : await api(`drone?name=${encodeURIComponent(key)}`);
+  const r = key === DEFAULT ? null : await (ONLINE ? get(`api/drone/${key}.json`) : api(`drone?name=${encodeURIComponent(key)}`));
   for (const { f, el } of G.settings) {
     if (!f.drone && !f.grows) continue;
     const v = r && (r.values.find((x) => x.name === f.name) ?? { value: r.around[f.name], source: "Derived. The default for the Crazyflie 2.x, which grows with the drone." }), [whose, value] = el.querySelectorAll("header p > span, header p > b"), details = el.querySelector(".details");

@@ -2,7 +2,7 @@
 // (scene.js) and the measurements as tracks on one time axis (measures.js, tracks.js). Two runs: side by side, one camera, one
 // clock. The address holds the view, so a link repeats it (docs/dev/viewer.md).
 import * as THREE from "three";
-import { $, cap, esc, initBar, initTheme, markHtml, openRepeat, params, PAUSE, phaseName, PHYSICS, PLAY, plural, replaceUrl, resultOf, runInfo, simName, unit, visit } from "./shared.js";
+import { $, address, cap, esc, initBar, initTheme, markHtml, ONLINE, openRepeat, params, PAUSE, phaseName, PHYSICS, PLAY, plural, replaceUrl, resultOf, runInfo, simName, unit, unpacked, visit } from "./shared.js";
 import { base, clamp, css, differing, REDUCED, runLabels, S, sizeOf, value, VIDEO } from "./state.js";
 import { airTicks, animating, aim, camera, controls, DEFAULT_ON, GHOST_GAIN, initRenderer, INPLANE_GAIN, LABELS, moduleAt, moveView, offered, PRESETS, rampTexture, readTheme, render, renderer, resize, runHas, RunView, setCam, setHand, VIEW_OF, VIEWS, zoom } from "./scene.js";
 import { choices, COLOUR, DEFAULT_PLOTS, FAMILIES, idsOf, ORDER, PANELS, STATS } from "./measures.js";
@@ -20,6 +20,7 @@ function showProgress() {
   $("status").textContent = tot ? `Loading the flight, ${mb(got)} of ${mb(tot)} MB` : "Loading the flight";
 }
 async function fetchFloats(url, i) {             // the .bin once, streamed into one buffer; a view on it, never copied again
+  if (ONLINE) return new Float32Array(await unpacked(url, (got, total) => { progress.got[i] = got; progress.total[i] = total; showProgress(); }));
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   const total = +r.headers.get("Content-Length") || 0;
@@ -45,7 +46,7 @@ function synthLayers(blocks) {                   // recordings of format 1 have 
 }
 async function loadRuns() {
   const r = params.getAll("r");
-  let list = await get("runs.json" + (r.length ? "?" + r.map((x) => `r=${encodeURIComponent(x)}`).join("&") : ""), "json");
+  let list = ONLINE ? r.map((id) => ({ id, url: `g/${id}/` })) : await get("runs.json" + (r.length ? "?" + r.map((x) => `r=${encodeURIComponent(x)}`).join("&") : ""), "json");
   if (params.has("run")) list = list.filter((_, i) => params.getAll("run").includes(String(i)));   // ?run=1: one of the served runs
   if (!list.length && !r.length) { location.replace("gallery.html"); return new Promise(() => {}); }  // no flight named: choose one
   if (!list.length) throw new Error(`there is no run named ${r.join(" or ")}`);
@@ -106,18 +107,23 @@ function initLayers() {
   const can = Object.keys(PANELS).filter((k) => PANELS[k].avail());
   S.plots = [...new Set(params.has("plots") ? params.get("plots").split(",") : DEFAULT_PLOTS)].filter((k) => can.includes(k));
   for (const k of on) if (VIEW_OF[k]?.plots) for (const p of VIEW_OF[k].plots) if (can.includes(p) && !S.plots.includes(p)) S.plots.push(p);
-  S.who = params.get("focus") ?? "";
+  const who = params.getAll("focus"); setIds(S.runs.map((_, i) => who[i] ?? (who.length === 1 ? who[0] : "")));            // one for all, or one for each
   S.stats = (params.get("stats") ?? "").split(",").filter((k) => STATS[k]); if (!S.stats.length) S.stats = ["auto"];
 }
 // Which modules are measured, and how they are summed up: under Measure, next to the numbers that it changes. The picture marks them
 const PICKS = [["One number", ["auto", "whole", "mean", "median", "mode", "max", "min", "std", "rms", "sum"]], ["All of them", ["half", "range", "each"]]];
+const WHO = [["focus", "who-now"], ["focus-b", "who-now-b"]];        // each of two runs has a list of its own
 function buildWho() {
-  const lists = choices(S.runs), known = lists.flatMap(([, l]) => l.map(([k]) => k)), several = S.runs.some((r) => r.n > 1), open = document.activeElement?.dataset?.stat;
-  if (!known.includes(S.who)) lists[0][1].push([S.who, `Modules ${S.who.replaceAll(",", ", ")}`]);
-  $("focus").innerHTML = lists.map(([name, list]) => { const o = list.map(([k, words]) => `<option value="${k}">${esc(words)}</option>`).join(""); return name ? `<optgroup label="${name}">${o}</optgroup>` : o; }).join("");
-  $("focus").value = S.who; $("focus").disabled = !several;
-  const chosen = S.who.split(",").length;
-  $("who-now").textContent = !several ? "The module" : !S.who ? "All modules" : chosen > 2 ? `${chosen} modules` : $("focus").selectedOptions[0].textContent.replace(/^The /, "").replace("keep working", "work");
+  const open = document.activeElement?.dataset?.stat, two = S.runs.length > 1, names = runLabels(S.runs);
+  $("focus").closest(".whose").classList.toggle("two", two);
+  S.runs.slice(0, 2).forEach((r, i) => {
+    const [list, now] = WHO[i].map($), who = S.who[i], lists = choices(r);
+    if (!lists.some(([, l]) => l.some(([k]) => k === who))) lists[0][1].push([who, `Modules ${who.replaceAll(",", ", ")}`]);
+    list.innerHTML = lists.map(([name, l]) => { const o = l.map(([k, words]) => `<option value="${k}">${esc(words)}</option>`).join(""); return name ? `<optgroup label="${name}">${o}</optgroup>` : o; }).join("");
+    list.value = who; list.disabled = r.n === 1; list.closest("label").hidden = false; if (two) list.setAttribute("aria-label", `Which modules of ${names[i]} are measured`);
+    const chosen = who.split(",").length, words = r.n === 1 ? "The module" : !who ? "All modules" : chosen > 2 ? `${chosen} modules` : list.selectedOptions[0].textContent.replace(/^The /, "").replace("keep working", "work");
+    now.innerHTML = (two ? `<i class="run-key" style="background:var(${i ? "--run-b" : "--run-a"})"></i>` : "") + esc(!two ? words : !who ? `All ${r.n}` : /^\d+$/.test(who) ? `No. ${who}` : words);
+  });
   const [first, ...more] = S.stats.map((k) => STATS[k][0]);
   $("stats-btn").innerHTML = `<span>${first}${more.length ? ` + ${more.length}` : ""}</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg>`;
   $("stats-btn").setAttribute("aria-label", `Summed up as ${S.stats.map((k) => STATS[k][0].toLowerCase()).join(", ")}`);
@@ -126,17 +132,18 @@ function buildWho() {
   if (open) $("stats-menu").querySelector(`[data-stat="${open}"]`).focus({ preventScroll: true });
 }
 const explain = (k) => { $("stats-about").innerHTML = `<b>${STATS[k][0]}.</b> ${STATS[k][1]}`; };
+function setIds(who) { S.who = S.runs.map((r, i) => (who[i] && (idsOf(r, who[i]).length < r.n || r.n === 1) ? who[i] : "")); }
 function setWho(who, stats = S.stats) {
-  S.who = who && S.runs.some((r) => idsOf(r, who).length < r.n || r.n === 1) ? who : ""; S.stats = stats.length ? stats : ["auto"];
+  setIds(who); S.stats = stats.length ? stats : ["auto"];
   mark(); buildWho(); for (const t of S.tracks) t.draw();
   writeUrl(); S.dirty = true;
 }
-function mark() { for (const v of S.views) { v.marked = S.who ? new Set(idsOf(v.run)) : null; v.lastCol = []; } }
-function pick(i, more) {                           // a click on module i, or on nothing (null); more: with Shift
-  const now = /^[\d,]+$/.test(S.who) ? S.who.split(",").map(Number) : [], here = now.includes(i);
-  if (i == null && more) return;
-  setWho((i == null || (!more && here && now.length === 1) ? [] : !more ? [i] : here ? now.filter((x) => x !== i) : [...now, i].sort((a, b) => a - b)).join(","));
-  sound(S.who ? "on" : "off");
+function mark() { for (const v of S.views) { v.marked = S.who[v.run.index] ? new Set(idsOf(v.run)) : null; v.lastCol = []; } }
+function pick(hit, more) {                         // a click on [run, module], or on nothing (null); more: with Shift
+  if (!hit) { if (!more) { setWho([]); sound("off"); } return; }
+  const [run, i] = hit, now = /^[\d,]+$/.test(S.who[run]) ? S.who[run].split(",").map(Number) : [], here = now.includes(i);
+  const then = !more && here && now.length === 1 ? [] : !more ? [i] : here ? now.filter((x) => x !== i) : [...now, i].sort((a, b) => a - b);
+  setWho(S.who.map((w, k) => (k === run ? then.join(",") : w))); sound(S.who[run] ? "on" : "off");
 }
 function setView(key, state) {
   const v = VIEW_OF[key];
@@ -167,7 +174,7 @@ function writeUrl() {
   if (VIDEO) return;
   params.set("layers", [...S.on, ...Object.keys(VIEW_OF).filter((k) => VIEW_OF[k].plots && viewOn(VIEW_OF[k]))].join(",") || "none");
   params.set("plots", S.plots.join(","));
-  S.who ? params.set("focus", S.who) : params.delete("focus");
+  params.delete("focus"); if (S.who.some(Boolean)) for (const who of S.who) params.append("focus", who);
   S.stats[0] === "auto" ? params.delete("stats") : params.set("stats", S.stats.join(","));
   replaceUrl();
 }
@@ -289,7 +296,7 @@ function viewLink() {                              // the address of exactly thi
   writeUrl();
   const q = new URLSearchParams(params);
   q.set("t", S.t.toFixed(2)); q.set("cam", S.cam); q.delete("play");
-  return `${location.origin}${location.pathname}?${q.toString().replaceAll("%2C", ",").replaceAll("%2F", "/")}`;
+  return `${address(location.href).split(/[?#]/)[0]}?${q.toString().replaceAll("%2C", ",").replaceAll("%2F", "/")}`;
 }
 function picture() {                               // the 3-D view as a PNG, with one line that says what it is
   const cv = renderer.domElement, out = Object.assign(document.createElement("canvas"), { width: cv.width, height: cv.height }), c = out.getContext("2d"), k = renderer.getPixelRatio(), r = S.runs[0];
@@ -329,7 +336,7 @@ function wire() {
   $("layer-list").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (!b || b.ariaDisabled === "true") return; const v = VIEW_OF[b.dataset.view], on = !viewOn(v); sound(on ? "on" : "off"); setView(v.key, on); changed(); });
   $("facts-acts").addEventListener("click", (e) => { const b = e.target.closest('[data-act="repeat"]'); if (b) repeat(+b.dataset.run); });
   $("plots-btn").addEventListener("click", (e) => { e.stopPropagation(); sound("tick"); setMenu("plots", $("plots-menu").hidden); });
-  $("focus").addEventListener("change", (e) => { sound(e.target.value ? "on" : "off"); setWho(e.target.value); });
+  WHO.forEach(([id], i) => $(id).addEventListener("change", (e) => { sound(e.target.value ? "on" : "off"); setWho(S.who.map((w, j) => (j === i ? e.target.value : w))); }));
   $("stats-btn").addEventListener("click", (e) => { e.stopPropagation(); sound("tick"); setMenu("stats", $("stats-menu").hidden); });
   for (const n of ["pointerover", "focusin"]) $("stats-menu").addEventListener(n, (e) => { const k = e.target.closest("[data-stat]")?.dataset.stat; if (k) explain(k); });
   $("stats-menu").addEventListener("click", (e) => {
@@ -359,7 +366,7 @@ function wire() {
   // a click on a module measures it alone, with Shift together with the others that are marked, and on empty space all of them again
   const cv = $("canvas"); let down = null;
   cv.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  cv.addEventListener("pointerup", (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && performance.now() - down.t < 500) { const b = cv.getBoundingClientRect(), i = moduleAt(e.clientX - b.left, e.clientY - b.top, b.width, b.height); if (i != null || S.who) pick(i, e.shiftKey); } down = null; });
+  cv.addEventListener("pointerup", (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && performance.now() - down.t < 500) { const b = cv.getBoundingClientRect(), hit = moduleAt(e.clientX - b.left, e.clientY - b.top, b.width, b.height); if (hit || S.who.some(Boolean)) pick(hit, e.shiftKey); } down = null; });
   addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
     const el = e.target.closest?.("button, input, a, select, summary");
@@ -370,7 +377,7 @@ function wire() {
     if (moves && $("hand").getAttribute("aria-pressed") === "true") { e.preventDefault(); return moveView(0.06 * moves[0], 0.06 * moves[1]); }
     const act = { " ": () => setPlaying(!S.playing), ArrowLeft: () => setTime(S.t - step), ArrowRight: () => setTime(S.t + step), PageDown: () => setTime(S.t + 1), PageUp: () => setTime(S.t - 1), "+": () => zoom(0.8), "=": () => zoom(0.8), "-": () => zoom(1.25),
       Home: () => setTime(0), End: () => setTime(S.T), 1: () => setCam("follow"), 2: () => setCam("orbit"), 3: () => setCam("side"), 4: () => setCam("top"), 5: () => S.views.every((v) => v.stops) && setCam("tour"), l: flip("show"), i: flip("facts"), f: () => setCinema(app.dataset.cinema !== "true"), p: () => setMenu("plots", $("plots-menu").hidden), h: () => hand(),
-      Escape: () => { const k = menuOpen(); if (k) { setMenu("", false); $(`${k}-btn`).focus(); } else if (app.dataset.cinema === "true") setCinema(false); else setWho(""); } }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      Escape: () => { const k = menuOpen(); if (k) { setMenu("", false); $(`${k}-btn`).focus(); } else if (app.dataset.cinema === "true") setCinema(false); else setWho([]); } }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (act) { e.preventDefault(); act(); }
   });
 }

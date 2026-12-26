@@ -91,6 +91,15 @@ The flow slices come from the same air as the smoke, one call per slice and fram
 | `GET /api/jobs`, `POST /api/jobs/<id>/cancel` | Runs that were started here |
 | `POST /api/runs/delete` | Moves a run to `.trash/` in its folder; never a served folder itself, never a running one |
 
+## As a website
+
+```bash
+python -m modular_uav.viz.online build/site              # needs Chromium, for the picture of the Fly page
+python -m http.server 8790 --directory build/site
+```
+
+This asks the server for everything the pages need and writes the answers as files, about 150 MB. They hold the flights that come with the simulator and nothing of one's own. The Fly page needs a physics engine, so `replay/online.html` stands in its place and says how to get the simulator. `<html data-online>` tells the pages that no server answers (`ONLINE` in `shared.js`). `gallery.html` is then the window around the pages, and `gallery.page.html` the page in it. The recordings are gzip files that the browser unpacks. `.github/workflows/website.yml` puts all this on GitHub Pages with every release.
+
 ## One look
 
 The pages are plain HTML, CSS and JavaScript modules without a build step:
@@ -150,7 +159,7 @@ The view is in the address, so a link reproduces it. Changes of the views and th
 | `r=<id>` (twice for two) | In the gallery mode: the runs to open. `run=1` shows only one of the runs that were named on the command line |
 | `layers=bodies,slice,thrust` | Views on. The name of a layer turns on all its views (`layers=flow`), `-name` turns one off, `default` is the usual set, `all` everything recorded (`layers=all,-smoke`) |
 | `plots=height,tilt,rotor` | The measurements, by their names in the [table below](#measurements). Without it: `height,error,rotor,air` |
-| `focus=3`, `focus=3,5` | Measure these modules alone. `failing`, `working`: those that fail, and the others; `s1`: the second of several structures |
+| `focus=3`, `focus=3,5` | Measure these modules alone. `failing`, `working`: those that fail, and the others; `s1`: the second of several structures. With two runs, one `focus` for each, in their order; a single one counts for both |
 | `stats=mean,half` | How the modules are summed up, by the names below. Without it: `auto` |
 | `t=6.5`, `play=1`, `speed=2` | The moment, playing, and how fast |
 | `cam=follow\|orbit\|side\|top\|tour` | The camera. `tour` needs several structures |

@@ -8,15 +8,15 @@ export const COLOUR = { height: "--sky", speed: "--sky", tilt: "--sky", error: "
 export const FAMILIES = [["Flight", ["height", "speed", "tilt"]], ["Accuracy", ["error", "esterr"]], ["Rotors and battery", ["rotor", "thrust", "vbat", "current"]], ["Air and joints", ["air", "strain"]], ["Motion sensor", ["gyro", "acc"]]];
 
 // ------------------------------------------------------------------ which modules
-// S.who: "" all of them, "3" or "3,5" by their ids, "s1" one structure of several, "failing", "working"
+// S.who has one word for every run: "" all of them, "3" or "3,5" by their ids, "s1" one structure of several, "failing", "working"
 const failing = (r) => (r.man.missions ?? []).flatMap((m) => m.failing ?? []);
-export function idsOf(r, who = S.who) {
+export function idsOf(r, who = S.who[r.index]) {
   const all = [...Array(r.n).keys()], bad = new Set(failing(r));
   const ids = !who ? all : who === "failing" ? [...bad] : who === "working" ? all.filter((i) => !bad.has(i)) : /^s\d+$/.test(who) ? r.man.missions?.[+who.slice(1)]?.ids ?? [] : who.split(",").map(Number).filter((i) => i >= 0 && i < r.n);
   return ids.length ? ids : all;
 }
-export function choices(runs) {            // [[heading, [[who, words]]]], for the list under Show
-  const r = runs.reduce((a, b) => (b.n > a.n ? b : a)), ms = r.man.missions ?? [], bad = failing(r).length, one = [...Array(r.n).keys()].map((i) => [String(i), `Module ${i}`]);
+export function choices(r) {            // [[heading, [[who, words]]]], for the list under Show
+  const ms = r.man.missions ?? [], bad = failing(r).length, one = [...Array(r.n).keys()].map((i) => [String(i), `Module ${i}`]);
   const some = [...(ms.length > 1 ? ms.map((m, i) => [`s${i}`, m.title ?? m.name]) : []), ...(bad ? [["failing", `The ${bad} that fail`], ["working", `The ${r.n - bad} that keep working`]] : [])];
   return r.n === 1 ? [["", [["", "The module"]]]] : [["", [["", `All ${r.n} modules`]]], ...(some.length ? [["Some of them", some]] : []), ["One alone", one]];
 }
@@ -176,7 +176,7 @@ function make(P, r, ids) {
   return out;
 }
 export function panelSeries(key, r) {
-  const ck = `${key}|${S.who}|${S.stats}`;
+  const ck = `${key}|${S.who[r.index]}|${S.stats}`;
   if (!r.cache.has(ck)) r.cache.set(ck, make(PANELS[key], r, idsOf(r)));
   return r.cache.get(ck);
 }

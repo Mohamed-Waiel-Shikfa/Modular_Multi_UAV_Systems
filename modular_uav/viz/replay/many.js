@@ -3,7 +3,7 @@
 // and one that leaves shows its colour. Pick one and it comes to the front; from there it opens alone, or next to a second one.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { $, api, cap, esc, initBar, initTheme, params, PAUSE, phaseName, PHYSICS, PLAY, replaceUrl, unit, visit } from "./shared.js";
+import { $, api, cap, esc, initBar, initTheme, ONLINE, params, PAUSE, phaseName, PHYSICS, PLAY, replaceUrl, unit, unpacked, visit } from "./shared.js";
 import { BODY, ROD, rodMatrices, spectrum as hueOf, tone as oklch } from "./exposures.js";
 import { flightSound, sound } from "./sound.js";
 
@@ -16,9 +16,9 @@ const app = $("app"), url = `g/${params.get("r")}/`;
 // ------------------------------------------------------------------ the recording
 let man, poses, series, F, N, K, mid, wide;                 // poses: int16, K x F x N x 8; series: float32, measures x F x K; mid: m, K x F x 3
 async function load() {
-  const [m, bin] = await Promise.all([fetch(`${url}flights.json`), fetch(`${url}flights.bin`)]);
-  if (!m.ok || !bin.ok) throw new Error(`there are no flights in ${params.get("r")}`);
-  man = await m.json(); const data = await bin.arrayBuffer();
+  const [m, bin] = await Promise.all([fetch(`${url}flights.json`), ONLINE ? unpacked(`${url}flights.bin`) : fetch(`${url}flights.bin`)]);
+  if (!m.ok || bin.ok === false) throw new Error(`there are no flights in ${params.get("r")}`);
+  man = await m.json(); const data = ONLINE ? bin : await bin.arrayBuffer();
   F = man.flights.length; N = man.n; K = man.frames;
   const size = K * F * N * 8; poses = new Int16Array(data, 0, size); series = new Float32Array(data.slice(size * 2));
   mid = new Float32Array(K * F * 3); wide = new Float32Array(K); const far = new Float32Array(F);
@@ -337,6 +337,7 @@ async function record(f) {
   return job.run_id;
 }
 async function open() {
+  if (ONLINE) return visit("simulate.html");                 // it would have to fly again
   sound("launch"); setPlaying(false);
   try { const ids = []; for (const f of S.picked) ids.push(await record(f)); visit(`index.html?${ids.map((id) => `r=${encodeURIComponent(id).replaceAll("%2F", "/")}`).join("&")}&play=1`); }
   catch (e) { S.flying = null; drawFacts(); $("facts-acts").insertAdjacentHTML("afterbegin", `<p class="wide end" data-r="fail">${esc(e.message)}</p>`); sound("fail"); }

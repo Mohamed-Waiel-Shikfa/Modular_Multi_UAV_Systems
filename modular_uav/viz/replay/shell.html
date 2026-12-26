@@ -25,6 +25,15 @@
 let theme = new URLSearchParams(location.search).get("theme"); try { theme ??= localStorage.getItem("replay-theme"); } catch { /* storage off */ }
 document.documentElement.className = theme === "dark" ? "dark" : "";
 
+// On the website (viz/online.py) this window has the address of a page, gallery.html, and the page itself lies beside it, gallery.page.html
+const ONLINE = "online" in document.documentElement.dataset;
+function file(url) {
+  const u = new URL(url); if (!ONLINE || u.origin !== location.origin) return u.href;
+  if (/\/(index\.html)?$/.test(u.pathname) && !u.searchParams.has("r")) u.pathname = u.pathname.replace(/[^/]*$/, "story.html");
+  u.pathname = u.pathname.replace(/(?<!\.page)\.html$/, ".page.html"); return u.href;
+}
+function address(url) { const u = new URL(url); if (ONLINE) u.pathname = u.pathname.replace(/story\.page\.html$/, "").replace(/\.page\.html$/, ".html"); return u.href; }
+
 const LATE = 1500, LOST = 15000, scrolled = new Map();      // ms after which a page is shown as it is, with its own word on how far it is; and even without its styles
 let at = history.state ?? 0, page = document.getElementById("cover"), next = null, named = null;            // at: the entry of the history. page: on the screen, at first only a cover. next: under it, until it is whole
 function whole(frame) {
@@ -39,7 +48,7 @@ function dressed(frame) {                                   // bare text would j
 }
 function show(url, y = null) {                              // y: how far down it was scrolled. Without it, the page goes where its address leads
   next?.remove();
-  const frame = next = Object.assign(document.createElement("iframe"), { title: "Page", allow: "autoplay; fullscreen; clipboard-write", src: url }), since = performance.now();
+  const frame = next = Object.assign(document.createElement("iframe"), { title: "Page", allow: "autoplay; fullscreen; clipboard-write", src: file(url) }), since = performance.now();
   const look = () => {
     if (frame !== next) return;                             // somebody has gone on already
     if (!whole(frame) && performance.now() - since < (dressed(frame) ? LATE : LOST)) return requestAnimationFrame(look);
@@ -53,12 +62,13 @@ function swap() { page.remove(); page = next; next = null; delete document.body.
 function follow() {                                         // the window has the name and the address of its page
   named?.disconnect();
   try {
-    const d = page.contentDocument, name = () => { document.title = d.title; }; name(); history.replaceState(at, "", d.URL);
+    const d = page.contentDocument, name = () => { document.title = d.title; }; name(); history.replaceState(at, "", address(d.URL));
     named = new MutationObserver(name); named.observe(d.querySelector("title"), { childList: true });
   } catch { /* not ours */ }
 }
-const here = (to) => { try { const l = page.contentWindow.location; return !next && l.pathname === to.pathname && l.search === to.search; } catch { return false; } };
-function jump(to, y) {                                      // to a place in the page that is there
+const here = (at) => { try { const l = page.contentWindow.location, to = new URL(file(at)); return !next && l.pathname === to.pathname && l.search === to.search; } catch { return false; } };
+function jump(at, y) {                                      // to a place in the page that is there
+  const to = new URL(file(at));
   const w = page.contentWindow; if (to.hash) w.location.replace(to.href); else { w.history.replaceState(null, "", to.href); w.dispatchEvent(new w.HashChangeEvent("hashchange")); }
   if (y != null) w.scrollTo(0, y);
 }
@@ -66,9 +76,10 @@ const leave = () => { try { scrolled.set(at, page.contentWindow.scrollY); } catc
 addEventListener("popstate", (e) => { leave(); at = e.state ?? 0; const to = new URL(location.href); here(to) ? jump(to, scrolled.get(at) ?? 0) : show(to.href, scrolled.get(at)); });
 self.replayShell = {
   get page() { return page; },
-  visit(url) { leave(); const to = new URL(url), inside = to.hash && here(to); if (to.href !== location.href) history.pushState(++at, "", to.href); inside ? jump(to) : show(to.href); },
+  address,
+  visit(url) { leave(); const to = new URL(address(url)), inside = to.hash && here(to); if (to.href !== location.href) history.pushState(++at, "", to.href); inside ? jump(to) : show(to.href); },
 };
-show(location.href);
+if (ONLINE && self !== top) location.replace(file(location.href)); else show(location.href);       // a page that went on by itself is in a frame already
 </script>
 </body>
 </html>

@@ -19,6 +19,6 @@ run summary, random streams), assets/ (drone meshes), drones/ (one file per dron
 """
 import time as _time
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 CLOCK = [_time.perf_counter()]   # s, start of the current run's compute: process start, then each replay's end (viz/export.py)
